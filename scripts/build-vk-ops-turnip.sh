@@ -12,8 +12,9 @@ for k in t c; do cp $V/src/attention_decode_gqa.comp $V/src/attention_decode_gqa
 python3 -I port/native/gen_q8_0p.py port/native/q8_0p_gemv.comp ${Q8PCFG:-16 6 128 1}      # large matrices
 python3 -I port/native/gen_q8_0p.py port/native/q8_0p_gemv_tk.comp ${Q8TKCFG:-16 4 64 4}   # few rows, tall K (hc_*_down_inject 260 x 8192)
 for k in q8_0p_gemv q8_0p_gemv_tk; do cp $V/src/q4k_gemv.comp $V/src/$k.comp; done
-python3 -I port/native/gen_q4k_moe.py port/native/q4k_moe_gemv.comp ${Q4MCFG:-4 128}   # expert-indexed Q4_K (clone of the 4-pointer attention record)
+python3 -I port/native/gen_q4k_moe.py port/native/q4k_moe_gemv.comp ${Q4MCFG:-4 128} q4   # expert-indexed Q4_K (clone of the 4-pointer attention record)
 python3 -I port/native/gen_q4k_moe.py port/native/q5k_moe_gemv.comp ${Q5MCFG:-4 128} q5   # expert-indexed Q5_K
+# (pair-mode gate+up kernels: generator option 'pair', measured slower, not in the image - see RESULTS.md)
 for k in q4k_moe_gemv q5k_moe_gemv; do cp $V/src/attention_decode_gqa.comp $V/src/$k.comp; done
 EXTRA="$EXTRA,attention_decode_gqa_t:attention_decode_gqa,attention_decode_gqa_c:attention_decode_gqa,q8_0p_gemv:q4k_gemv,q8_0p_gemv_tk:q4k_gemv,q4k_moe_gemv:attention_decode_gqa,q5k_moe_gemv:attention_decode_gqa"
 EXTRA_KERNELS="${EXTRA#,}" python3 -I port/convert_shaders.py $V/src build-ewok-gen/ops.json $V/out | tail -1

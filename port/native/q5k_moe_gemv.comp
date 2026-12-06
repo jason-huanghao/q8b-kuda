@@ -41,10 +41,10 @@ void main() {
     uint wrow = uint(pc.P1.ids[slot]) * uint(pc.p6) + rin * nb * 11u + mt * uint(pc.p9);   // 16-byte units (uint wraparound handles a negative p9)
     uint xs = slot * uint(pc.p7) / 4u;
     uint j0 = 2u * g, j1 = j0 + 1u;
-    float a0 = 0.0;
-    float a1 = 0.0;
-    float a2 = 0.0;
-    float a3 = 0.0;
+    float a0_0 = 0.0;
+    float a1_0 = 0.0;
+    float a2_0 = 0.0;
+    float a3_0 = 0.0;
     for (uint b = bpar; b < nb; b += 2u) {
         uint xb = xs + b * 64u + 16u * g + 4u * h;
         vec4 xl0 = pc.P2.x4[xb + 0u], xh0 = pc.P2.x4[xb + 0u + 8u];
@@ -67,7 +67,7 @@ void main() {
             uint s0 = 2u * g;   // qh bit of the low / high nibble weights of this 64-weight group
             float t0 = dot(lo5(q.x, qh.x, s0), xl0) + dot(lo5(q.y, qh.y, s0), xl1) + dot(lo5(q.z, qh.z, s0), xl2) + dot(lo5(q.w, qh.w, s0), xl3);
             float t1 = dot(hi5(q.x, qh.x, s0), xh0) + dot(hi5(q.y, qh.y, s0), xh1) + dot(hi5(q.z, qh.z, s0), xh2) + dot(hi5(q.w, qh.w, s0), xh3);
-            a0 += dd.x * (sc0 * t0 + sc1 * t1) - dd.y * (m0 * sl + m1 * sh);
+            a0_0 += dd.x * (sc0 * t0 + sc1 * t1) - dd.y * (m0 * sl + m1 * sh);
         }
         {   uint o = wrow + 1u * nb * 11u + b * 11u;
             uvec4 hd = pc.P0.w[o]; uvec4 q = pc.P0.w[o + 3u + ch];
@@ -84,7 +84,7 @@ void main() {
             uint s0 = 2u * g;   // qh bit of the low / high nibble weights of this 64-weight group
             float t0 = dot(lo5(q.x, qh.x, s0), xl0) + dot(lo5(q.y, qh.y, s0), xl1) + dot(lo5(q.z, qh.z, s0), xl2) + dot(lo5(q.w, qh.w, s0), xl3);
             float t1 = dot(hi5(q.x, qh.x, s0), xh0) + dot(hi5(q.y, qh.y, s0), xh1) + dot(hi5(q.z, qh.z, s0), xh2) + dot(hi5(q.w, qh.w, s0), xh3);
-            a1 += dd.x * (sc0 * t0 + sc1 * t1) - dd.y * (m0 * sl + m1 * sh);
+            a1_0 += dd.x * (sc0 * t0 + sc1 * t1) - dd.y * (m0 * sl + m1 * sh);
         }
         {   uint o = wrow + 2u * nb * 11u + b * 11u;
             uvec4 hd = pc.P0.w[o]; uvec4 q = pc.P0.w[o + 3u + ch];
@@ -101,7 +101,7 @@ void main() {
             uint s0 = 2u * g;   // qh bit of the low / high nibble weights of this 64-weight group
             float t0 = dot(lo5(q.x, qh.x, s0), xl0) + dot(lo5(q.y, qh.y, s0), xl1) + dot(lo5(q.z, qh.z, s0), xl2) + dot(lo5(q.w, qh.w, s0), xl3);
             float t1 = dot(hi5(q.x, qh.x, s0), xh0) + dot(hi5(q.y, qh.y, s0), xh1) + dot(hi5(q.z, qh.z, s0), xh2) + dot(hi5(q.w, qh.w, s0), xh3);
-            a2 += dd.x * (sc0 * t0 + sc1 * t1) - dd.y * (m0 * sl + m1 * sh);
+            a2_0 += dd.x * (sc0 * t0 + sc1 * t1) - dd.y * (m0 * sl + m1 * sh);
         }
         {   uint o = wrow + 3u * nb * 11u + b * 11u;
             uvec4 hd = pc.P0.w[o]; uvec4 q = pc.P0.w[o + 3u + ch];
@@ -118,30 +118,30 @@ void main() {
             uint s0 = 2u * g;   // qh bit of the low / high nibble weights of this 64-weight group
             float t0 = dot(lo5(q.x, qh.x, s0), xl0) + dot(lo5(q.y, qh.y, s0), xl1) + dot(lo5(q.z, qh.z, s0), xl2) + dot(lo5(q.w, qh.w, s0), xl3);
             float t1 = dot(hi5(q.x, qh.x, s0), xh0) + dot(hi5(q.y, qh.y, s0), xh1) + dot(hi5(q.z, qh.z, s0), xh2) + dot(hi5(q.w, qh.w, s0), xh3);
-            a3 += dd.x * (sc0 * t0 + sc1 * t1) - dd.y * (m0 * sl + m1 * sh);
+            a3_0 += dd.x * (sc0 * t0 + sc1 * t1) - dd.y * (m0 * sl + m1 * sh);
         }
     }
-    a0 += subgroupShuffleXor(a0, 8u);
-    a0 += subgroupShuffleXor(a0, 4u);
-    a0 += subgroupShuffleXor(a0, 2u);
-    a0 += subgroupShuffleXor(a0, 1u);
-    a1 += subgroupShuffleXor(a1, 8u);
-    a1 += subgroupShuffleXor(a1, 4u);
-    a1 += subgroupShuffleXor(a1, 2u);
-    a1 += subgroupShuffleXor(a1, 1u);
-    a2 += subgroupShuffleXor(a2, 8u);
-    a2 += subgroupShuffleXor(a2, 4u);
-    a2 += subgroupShuffleXor(a2, 2u);
-    a2 += subgroupShuffleXor(a2, 1u);
-    a3 += subgroupShuffleXor(a3, 8u);
-    a3 += subgroupShuffleXor(a3, 4u);
-    a3 += subgroupShuffleXor(a3, 2u);
-    a3 += subgroupShuffleXor(a3, 1u);
+    a0_0 += subgroupShuffleXor(a0_0, 8u);
+    a0_0 += subgroupShuffleXor(a0_0, 4u);
+    a0_0 += subgroupShuffleXor(a0_0, 2u);
+    a0_0 += subgroupShuffleXor(a0_0, 1u);
+    a1_0 += subgroupShuffleXor(a1_0, 8u);
+    a1_0 += subgroupShuffleXor(a1_0, 4u);
+    a1_0 += subgroupShuffleXor(a1_0, 2u);
+    a1_0 += subgroupShuffleXor(a1_0, 1u);
+    a2_0 += subgroupShuffleXor(a2_0, 8u);
+    a2_0 += subgroupShuffleXor(a2_0, 4u);
+    a2_0 += subgroupShuffleXor(a2_0, 2u);
+    a2_0 += subgroupShuffleXor(a2_0, 1u);
+    a3_0 += subgroupShuffleXor(a3_0, 8u);
+    a3_0 += subgroupShuffleXor(a3_0, 4u);
+    a3_0 += subgroupShuffleXor(a3_0, 2u);
+    a3_0 += subgroupShuffleXor(a3_0, 1u);
     // lanes 0..7 and 8..15 hold different blocks of the same row: the xor tree above reduces all 16 lanes
     if (lane == 0u && live) {
-        pc.P3.y[vs * rpe + rin + 0u] = a0;
-        pc.P3.y[vs * rpe + rin + 1u] = a1;
-        pc.P3.y[vs * rpe + rin + 2u] = a2;
-        pc.P3.y[vs * rpe + rin + 3u] = a3;
+        pc.P3.y[vs * rpe + rin + 0u] = a0_0;
+        pc.P3.y[vs * rpe + rin + 1u] = a1_0;
+        pc.P3.y[vs * rpe + rin + 2u] = a2_0;
+        pc.P3.y[vs * rpe + rin + 3u] = a3_0;
     }
 }

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3 -I
 """Native Vulkan expert-indexed Q4_K GEMV (MoE): for slot s in [0,nslots): y[s*rpe + r] = W[ids[s]][r,:] . x[s*xstride + :]   (GGML Q4_K blocks, no repack).
-usage: gen_q4k_moe.py OUT.comp R TH [q4|q5]   (q5 = GGML Q5_K, 176-byte blocks = 11 aligned 16-byte chunks: header, qh x2, qs x8)
+usage: gen_q4k_moe.py OUT.comp R TH [q4|q5] [pair]   (q5 = GGML Q5_K, 176-byte blocks = 11 aligned 16-byte chunks: header, qh x2, qs x8)
 ABI (clone of the attention_decode_gqa record: 4 pointers, 5 ints, 1 more 32-bit scalar):
   P0 = weights (expert tensor [E][rpe][K], 16-byte aligned), P1 = int ids[nslots], P2 = x (16-byte aligned), P3 = y;
   p4 = rpe (rows per expert), p5 = K (multiple of 256), p6 = expert stride in 16-byte units, p7 = x stride per slot in floats (0 = shared x), p8 = nslots,
@@ -11,6 +11,8 @@ Launch: groups = ceil(nslots*(p9?2:1)*rpe / (TH/16*R)) workgroups of TH threads;
 import sys
 out, R, TH = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]); assert TH % 16 == 0
 KIND = sys.argv[4] if len(sys.argv) > 4 else 'q4'; assert KIND in ('q4', 'q5')
+PAIR = len(sys.argv) > 5 and sys.argv[5] == 'pair'   # each thread computes R rows of BOTH matrices (gate+up share the x loads); p9 must be != 0
+MS = (0, 1) if PAIR else (0,)
 CPB = 9 if KIND == 'q4' else 11   # 16-byte chunks per block
 QO = 1 if KIND == 'q4' else 3     # chunk index of the first qs chunk
 RPW = TH // 16 * R
@@ -37,21 +39,26 @@ A('    uint lane = li & 15u, ch = lane & 7u, bpar = lane >> 3, grp = li >> 4;')
 A('    uint g = ch >> 1, h = ch & 1u;                       // quad of 64 weights, half of its 32-byte qs run')
 A('    uint rpe = uint(pc.p4), nb = uint(pc.p5) >> 8, nslots = uint(pc.p8);')
 A('    uint rb = gl_WorkGroupID.x * %du + grp * %du;' % (RPW, R))
-A('    uint nmat = pc.p9 != 0 ? 2u : 1u;')
-A('    bool live = rb < nslots * nmat * rpe;')
-A('    uint vs = min(rb / rpe, nslots * nmat - 1u), rin = rb - vs * rpe;      // virtual slot: [0,nslots) = matrix 0, [nslots,2*nslots) = matrix 1')
-A('    uint mt = vs >= nslots ? 1u : 0u, slot = vs - mt * nslots;')
-A('    uint wrow = uint(pc.P1.ids[slot]) * uint(pc.p6) + rin * nb * %du + mt * uint(pc.p9);   // 16-byte units (uint wraparound handles a negative p9)' % CPB)
+if PAIR:
+    A('    bool live = rb < nslots * rpe;')
+    A('    uint vs = min(rb / rpe, nslots - 1u), rin = rb - vs * rpe, slot = vs;   // PAIR: outputs gate at y[vs*rpe], up at y[(nslots+vs)*rpe]')
+else:
+    A('    uint nmat = pc.p9 != 0 ? 2u : 1u;')
+    A('    bool live = rb < nslots * nmat * rpe;')
+    A('    uint vs = min(rb / rpe, nslots * nmat - 1u), rin = rb - vs * rpe;      // virtual slot: [0,nslots) = matrix 0, [nslots,2*nslots) = matrix 1')
+    A('    uint mt = vs >= nslots ? 1u : 0u, slot = vs - mt * nslots;')
+A('    uint wrow = uint(pc.P1.ids[slot]) * uint(pc.p6) + rin * nb * %du%s;   // 16-byte units (uint wraparound handles a negative p9)' % (CPB, '' if PAIR else ' + mt * uint(pc.p9)'))
 A('    uint xs = slot * uint(pc.p7) / 4u;')
 A('    uint j0 = 2u * g, j1 = j0 + 1u;')
-for r in range(R): A('    float a%d = 0.0;' % r)
+for r in range(R):
+    for m in MS: A('    float a%d_%d = 0.0;' % (r, m))
 A('    for (uint b = bpar; b < nb; b += 2u) {')
 A('        uint xb = xs + b * 64u + 16u * g + 4u * h;')
 for k in range(4):
     A('        vec4 xl%d = pc.P2.x4[xb + %du], xh%d = pc.P2.x4[xb + %du + 8u];' % (k, k, k, k))
 A('        float sl = sum4(xl0) + sum4(xl1) + sum4(xl2) + sum4(xl3), sh = sum4(xh0) + sum4(xh1) + sum4(xh2) + sum4(xh3);')
-for r in range(R):
-    A('        {   uint o = wrow + %du * nb * %du + b * %du;' % (r, CPB, CPB))
+for r, m in [(r, m) for r in range(R) for m in MS]:
+    A('        {   uint o = wrow + %du * nb * %du + b * %du%s;' % (r, CPB, CPB, ' + %du * uint(pc.p9)' % m if m else ''))
     A('            uvec4 hd = pc.P0.w[o]; uvec4 q = pc.P0.w[o + %du + ch];' % QO)
     if KIND == 'q5': A('            uvec4 qh = pc.P0.w[o + 1u + h];')
     A('            vec2 dd = unpackHalf2x16(hd.x);')
@@ -70,13 +77,15 @@ for r in range(R):
         A('            uint s0 = 2u * g;   // qh bit of the low / high nibble weights of this 64-weight group')
         A('            float t0 = dot(lo5(q.x, qh.x, s0), xl0) + dot(lo5(q.y, qh.y, s0), xl1) + dot(lo5(q.z, qh.z, s0), xl2) + dot(lo5(q.w, qh.w, s0), xl3);')
         A('            float t1 = dot(hi5(q.x, qh.x, s0), xh0) + dot(hi5(q.y, qh.y, s0), xh1) + dot(hi5(q.z, qh.z, s0), xh2) + dot(hi5(q.w, qh.w, s0), xh3);')
-    A('            a%d += dd.x * (sc0 * t0 + sc1 * t1) - dd.y * (m0 * sl + m1 * sh);' % r)
+    A('            a%d_%d += dd.x * (sc0 * t0 + sc1 * t1) - dd.y * (m0 * sl + m1 * sh);' % (r, m))
     A('        }')
 A('    }')
 for r in range(R):
-    for o in (8, 4, 2, 1): L.append('    a%d += subgroupShuffleXor(a%d, %du);' % (r, r, o))
+  for m in MS:
+    for o in (8, 4, 2, 1): L.append('    a%d_%d += subgroupShuffleXor(a%d_%d, %du);' % (r, m, r, m, o))
 L.append('    // lanes 0..7 and 8..15 hold different blocks of the same row: the xor tree above reduces all 16 lanes')
 L.append('    if (lane == 0u && live) {')
-for r in range(R): L.append('        pc.P3.y[vs * rpe + rin + %du] = a%d;' % (r, r))
+for r in range(R):
+  for m in MS: L.append('        pc.P3.y[(vs + %du * nslots) * rpe + rin + %du] = a%d_%d;' % (m, r, r, m) if PAIR else '        pc.P3.y[vs * rpe + rin + %du] = a%d_%d;' % (r, r, m))
 L.append('    }'); L.append('}')
 open(out, 'w').write('\n'.join(L) + '\n')

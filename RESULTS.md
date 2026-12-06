@@ -218,3 +218,19 @@ Qwen3-4B text md5 72bb5b4d unchanged with the 44-kernel image.
 `gen_q4k_moe.py` now accepts a signed 16-byte-unit offset in p9: when non-zero, the same dispatch also computes a second matrix (ffn_up) located at P0 + p9*16 B with the same ids/x; outputs are [gate: nslots*rpe][up: nslots*rpe]. p9 = 0 keeps the single-matrix behaviour (regression-checked: 129.7 us gate/up shape, 161.2 us down shape, PASS). Requires gate and up of a layer to live in one allocation (offset < 32 GB).
 Result (512 x 2048, 8 slots, 9.44 MB per dispatch): 248.6 us (38 GB/s) fused vs 2 x 129.7 = 259.5 us unfused -> only ~4% (about 0.4 ms/token over 41 layers). R/TH sweep for the fused dispatch: R4/TH64 249.7, R4/TH128 248.6, R4/TH256 252.7, R8/TH128 268.0, R8/TH64 272.4, R2/TH256 364.8 us. Conclusion: the 8-expert kernel is not launch-bound; it is limited by its own per-row work (scale decode + 16-lane structure), at 38 GB/s vs 41-47 for the dense Q4_K kernels. Further gain has to come from the kernel body, not from batching.
 Mistake with GPU consequences (13 GPU fault/recovery events, dmesg 49 -> 62): my sweep launched R=6 and R=12 with rpe=512, which violates the kernel's `rpe % R == 0` requirement (row groups cross expert boundaries and write out of bounds). The GPU recovered (valid runs PASS afterwards, no further events). `q4kmoe_test` now refuses configs with rpe%R != 0, TH%16 != 0 or K%256 != 0 before launching. The shipped image/engine path is unaffected (Qwen3-4B does not use this kernel).
+
+### MoE preparation, step 4: expert-indexed Q5_K (`q5k_moe_gemv`) + attempts to speed up the expert kernels — synthetic, measured
+Model header facts (from the downloaded GGUF header, `moe/gguf_hdr.py --tensors`): routed experts per layer are [gate 2048x512x256, up 2048x512x256, down 512x2048x256]; layers 0-2: gate/up Q5_K, down Q6_K; layers 3-32 (+ most others): gate/up Q4_K, down Q5_K; layers 33-39: gate/up Q5_K, down Q6_K; layer 40 (MTP) larger. So Q5_K is the common down type and Q6_K appears in ~10 layers.
+`gen_q4k_moe.py ... q5` (176-byte blocks = header, 2 qh chunks, 8 qs chunks, all 16-byte aligned, no repack) validated against the double reference (rel error 1.4-2.0e-7), 0 GPU events. 8 slots of 32 experts:
+| kernel / shape | time | bytes | GB/s |
+|---|---|---|---|
+| q5k down 2048x512 per-slot x | 159 us | 5.77 MB | 36 |
+| q5k gate/up 512x2048 shared x | 131 us | 5.77 MB | 44 |
+| q5k fused gate+up (p9) | 263 us | 11.5 MB | 44 |
+| q4k gate/up (for comparison) | 130 us | 4.72 MB | 36 |
+Q5_K reads 22% more bytes than Q4_K in the same time, so the Q4_K expert kernel is NOT bandwidth-bound: its time is set by per-row work/latency (short loops: 4 block iterations per lane for K=2048, 1 for K=512).
+Attempts that did not help (kept for the record):
+- Pair kernel (generator option `pair`: each thread computes R rows of gate AND up, sharing the x loads): R4/TH128 261 us (q4) / 342 us (q5), R2/TH64 248, R2/TH128 253, R2/TH256 254, R1/TH128 368 us vs 249 us for the simple fused dispatch. Not in the image.
+- Compile-time K with `[[unroll]]`ed block loop (GEN_K, K=2048): single 130 -> 169 us, fused 250 -> 363 us (image grew 0.70 -> 1.24 MB: register spills). Removed.
+- Incident while testing the unroll experiment: `git checkout` of the generator discarded uncommitted pair-mode edits; they were re-applied from the same patch and the kernels re-verified (all PASS, identical timings). No GPU impact.
+Fused gate+up (p9) stays the way to dispatch gate and up (-4%); the image is 45 kernels, Qwen3-4B decode unchanged (17.38 tok/s, 96 tokens, `--ctx 512`).

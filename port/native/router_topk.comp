@@ -1,0 +1,58 @@
+#version 450
+// MoE router, step 2 (the logits come from the existing F32 `gemv`): softmax over n_expert logits, top-n_used selection by probability
+// (ties -> lowest index), weights = selected probabilities / max(sum, 6.103515625e-5) (if p6 != 0, the qwen4exp norm_w), times p9 if p9 not in {0, 1}.
+//   P0 = float logits[n_expert] (read), P1 = int ids[n_used] (write, descending probability), P2 = float weights[n_used] (write), P3 unused (valid pointer).
+//   p4 = n_expert (<= 256), p5 = n_used (<= 16), p6 = normalize flag, p9 = weight scale.  Launch: ONE workgroup of 64 threads.
+// The workgroup is one subgroup (Turnip A690 subgroup size is 64..128), so there is no shared memory and no barrier: every reduction is a subgroup op.
+#extension GL_EXT_buffer_reference : require
+#extension GL_EXT_buffer_reference2 : require
+#extension GL_KHR_shader_subgroup_basic : require
+#extension GL_KHR_shader_subgroup_arithmetic : require
+layout(buffer_reference, std430, buffer_reference_align = 4) readonly buffer KB0 { float lg[]; };
+layout(buffer_reference, std430, buffer_reference_align = 4) buffer KB1 { int ids[]; };
+layout(buffer_reference, std430, buffer_reference_align = 4) buffer KB2 { float w[]; };
+layout(buffer_reference, std430, buffer_reference_align = 16) buffer KB3 { vec4 u[]; };
+layout(push_constant) uniform PC {
+    KB0 P0;
+    KB1 P1;
+    KB2 P2;
+    KB3 P3;
+    int p4;
+    int p5;
+    int p6;
+    int p7;
+    int p8;
+    float p9;
+} pc;
+layout(local_size_x = 64) in;
+// q8b_shared 0
+void main() {
+    int t = int(gl_LocalInvocationID.x);
+    int ne = min(pc.p4, 256), nu = min(pc.p5, 16);
+    float v0 = t < ne ? pc.P0.lg[t] : -3.402823466e38;
+    float v1 = t + 64 < ne ? pc.P0.lg[t + 64] : -3.402823466e38;
+    float v2 = t + 128 < ne ? pc.P0.lg[t + 128] : -3.402823466e38;
+    float v3 = t + 192 < ne ? pc.P0.lg[t + 192] : -3.402823466e38;
+    float mx = subgroupMax(max(max(v0, v1), max(v2, v3)));
+    float e0 = t < ne ? exp(v0 - mx) : 0.0, e1 = t + 64 < ne ? exp(v1 - mx) : 0.0, e2 = t + 128 < ne ? exp(v2 - mx) : 0.0, e3 = t + 192 < ne ? exp(v3 - mx) : 0.0;
+    float inv = 1.0 / subgroupAdd((e0 + e1) + (e2 + e3));
+    float p0 = t < ne ? e0 * inv : -1.0, p1 = t + 64 < ne ? e1 * inv : -1.0, p2 = t + 128 < ne ? e2 * inv : -1.0, p3 = t + 192 < ne ? e3 * inv : -1.0;
+    float sel[16]; int sid[16]; float sum = 0.0;
+    for (int r = 0; r < 16; r++) {
+        if (r < nu) {
+            float lb = p0; int li = t;                              // local best; indices ascend with the register number, so strict > keeps the lowest
+            if (p1 > lb) { lb = p1; li = t + 64; }
+            if (p2 > lb) { lb = p2; li = t + 128; }
+            if (p3 > lb) { lb = p3; li = t + 192; }
+            float gm = subgroupMax(lb);
+            int gi = subgroupMin(lb == gm ? li : 0x7fffffff);
+            if (t == (gi & 63)) { int j = gi >> 6; if (j == 0) p0 = -1.0; else if (j == 1) p1 = -1.0; else if (j == 2) p2 = -1.0; else p3 = -1.0; }
+            sel[r] = gm; sid[r] = gi; sum += gm;
+        }
+    }
+    if (t == 0) {
+        float den = pc.p6 != 0 ? max(sum, 6.103515625e-5) : 1.0;
+        float sc = (pc.p9 != 0.0 && pc.p9 != 1.0) ? pc.p9 : 1.0;
+        for (int r = 0; r < 16; r++) if (r < nu) { pc.P1.ids[r] = sid[r]; pc.P2.w[r] = sel[r] / den * sc; }
+    }
+}

@@ -16,7 +16,7 @@ python3 -I port/native/gen_q4k_moe.py port/native/q4k_moe_gemv.comp ${Q4MCFG:-4 
 python3 -I port/native/gen_q4k_moe.py port/native/q5k_moe_gemv.comp ${Q5MCFG:-4 128} q5   # expert-indexed Q5_K
 # (pair-mode gate+up kernels: generator option 'pair', measured slower, not in the image - see RESULTS.md)
 python3 -I port/native/gen_q6k_moe.py port/native/q6k_moe_gemv.comp ${Q6MCFG:-8 128}   # expert-indexed Q6_K on the unit-planar repack (port/q6k_repack.h)
-for k in q4k_moe_gemv q5k_moe_gemv q6k_moe_gemv router_topk hc_norm hc_gate_mix hc_combine; do cp $V/src/attention_decode_gqa.comp $V/src/$k.comp; done
-EXTRA="$EXTRA,attention_decode_gqa_t:attention_decode_gqa,attention_decode_gqa_c:attention_decode_gqa,q8_0p_gemv:q4k_gemv,q8_0p_gemv_tk:q4k_gemv,q4k_moe_gemv:attention_decode_gqa,q5k_moe_gemv:attention_decode_gqa,q6k_moe_gemv:attention_decode_gqa,router_topk:attention_decode_gqa,hc_norm:attention_decode_gqa,hc_gate_mix:attention_decode_gqa,hc_combine:attention_decode_gqa"
+for k in q4k_moe_gemv q5k_moe_gemv q6k_moe_gemv router_topk hc_norm hc_gate_mix hc_combine gdn_pre gdn_delta gdn_post; do cp $V/src/attention_decode_gqa.comp $V/src/$k.comp; done
+EXTRA="$EXTRA,attention_decode_gqa_t:attention_decode_gqa,attention_decode_gqa_c:attention_decode_gqa,q8_0p_gemv:q4k_gemv,q8_0p_gemv_tk:q4k_gemv,q4k_moe_gemv:attention_decode_gqa,q5k_moe_gemv:attention_decode_gqa,q6k_moe_gemv:attention_decode_gqa,router_topk:attention_decode_gqa,hc_norm:attention_decode_gqa,hc_gate_mix:attention_decode_gqa,hc_combine:attention_decode_gqa,gdn_pre:attention_decode_gqa,gdn_delta:attention_decode_gqa,gdn_post:attention_decode_gqa"
 EXTRA_KERNELS="${EXTRA#,}" python3 -I port/convert_shaders.py $V/src build-ewok-gen/ops.json $V/out | tail -1
 cp $V/out/ops.vkk $V/ops_vkk.q8b; ls -l $V/ops_vkk.q8b

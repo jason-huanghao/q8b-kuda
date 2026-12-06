@@ -1,0 +1,35 @@
+#version 450
+// qwen4exp GatedDeltaNet decode, stage 3: gated RMSNorm per v head: final[h][j] = o[h][j] * rsqrt(mean_j o^2 + p9) * w[j] * sigmoid(z[h][j]).
+//   P0 = float o[32][128] (read), P1 = float y (read; z at p4 = 8192), P2 = float w[128] (read, ssm_norm), P3 = float final[4096] (write).  p9 = eps.
+//   Launch: 32 workgroups of 64 threads (one subgroup, 2 elements per thread).
+#extension GL_EXT_buffer_reference : require
+#extension GL_EXT_buffer_reference2 : require
+#extension GL_KHR_shader_subgroup_basic : require
+#extension GL_KHR_shader_subgroup_arithmetic : require
+#extension GL_KHR_shader_subgroup_shuffle : require
+layout(buffer_reference, std430, buffer_reference_align = 4) readonly buffer KB0 { float o[]; };
+layout(buffer_reference, std430, buffer_reference_align = 4) readonly buffer KB1 { float y[]; };
+layout(buffer_reference, std430, buffer_reference_align = 4) readonly buffer KB2 { float w[]; };
+layout(buffer_reference, std430, buffer_reference_align = 4) writeonly buffer KB3 { float f[]; };
+layout(push_constant) uniform PC {
+    KB0 P0;
+    KB1 P1;
+    KB2 P2;
+    KB3 P3;
+    int p4;
+    int p5;
+    int p6;
+    int p7;
+    int p8;
+    float p9;
+} pc;
+layout(local_size_x = 64) in;
+// q8b_shared 0
+void main() {
+    uint h = gl_WorkGroupID.x, t = gl_LocalInvocationID.x, b = h * 128u + t;
+    float a0 = pc.P0.o[b], a1 = pc.P0.o[b + 64u];
+    float r = inversesqrt(subgroupAdd(a0 * a0 + a1 * a1) / 128.0 + pc.p9);
+    uint z = uint(pc.p4) + b;
+    pc.P3.f[b] = a0 * r * pc.P2.w[t] / (1.0 + exp(-pc.P1.y[z]));
+    pc.P3.f[b + 64u] = a1 * r * pc.P2.w[t + 64u] / (1.0 + exp(-pc.P1.y[z + 64u]));
+}

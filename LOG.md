@@ -37,3 +37,6 @@
 - Phase 2 done: CPU t4 tg128 11.34, Vulkan 8.24 (wrong output). Vulkan output is gibberish vs CPU; MUL_MAT q4_K/q6_K fail test-backend-ops. Phase 5 gate baseline must be CPU + roofline, not llama.cpp-Vulkan.
 - /usr/bin/time absent -> scripts/timeit.py. First Phase-2 driver run failed instantly for that reason (discarded; no measurement was taken).
 - KUDA-Vulkan runs Qwen3-4B: 13.10 tok/s decode, coherent text, 0 GPU events. Pre-registered correctness check vs llama.cpp CPU fails literally (96.9-99.2% top-1, dlogit ~1), but KUDA is 1e-5 from fp64 reference while llama.cpp CPU is 0.5-0.9 off. Reported as-is.
+
+## 2026-12-06 model download: size OK, sha256 MISMATCH
+models/Qwen4-35B-A3B-Uncensored-AD-Q4_K_M.gguf: 38,576,714,016 B (matches the server content-length), but sha256 = 8e4f6993dfec5ec4d12a9c3052fa9e10b0e717fe51abc8de3586a2a12d3e911d, while the HF LFS etag (x-linked-etag) is 3081f7e216cc65e1d07073a7df90917a175cc1d36a00b6f2aac5676d2d3ec683. The download was interrupted by a board reboot (14:56) and resumed with `curl -C -`; bytes written just before the reboot may be corrupt. DO NOT use the file for reference dumps until repaired. Plan: find the damaged range (compare per-range hashes via HTTP Range requests against a re-download of suspect regions, starting around byte 6.69 GB where the resume happened) or re-download to a new name and compare.

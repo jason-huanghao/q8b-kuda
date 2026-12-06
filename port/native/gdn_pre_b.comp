@@ -1,0 +1,68 @@
+#version 450
+// qwen4exp GatedDeltaNet decode, stage 1 (in place on the fused projection output y = [qkv 8192 | z 4096 | beta_raw 32 | alpha 32]):
+//   workgroups 0..63 (one per 128 channels; 0..15 = q heads, 16..31 = k heads, 32..63 = v heads): causal depthwise conv (4 taps: 3 saved inputs + current), silu,
+//   save the 3 newest inputs, l2-normalize q/k heads (x / sqrt(sum x^2 + p9)), write back over y[0..8191].
+//   workgroup 64: beta = sigmoid(beta_raw), g = softplus(alpha + dt) * a, written over y[p4 .. p4+63] (beta then g).
+//   P0 = float y (rw), P1 = float params (read: conv_w[8192][4], then dt[32], then a[32]), P2 = float conv_state[8192][3] (rw), P3 unused.  p4 = offset of beta_raw in y (12288), p9 = l2 eps.
+//   BATCHED: tokens 0..p5-1 in order inside the kernel (conv history in registers; y token stride p6 floats).
+//   Launch: 65 workgroups of 64 threads (one subgroup, no barriers).
+#extension GL_EXT_buffer_reference : require
+#extension GL_EXT_buffer_reference2 : require
+#extension GL_KHR_shader_subgroup_basic : require
+#extension GL_KHR_shader_subgroup_arithmetic : require
+#extension GL_KHR_shader_subgroup_shuffle : require
+layout(buffer_reference, std430, buffer_reference_align = 16) buffer KB0 { float y[]; };
+layout(buffer_reference, std430, buffer_reference_align = 4) readonly buffer KB1 { float p[]; };
+layout(buffer_reference, std430, buffer_reference_align = 4) buffer KB2 { float cs[]; };
+layout(buffer_reference, std430, buffer_reference_align = 16) buffer KB3 { vec4 u[]; };
+layout(push_constant) uniform PC {
+    KB0 P0;
+    KB1 P1;
+    KB2 P2;
+    KB3 P3;
+    int p4;
+    int p5;
+    int p6;
+    int p7;
+    int p8;
+    float p9;
+} pc;
+layout(local_size_x = 64) in;
+// q8b_shared 0
+void main() {
+    uint g = gl_WorkGroupID.x, t = gl_LocalInvocationID.x, nt = uint(pc.p5), ys = uint(pc.p6);
+    if (g == 64u) {
+        if (t < 32u) {
+            uint o = uint(pc.p4);
+            for (uint tk = 0u; tk < nt; tk++) {
+                uint yo = tk * ys + o;
+                float br = pc.P0.y[yo + t], al = pc.P0.y[yo + 32u + t] + pc.P1.p[32768u + t];
+                float sp = al > 20.0 ? al : log(1.0 + exp(al));
+                pc.P0.y[yo + t] = 1.0 / (1.0 + exp(-br));
+                pc.P0.y[yo + 32u + t] = sp * pc.P1.p[32800u + t];
+            }
+        }
+        return;
+    }
+    uint c0 = g * 128u + t, c1 = c0 + 64u;
+    float a0h0 = pc.P2.cs[c0 * 3u], a0h1 = pc.P2.cs[c0 * 3u + 1u], a0h2 = pc.P2.cs[c0 * 3u + 2u];
+    float a1h0 = pc.P2.cs[c1 * 3u], a1h1 = pc.P2.cs[c1 * 3u + 1u], a1h2 = pc.P2.cs[c1 * 3u + 2u];
+    float w00 = pc.P1.p[c0 * 4u], w01 = pc.P1.p[c0 * 4u + 1u], w02 = pc.P1.p[c0 * 4u + 2u], w03 = pc.P1.p[c0 * 4u + 3u];
+    float w10 = pc.P1.p[c1 * 4u], w11 = pc.P1.p[c1 * 4u + 1u], w12 = pc.P1.p[c1 * 4u + 2u], w13 = pc.P1.p[c1 * 4u + 3u];
+    for (uint tk = 0u; tk < nt; tk++) {
+        uint yo = tk * ys;
+        float x0 = pc.P0.y[yo + c0], x1 = pc.P0.y[yo + c1];
+        float a = a0h0 * w00 + a0h1 * w01 + a0h2 * w02 + x0 * w03;
+        float b = a1h0 * w10 + a1h1 * w11 + a1h2 * w12 + x1 * w13;
+        a0h0 = a0h1; a0h1 = a0h2; a0h2 = x0; a1h0 = a1h1; a1h1 = a1h2; a1h2 = x1;
+        float r0 = a / (1.0 + exp(-a)), r1 = b / (1.0 + exp(-b));
+        if (g < 32u) {
+            float k = inversesqrt(subgroupAdd(r0 * r0 + r1 * r1) + pc.p9);
+            r0 *= k; r1 *= k;
+        }
+        pc.P0.y[yo + g * 128u + t] = r0;
+        pc.P0.y[yo + g * 128u + t + 64u] = r1;
+    }
+    pc.P2.cs[c0 * 3u] = a0h0; pc.P2.cs[c0 * 3u + 1u] = a0h1; pc.P2.cs[c0 * 3u + 2u] = a0h2;
+    pc.P2.cs[c1 * 3u] = a1h0; pc.P2.cs[c1 * 3u + 1u] = a1h1; pc.P2.cs[c1 * 3u + 2u] = a1h2;
+}

@@ -1,0 +1,21 @@
+#version 450
+// batched tail of the hyper-connection mix: mixed[t][i] = (1/4) * sum_s xn[t][s*E+i] * sigmoid(gate[t][s*E+i])   (gate = Wup . silu(li), from the int8 GEMM)
+//   P0 = float gate (token stride p5), P1 = float xn (token stride p6), P2 = float mixed (token stride p7), P3 unused.  p4 = E, p8 = tokens.
+//   Launch: ceil(tokens * E / 64) workgroups of 64 threads, one thread per output element.
+#extension GL_EXT_buffer_reference : require
+#extension GL_EXT_buffer_reference2 : require
+layout(buffer_reference, std430, buffer_reference_align = 4) readonly buffer KB0 { float g[]; };
+layout(buffer_reference, std430, buffer_reference_align = 4) readonly buffer KB1 { float xn[]; };
+layout(buffer_reference, std430, buffer_reference_align = 4) writeonly buffer KB2 { float m[]; };
+layout(buffer_reference, std430, buffer_reference_align = 4) readonly buffer KB3 { float z[]; };
+layout(push_constant) uniform PC { KB0 P0; KB1 P1; KB2 P2; KB3 P3; int p4; int p5; int p6; int p7; int p8; float p9; } pc;
+layout(local_size_x = 64) in;
+// q8b_shared 0
+void main() {
+    uint idx = gl_GlobalInvocationID.x, E = uint(pc.p4);
+    if (idx >= E * uint(pc.p8)) return;
+    uint t = idx / E, i = idx - t * E;
+    float r = 0.0;
+    for (uint s = 0u; s < 4u; s++) r += pc.P1.xn[t * uint(pc.p6) + s * E + i] / (1.0 + exp(-pc.P0.g[t * uint(pc.p5) + s * E + i]));
+    pc.P2.m[t * uint(pc.p7) + i] = r * 0.25;
+}

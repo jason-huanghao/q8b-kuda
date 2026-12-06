@@ -2,6 +2,7 @@
  *   q4e MODEL.gguf IMAGE.q8b --ids 1,2,3 [--gen N] [--layers NL] [--check DUMPDIR] [--stream-from L] [--cap-gb G]
  * Prompt tokens are run through the same decode path one by one.  Every kernel was validated individually against fp64 references (RESULTS.md steps 7-10).
  * Limits of this first version: contexts <= 2048 (QSA = dense GQA), MTP block (layer 40) unused, PLE on the host except its two GEMVs, tokenization outside. */
+#define _GNU_SOURCE
 #include <kuda.h>
 #include <math.h>
 #include <fcntl.h>
@@ -14,6 +15,7 @@
 #include <sys/mman.h>
 #include <sys/stat.h>
 #include <unistd.h>
+#include <pthread.h>
 #include "q8_0_repack.h"
 #include "q6k_repack.h"
 #define CHECK(c) do{ CUresult r_=(c); if(r_){ const char*s_=0; kuGetErrorString(r_,&s_); fprintf(stderr,"%s:%d %s (%d)\n",__FILE__,__LINE__,s_?s_:"err",r_); exit(1); } }while(0)
@@ -27,7 +29,7 @@
 static double now(void){ struct timespec t; clock_gettime(CLOCK_MONOTONIC,&t); return t.tv_sec+t.tv_nsec*1e-9; }
 /* ---------------- GGUF ---------------- */
 typedef struct { char name[96]; int nd; uint64_t dim[4]; int type; uint64_t off; } TI;
-static TI *TS; static int NT; static uint8_t *MAP; static uint64_t DATA0; static size_t FSIZE;
+static TI *TS; static int NT; static uint8_t *MAP; static uint64_t DATA0; static size_t FSIZE; static int GFD;
 typedef struct { uint64_t *v; int n; } U64A;
 static U64A KV_MULT, KV_VOC, KV_OFF;
 static const uint8_t *gp; static uint64_t rdu(int n){ uint64_t v=0; memcpy(&v,gp,n); gp+=n; return v; }
@@ -35,7 +37,7 @@ static void rdstr(char*o,int cap){ uint64_t n=rdu(8); int c=n<(uint64_t)cap-1?(i
 static int tsz(int t){ static const int s[13]={1,1,2,2,4,4,4,1,0,0,8,8,8}; return s[t]; }
 static void skipval(int t){ if(t==8){ uint64_t n=rdu(8); gp+=n; } else if(t==9){ int et=(int)rdu(4); uint64_t n=rdu(8); for(uint64_t i=0;i<n;i++) skipval(et); } else gp+=tsz(t); }
 static void gguf_open(const char*path){
-  int fd=open(path,O_RDONLY); if(fd<0){ perror(path); exit(2);} struct stat st; fstat(fd,&st); FSIZE=st.st_size; MAP=mmap(0,FSIZE,PROT_READ,MAP_SHARED,fd,0); if(MAP==MAP_FAILED){ perror("mmap"); exit(2);} madvise(MAP,FSIZE,MADV_RANDOM);
+  int fd=open(path,O_RDONLY); if(fd<0){ perror(path); exit(2);} GFD=fd; struct stat st; fstat(fd,&st); FSIZE=st.st_size; MAP=mmap(0,FSIZE,PROT_READ,MAP_SHARED,fd,0); if(MAP==MAP_FAILED){ perror("mmap"); exit(2);}
   gp=MAP; if(memcmp(gp,"GGUF",4)){ fprintf(stderr,"not gguf\n"); exit(2);} gp+=4; rdu(4); uint64_t nt=rdu(8), nkv=rdu(8); char key[128];
   for(uint64_t i=0;i<nkv;i++){ rdstr(key,128); int t=(int)rdu(4);
     U64A*dst=!strcmp(key,"qwen4exp.ple.layer_multipliers")?&KV_MULT:!strcmp(key,"qwen4exp.ple.head_vocab_sizes")?&KV_VOC:!strcmp(key,"qwen4exp.ple.head_offsets")?&KV_OFF:0;
@@ -48,6 +50,29 @@ static TI*tgetf(int L,const char*suffix){ char n[128]; snprintf(n,sizeof n,"blk.
 static int thas(int L,const char*suffix){ char n[128]; snprintf(n,sizeof n,"blk.%d.%s",L,suffix); for(int i=0;i<NT;i++) if(!strcmp(TS[i].name,n)) return 1; return 0; }
 static const uint8_t*tdata(const TI*t){ return MAP+DATA0+t->off; }
 static size_t tbytes(const TI*t){ uint64_t n=1; for(int d=0;d<t->nd;d++) n*=t->dim[d]; switch(t->type){ case 0: return n*4; case 1: case 30: return n*2; case 6: return n/32*22; case 8: return n/32*34; case 12: return n/256*144; case 13: return n/256*176; case 14: return n/256*210; } fprintf(stderr,"type %d\n",t->type); exit(2); }
+/* load-time I/O: a reader thread pulls layer L+1's tensors into the page cache (readahead) while layer L is copied/repacked;
+ * after a layer is on the device its file pages are dropped so the page cache does not push GPU buffers / other processes to swap.
+ * The big randomly-read tables (PLE n-gram table, token embedding) get MADV_RANDOM so runtime lookups fault single pages. */
+static int blk_of(const char*n){ return strncmp(n,"blk.",4)?-1:atoi(n+4); }
+static void range_of(const TI*t,uint64_t*a,uint64_t*b){ uint64_t s=DATA0+t->off, e=s+tbytes(t); *a=s&~4095ull; *b=e; }
+static void layer_io(int L,int drop){ for(int i=0;i<NT;i++){ if(blk_of(TS[i].name)!=L) continue; uint64_t a,b; range_of(&TS[i],&a,&b);
+    if(drop){ madvise(MAP+a,b-a,MADV_DONTNEED); posix_fadvise(GFD,a,b-a,POSIX_FADV_DONTNEED); } else readahead(GFD,a,b-a); } }
+static volatile int RA_DONE=-1, LOAD_AT=-1; static int RA_NL;
+static void*ra_thread(void*u){ (void)u; for(int L=0;L<RA_NL;L++){ while(LOAD_AT<L-1) usleep(2000); layer_io(L,0); RA_DONE=L; } return 0; }
+/* RAM guard (this board: 30.7 GiB shared by CPU and GPU, desktop session running).  GPU buffers are driver PFN mappings, so they do not
+ * show in our RSS and the kernel OOM killer would otherwise kill the desktop instead of us.  Three guards:
+ *   oom_score_adj=1000 (we are always the first victim), a start-up check that MemAvailable covers the weights plus a margin,
+ *   and a watchdog thread that exits the process (freeing all GPU memory) if MemAvailable falls under MEMFLOOR. */
+static long mem_avail_kb(void){ FILE*f=fopen("/proc/meminfo","r"); if(!f) return -1; char l[128]; long v=-1; while(fgets(l,sizeof l,f)) if(!strncmp(l,"MemAvailable:",13)){ v=atol(l+13); break; } fclose(f); return v; }
+static long MEMFLOOR_KB=1536L*1024; static volatile long MEM_MIN_KB=1L<<40;
+static void*mem_watchdog(void*u){ (void)u; for(;;){ long a=mem_avail_kb(); if(a>=0&&a<MEM_MIN_KB) MEM_MIN_KB=a;
+    if(a>=0&&a<MEMFLOOR_KB){ fprintf(stderr,"\nMEM GUARD: MemAvailable %.2f GiB < floor %.2f GiB, exiting to protect the system\n",a/1048576.0,MEMFLOOR_KB/1048576.0); fflush(stdout); _exit(3); }
+    usleep(100000); } return 0; }
+static void mem_guard_start(double need_gib,double margin_gib){
+  FILE*f=fopen("/proc/self/oom_score_adj","w"); if(f){ fputs("1000",f); fclose(f); }
+  long a=mem_avail_kb(); printf("mem guard: MemAvailable %.2f GiB, need %.2f + margin %.2f GiB, floor %.2f GiB\n",a/1048576.0,need_gib,margin_gib,MEMFLOOR_KB/1048576.0);
+  if(a>=0&&a/1048576.0<need_gib+margin_gib){ fprintf(stderr,"MEM GUARD: not enough free RAM to start (close apps or lower --cap-gb)\n"); exit(4); }
+  pthread_t t; pthread_create(&t,0,mem_watchdog,0); pthread_detach(t); }
 /* ---------------- device memory ---------------- */
 static size_t DEVBYTES; static size_t CAPBYTES=(size_t)22.0*1024*1024*1024;
 static CUdeviceptr dalloc(size_t n){ CUdeviceptr p; CHECK(kuMemAlloc(&p,(n+255)&~255ul)); DEVBYTES+=n; return p; }
@@ -71,9 +96,10 @@ static CUdeviceptr stg_gu,stg_dn;           /* streaming staging for 8 experts *
 static CUdeviceptr w_head_norm,w_head_dn,w_head_up,w_lm; static TI*TEMB;
 static CUdeviceptr dX,dXN,dLI,dMIX,dY,dBO,dQ,dATT,dGATE,dFIN,dLG,dID,dW,dGU8,dSGU,dHH,dY9,dFFN,dPAD,dLOG,dEMB,dKEY,dVAL;
 /* batched (prefill) buffers: BMAX tokens, the per-token globals above are views of token b (bind) */
-#define BMAX 16
+#define BMAX 64
 static CUdeviceptr bX,bXN,bLI,bMIX,bY,bBO,bQ,bATT,bGATE,bFIN,bLG,bID,bW,bGU8,bSGU,bHH,bY9,bFFN,dXQ;
-static CUfunction F_quant,F_gemm;
+static CUfunction F_bucket,F_mgu4,F_mgu5,F_mdn5,F_mdn6; static CUdeviceptr bLST,dXQ2; static int NOGROUP;
+static CUfunction F_quant,F_gemm,F_mixout,F_router_b,F_gdn_pre_b,F_gdn_delta_b; static CUdeviceptr bGT;
 static CUmodule MOD; static CUfunction F_norm,F_gemv_tk,F_gate_mix,F_combine,F_q8,F_gdn_pre,F_gdn_delta,F_gdn_post,F_qsa_prep,F_attn,F_qsa_gate,F_router,F_topk,F_act,F_comb,F_k4,F_k5,F_k6;
 static int GRID_UNUSED; static CUdeviceptr NUL;
 #define LAUNCH(f,gx,bx,...) do{ void*a_[]={__VA_ARGS__}; CHECK(kuLaunchKernel(f,gx,1,1,bx,1,1,0,NULL,a_,NULL)); }while(0)
@@ -163,33 +189,54 @@ static void bind(int b){ dX=bX+(size_t)b*HC*E*4; dXN=bXN+(size_t)b*HC*E*4; dLI=b
 /* int8-dot GEMM over B tokens: quantize the activations (q8_quant), then q8_0p_gemm_i8 in groups of GNT tokens */
 #define GNT 16
 #define GRPW 16          /* rows per workgroup of the generated kernel: R * TH / 16 (config "4 16 64") */
-static void quant_b(CUdeviceptr x,int ldx,int K,int B,int silu_flag,float mul){ CUdeviceptr xq=dXQ,pad=dPAD; int nt=B,kk=K,l=ldx,qs=K/256*88; void*a[]={&x,&xq,&pad,&pad,&kk,&nt,&l,&qs,&silu_flag,&mul}; CHECK(kuLaunchKernel(F_quant,(B*(K/32)+63)/64,1,1,64,1,1,0,NULL,a,NULL)); }
-static void gemm_b(CUdeviceptr w,CUdeviceptr y,int ldy,int rows,int K,int B){ int qs=K/256*88; float zf=0; CUdeviceptr pad=dPAD;
-  for(int g=0;g<B;g+=GNT){ int nb=B-g<GNT?B-g:GNT; CUdeviceptr xq=dXQ+(size_t)g*qs*4, yy=y+(size_t)g*ldy*4; int r=rows,k=K,l=ldy; void*a[]={&w,&xq,&yy,&pad,&r,&k,&nb,&qs,&l,&zf}; CHECK(kuLaunchKernel(F_gemm,(rows+GRPW-1)/GRPW,1,1,64,1,1,0,NULL,a,NULL)); } }
+static void quant_bx(CUdeviceptr x,int ldx,int K,int nvec,int silu_flag,float mul,CUdeviceptr xq){ CUdeviceptr pad=dPAD; int nt=nvec,kk=K,l=ldx,qs=K/256*88; void*a[]={&x,&xq,&pad,&pad,&kk,&nt,&l,&qs,&silu_flag,&mul}; CHECK(kuLaunchKernel(F_quant,(nvec*(K/32)+63)/64,1,1,64,1,1,0,NULL,a,NULL)); }
+static void quant_b(CUdeviceptr x,int ldx,int K,int B,int silu_flag,float mul){ quant_bx(x,ldx,K,B,silu_flag,mul,dXQ); }
+static void gemm_bx(CUdeviceptr w,CUdeviceptr xq0,int qs,CUdeviceptr y,int ldy,int rows,int K,int B){ float zf=0; CUdeviceptr pad=dPAD;
+  for(int g=0;g<B;g+=GNT){ int nb=B-g<GNT?B-g:GNT; CUdeviceptr xq=xq0+(size_t)g*qs*4, yy=y+(size_t)g*ldy*4; int r=rows,k=K,l=ldy; void*a[]={&w,&xq,&yy,&pad,&r,&k,&nb,&qs,&l,&zf}; CHECK(kuLaunchKernel(F_gemm,(rows+GRPW-1)/GRPW,1,1,64,1,1,0,NULL,a,NULL)); } }
+static void gemm_b(CUdeviceptr w,CUdeviceptr y,int ldy,int rows,int K,int B){ gemm_bx(w,dXQ,K/256*88,y,ldy,rows,K,B); }
 static void hc_mix_b(const HCW*h,int B){
   int e=E,hc=HC,z=0; float sc=1.0f/HC; CUdeviceptr pad=dPAD;
   for(int b=0;b<B;b++){ bind(b); CUdeviceptr x=dX,xn=dXN; LAUNCH(F_norm,HC,64,&x,&h->norm,&xn,&pad,&e,&hc,&z,&z,&z,&EPS); }
   quant_b(bXN,HC*E,HC*E,B,0,0.0f); gemm_b(h->wdi,bLI,512,260,HC*E,B);
-  for(int b=0;b<B;b++){ bind(b); CUdeviceptr li=dLI,xn=dXN,mix=dMIX; LAUNCH(F_gate_mix,E/4,64,&h->wup,&li,&xn,&mix,&e,&z,&z,&z,&z,&sc); } }
+  quant_b(bLI,512,256,B,1,sc); gemm_b(h->wup,bGT,8192,HC*E,256,B);
+  { CUdeviceptr g=bGT,xn=bXN,mix=bMIX; int sg=8192,sx=8192,sm=E,nb=B; void*a[]={&g,&xn,&mix,&pad,&e,&sg,&sx,&sm,&nb,&sc}; CHECK(kuLaunchKernel(F_mixout,(B*E+63)/64,1,1,64,1,1,0,NULL,a,NULL)); } }
+static int CMPL=-1; static void ffn_block_b(Layer*y,int L,int B);
+static void ffn_cmp(Layer*y,int L,int B){
+  size_t n1=(size_t)BMAX*2*NUSED*FFE,n2=(size_t)BMAX*9*E; float*a1=malloc(n1*4),*a2=malloc(n2*4),*b1=malloc(n1*4),*b2=malloc(n2*4);
+  CMPL=-1; NOGROUP=1; ffn_block_b(y,L,B); CHECK(kuCtxSynchronize()); CHECK(kuMemcpyDtoH(a1,bGU8,n1*4)); CHECK(kuMemcpyDtoH(a2,bY9,n2*4));
+  NOGROUP=0; ffn_block_b(y,L,B); CHECK(kuCtxSynchronize()); CHECK(kuMemcpyDtoH(b1,bGU8,n1*4)); CHECK(kuMemcpyDtoH(b2,bY9,n2*4));
+  double d1=0,m1=0,d2=0,m2=0; for(int t=0;t<B;t++){ for(size_t i=0;i<(size_t)2*NUSED*FFE;i++){ size_t k=(size_t)t*2*NUSED*FFE+i; d1=fmax(d1,fabs(a1[k]-b1[k])); m1=fmax(m1,fabs(a1[k])); } for(size_t i=0;i<(size_t)8*E;i++){ size_t k=(size_t)t*9*E+i; d2=fmax(d2,fabs(a2[k]-b2[k])); m2=fmax(m2,fabs(a2[k])); } }
+  printf("  layer %d grouped vs per-slot: gate/up max|d| %.3e (max %.3e), down max|d| %.3e (max %.3e)\n",L,d1,m1,d2,m2); free(a1);free(a2);free(b1);free(b2); }
 static void ffn_block_b(Layer*y,int L,int B){
+  if(L==CMPL){ ffn_cmp(y,L,B); return; }
   int N=257,K=E,ne=256,nuse=NUSED,nrm=1,z=0,rpe1=FFE,K1=E,rpe2=E,K2=FFE,xs0=0,xs1=FFE,ns=NUSED,shoff=256; float sc1=1.0f; CUdeviceptr nul=0;
   CUdeviceptr gu=y->gu,dn=y->dn; size_t eb1=y->eb1,eb2=y->eb2; int es1=(int)(eb1/16),es2=y->tdn==14?(int)(E*(FFE/256)):(int)(eb2/16),mstride=(int)(tbytes(y->tg)/16);
   CUfunction fg=y->tgu==12?F_k4:F_k5, fd=y->tdn==13?F_k5:y->tdn==14?F_k6:F_k4; unsigned rg=y->tgu==14?64:32, rd=y->tdn==14?64:32;
-  for(int b=0;b<B;b++){ bind(b); CUdeviceptr x=dMIX; LAUNCH(F_router,257,32,&y->router,&x,&nul,&dLG,&N,&K); LAUNCH(F_topk,1,64,&dLG,&dID,&dW,&dPAD,&ne,&nuse,&nrm,&z,&z,&sc1); }
+  for(int g=0;g<B;g+=16){ int nb=B-g<16?B-g:16,ldx=E,ldo=272; CUdeviceptr x=bMIX+(size_t)g*E*4,o=bLG+(size_t)g*272*4; float zf=0; void*a[]={&y->router,&x,&o,&dPAD,&N,&K,&nb,&ldx,&ldo,&zf}; CHECK(kuLaunchKernel(F_router_b,257,1,1,64,1,1,0,NULL,a,NULL)); }
+  for(int b=0;b<B;b++){ bind(b); LAUNCH(F_topk,1,64,&dLG,&dID,&dW,&dPAD,&ne,&nuse,&nrm,&z,&z,&sc1); }
   quant_b(bMIX,E,E,B,0,0.0f); gemm_b(y->w_gu_sh,bSGU,2*FFE,2*FFE,E,B);
+  if(!NOGROUP){
+    { int nb=B,ldi=16,bm=BMAX; float zf=0; CUdeviceptr ids=bID,lst=bLST,pad=dPAD; void*a[]={&ids,&lst,&pad,&pad,&nb,&ldi,&bm,&z,&z,&zf}; CHECK(kuLaunchKernel(F_bucket,1,1,1,256,1,1,0,NULL,a,NULL)); }
+    { CUfunction f=y->tgu==12?F_mgu4:F_mgu5; int p4=FFE,p5=E,p6=es1,p7=E/256*88,p8=BMAX,p9=mstride; CUdeviceptr lst=bLST,xq=dXQ,out=bGU8; void*a[]={&gu,&lst,&xq,&out,&p4,&p5,&p6,&p7,&p8,&p9}; CHECK(kuLaunchKernel(f,2*FFE/16,256,1,64,1,1,0,NULL,a,NULL)); }
+    for(int b=0;b<B;b++){ bind(b); LAUNCH(F_act,72,64,&dGU8,&dW,&dSGU,&dHH,&z,&z,&z,&z,&z,&sc1); }
+    quant_bx(bHH,FFE,FFE,B*9,0,0.0f,dXQ2);
+    { CUfunction f=y->tdn==13?F_mdn5:F_mdn6; int p4=E,p5=FFE,p6=es2,p7=FFE/256*88,p8=BMAX,p9=0; CUdeviceptr lst=bLST,xq=dXQ2,out=bY9; void*a[]={&dn,&lst,&xq,&out,&p4,&p5,&p6,&p7,&p8,&p9}; CHECK(kuLaunchKernel(f,E/16,256,1,64,1,1,0,NULL,a,NULL)); }
+    gemm_bx(y->w_dn_sh,dXQ2+(size_t)8*176*4,9*176,bY9+(size_t)NUSED*E*4,9*E,E,FFE,B);
+  } else {
   for(int b=0;b<B;b++){ bind(b); CUdeviceptr x=dMIX;
     LAUNCH(fg,(NUSED*2*FFE+rg-1)/rg,128,&gu,&dID,&x,&dGU8,&rpe1,&K1,&es1,&xs0,&ns,&mstride);
     LAUNCH(F_act,72,64,&dGU8,&dW,&dSGU,&dHH,&z,&z,&z,&z,&z,&sc1);
     LAUNCH(fd,(NUSED*E+rd-1)/rd,128,&dn,&dID,&dHH,&dY9,&rpe2,&K2,&es2,&xs1,&ns,&z); }
-  quant_b(bHH+(size_t)NUSED*FFE*4,9*FFE,FFE,B,0,0.0f); gemm_b(y->w_dn_sh,bY9+(size_t)NUSED*E*4,9*E,E,FFE,B);
+  quant_b(bHH+(size_t)NUSED*FFE*4,9*FFE,FFE,B,0,0.0f); gemm_b(y->w_dn_sh,bY9+(size_t)NUSED*E*4,9*E,E,FFE,B); }
   for(int b=0;b<B;b++){ bind(b); LAUNCH(F_comb,32,64,&dY9,&dLG,&dFFN,&dPAD,&shoff,&z,&z,&z,&z,&sc1); } (void)L; }
 static void run_layer_b(int L,int pos0,int B,int t0){
   Layer*y=&LY[L]; int z=0; float sc=1.0f/16.0f;
   hc_mix_b(&y->hca,B);
   if(y->gdn){ int ba=12288,zoff=8192; float eps=EPS,l2=1e-6f;
     quant_b(bMIX,E,E,B,0,0.0f); gemm_b(y->w_qkvzba,bY,12400,12352,E,B);
-    for(int b=0;b<B;b++){ bind(b); CUdeviceptr yy=dY,pad=dPAD,st=y->state,ao=dATT,fin=dFIN,np=y->gnorm,cs=y->conv_state,pr=y->gparams;
-      LAUNCH(F_gdn_pre,65,64,&yy,&pr,&cs,&pad,&ba,&z,&z,&z,&z,&l2); LAUNCH(F_gdn_delta,512,64,&yy,&st,&ao,&yy,&ba,&z,&z,&z,&z,&eps); LAUNCH(F_gdn_post,32,64,&ao,&yy,&np,&fin,&zoff,&z,&z,&z,&z,&eps); }
+    { CUdeviceptr yy=bY,pr=y->gparams,cs=y->conv_state,pad=dPAD,st=y->state,ao=bATT; int nb=B,ys=12400,os=4096; void*a1[]={&yy,&pr,&cs,&pad,&ba,&nb,&ys,&z,&z,&l2}; CHECK(kuLaunchKernel(F_gdn_pre_b,65,1,1,64,1,1,0,NULL,a1,NULL));
+      void*a2[]={&yy,&st,&ao,&yy,&ba,&nb,&ys,&os,&z,&eps}; CHECK(kuLaunchKernel(F_gdn_delta_b,512,1,1,64,1,1,0,NULL,a2,NULL)); }
+    for(int b=0;b<B;b++){ bind(b); CUdeviceptr yy=dY,ao=dATT,fin=dFIN,np=y->gnorm; LAUNCH(F_gdn_post,32,64,&ao,&yy,&np,&fin,&zoff,&z,&z,&z,&z,&eps); }
     quant_b(bFIN,4096,4096,B,0,0.0f); gemm_b(y->w_out,bBO,E,E,4096,B); }
   else { int voff=MAXCTX*512,H=16,KVH=2,HD=256,maxpos=MAXCTX; float eps=EPS;
     quant_b(bMIX,E,E,B,0,0.0f); gemm_b(y->w_qkv,bY,12400,9216,E,B);
@@ -224,15 +271,16 @@ static void*rdfile(const char*dir,const char*name,size_t*n){ char p[512]; snprin
 int main(int argc,char**argv){
   if(argc<4){ fprintf(stderr,"usage: q4e MODEL IMAGE --ids a,b,c [--gen N] [--layers NL] [--check DIR] [--stream-from L] [--cap-gb G]\n"); return 2; }
   int ntok=0,gen=0; for(int i=3;i<argc;i++){ if(!strcmp(argv[i],"--ids")){ char*s=strdup(argv[++i]); for(char*t=strtok(s,",");t;t=strtok(0,",")) TOKS[ntok++]=atoi(t); } else if(!strcmp(argv[i],"--gen")) gen=atoi(argv[++i]); else if(!strcmp(argv[i],"--layers")) NLAYERS=atoi(argv[++i]);
-    else if(!strcmp(argv[i],"--check")) CHECKDIR=argv[++i]; else if(!strcmp(argv[i],"--stream-from")) STREAM_FROM=atoi(argv[++i]); else if(!strcmp(argv[i],"--nobatch")) NOBATCH=1; else if(!strcmp(argv[i],"--cap-gb")) CAPBYTES=(size_t)(atof(argv[++i])*1024*1024*1024); }
-  double t0=now(); gguf_open(argv[1]); TEMB=tget("token_embd.weight"); PLE_TBL=tget("per_layer_token_embd.weight");
+    else if(!strcmp(argv[i],"--check")) CHECKDIR=argv[++i]; else if(!strcmp(argv[i],"--stream-from")) STREAM_FROM=atoi(argv[++i]); else if(!strcmp(argv[i],"--nobatch")) NOBATCH=1; else if(!strcmp(argv[i],"--nogroup")) NOGROUP=1; else if(!strcmp(argv[i],"--cmp")) CMPL=atoi(argv[++i]); else if(!strcmp(argv[i],"--cap-gb")) CAPBYTES=(size_t)(atof(argv[++i])*1024*1024*1024); }
+  double t0=now(); gguf_open(argv[1]);
+  { char*e=getenv("Q4E_MEMFLOOR_GB"); if(e) MEMFLOOR_KB=(long)(atof(e)*1048576); double need=CAPBYTES/1073741824.0; if(need>21.8) need=21.8; mem_guard_start(need,3.0); } TEMB=tget("token_embd.weight"); PLE_TBL=tget("per_layer_token_embd.weight");
   CHECK(kuInit(0)); CUdevice dev; CHECK(kuDeviceGet(&dev,0)); CUcontext ctx; CHECK(kuCtxCreate(&ctx,0,dev)); CHECK(kuModuleLoad(&MOD,argv[2]));
   #define GF(var,name) CHECK(kuModuleGetFunction(&var,MOD,name))
   GF(F_norm,"hc_norm"); GF(F_gemv_tk,"q8_0p_gemv_tk"); GF(F_gate_mix,"hc_gate_mix"); GF(F_combine,"hc_combine"); GF(F_q8,"q8_0p_gemv"); GF(F_gdn_pre,"gdn_pre"); GF(F_gdn_delta,"gdn_delta"); GF(F_gdn_post,"gdn_post");
-  GF(F_qsa_prep,"qsa_prep"); GF(F_attn,"attention_decode_gqa"); GF(F_qsa_gate,"qsa_gate"); GF(F_router,"gemv"); GF(F_topk,"router_topk"); GF(F_act,"moe_act"); GF(F_comb,"moe_combine"); GF(F_k4,"q4k_moe_gemv"); GF(F_k5,"q5k_moe_gemv"); GF(F_k6,"q6k_moe_gemv"); GF(F_quant,"q8_quant"); GF(F_gemm,"q8_0p_gemm_i8"); 
+  GF(F_qsa_prep,"qsa_prep"); GF(F_attn,"attention_decode_gqa"); GF(F_qsa_gate,"qsa_gate"); GF(F_router,"gemv"); GF(F_topk,"router_topk"); GF(F_act,"moe_act"); GF(F_comb,"moe_combine"); GF(F_k4,"q4k_moe_gemv"); GF(F_k5,"q5k_moe_gemv"); GF(F_k6,"q6k_moe_gemv"); GF(F_quant,"q8_quant"); GF(F_bucket,"moe_bucket"); GF(F_mgu4,"moe_q4_gu_i8"); GF(F_mgu5,"moe_q5_gu_i8"); GF(F_mdn5,"moe_q5_dn_i8"); GF(F_mdn6,"moe_q6_dn_i8"); GF(F_mixout,"hc_mix_out"); GF(F_router_b,"router_b"); GF(F_gdn_pre_b,"gdn_pre_b"); GF(F_gdn_delta_b,"gdn_delta_b"); GF(F_gemm,"q8_0p_gemm_i8"); 
   RT=malloc((size_t)MAXCTX*64*4); for(int p=0;p<MAXCTX;p++) for(int i=0;i<32;i++){ double th=p*pow(1e7,-2.0*i/64); RT[p*64+2*i]=(float)cos(th); RT[p*64+2*i+1]=(float)sin(th); }
   bX=dalloc((size_t)BMAX*HC*E*4); bXN=dalloc((size_t)BMAX*HC*E*4); bLI=dalloc((size_t)BMAX*512*4); bMIX=dalloc((size_t)BMAX*E*4); bY=dalloc((size_t)BMAX*12400*4); bBO=dalloc((size_t)BMAX*E*4); bQ=dalloc((size_t)BMAX*4096*4); bATT=dalloc((size_t)BMAX*4096*4); bGATE=dalloc((size_t)BMAX*4096*4); bFIN=dalloc((size_t)BMAX*4096*4); bLG=dalloc((size_t)BMAX*272*4); bID=dalloc((size_t)BMAX*64); bW=dalloc((size_t)BMAX*64);
-  bGU8=dalloc((size_t)BMAX*2*NUSED*FFE*4); bSGU=dalloc((size_t)BMAX*2*FFE*4); bHH=dalloc((size_t)BMAX*9*FFE*4); bY9=dalloc((size_t)BMAX*9*E*4); bFFN=dalloc((size_t)BMAX*E*4); dXQ=dalloc((size_t)BMAX*(8192/256*88)*4+256); dPAD=dalloc(64); dLOG=dalloc(248320*4); dEMB=dalloc(2048*4); dKEY=dalloc(8192*4); dVAL=dalloc(2048*4); HOSTX=malloc((size_t)BMAX*HC*E*4); bind(0);
+  bGU8=dalloc((size_t)BMAX*2*NUSED*FFE*4); bSGU=dalloc((size_t)BMAX*2*FFE*4); bHH=dalloc((size_t)BMAX*9*FFE*4); bY9=dalloc((size_t)BMAX*9*E*4); bFFN=dalloc((size_t)BMAX*E*4); dXQ=dalloc((size_t)BMAX*(8192/256*88)*4+256); bGT=dalloc((size_t)BMAX*8192*4); bLST=dalloc((size_t)(256+256*BMAX)*4); dXQ2=dalloc((size_t)BMAX*9*176*4+256); dPAD=dalloc(64); dLOG=dalloc(248320*4); dEMB=dalloc(2048*4); dKEY=dalloc(8192*4); dVAL=dalloc(2048*4); HOSTX=malloc((size_t)BMAX*HC*E*4); bind(0);
   { const TI*a[1]={tget("output.weight")}; w_lm=up_q8(a,1); } w_head_norm=up_f32(tget("output_hc_norm.weight")); w_head_dn=up_q8_1(tget("output_hc_down.weight")); w_head_up=up_q8_1(tget("output_hc_up.weight"));
   { TI*k=tgetf(PLE_LAYER,"ple_key.weight"),*v=tgetf(PLE_LAYER,"ple_value.weight"); PLE_WK=up_q8_1(k); PLE_WV=up_q8_1(v);
     #define HF(var,suffix,n) var=malloc((n)*4); memcpy(var,tdata(tgetf(PLE_LAYER,suffix)),(n)*4)
@@ -241,10 +289,13 @@ int main(int argc,char**argv){
     PLE_HIST=calloc(10*8192,4); }
   size_t exp_bytes=0; for(int L=0;L<NLAYERS;L++){ exp_bytes+=tbytes(tgetf(L,"ffn_gate_exps.weight"))*2+tbytes(tgetf(L,"ffn_down_exps.weight")); }
   stg_gu=dalloc((size_t)NUSED*tbytes(tgetf(0,"ffn_gate_exps.weight"))/NEXP*2+1); stg_dn=dalloc((size_t)NUSED*tbytes(tgetf(0,"ffn_down_exps.weight"))/NEXP+1);
-  for(int L=0;L<NLAYERS;L++){ size_t need=tbytes(tgetf(L,"ffn_gate_exps.weight"))*2+tbytes(tgetf(L,"ffn_down_exps.weight")); int stream=L>=STREAM_FROM;
+  { uint64_t a,b; range_of(PLE_TBL,&a,&b); madvise(MAP+a,b-a,MADV_RANDOM); range_of(TEMB,&a,&b); madvise(MAP+a,b-a,MADV_RANDOM); }
+  pthread_t rat; RA_NL=NLAYERS; pthread_create(&rat,0,ra_thread,0);
+  for(int L=0;L<NLAYERS;L++){ LOAD_AT=L; size_t need=tbytes(tgetf(L,"ffn_gate_exps.weight"))*2+tbytes(tgetf(L,"ffn_down_exps.weight")); int stream=L>=STREAM_FROM;
     /* automatic: stream the layer if keeping it would push past the cap, leaving room for the layers that remain dense-only */
     if(!stream&&STREAM_FROM==NLAY&&DEVBYTES+need+(size_t)(NLAYERS-L)*60000000ul>CAPBYTES) stream=1;
-    load_layer(L,stream); if(L%8==7||L==NLAYERS-1) printf("loaded layer %d, device %.2f GiB, %.1f s\n",L,DEVBYTES/1073741824.0,now()-t0); fflush(stdout); }
+    load_layer(L,stream); if(!stream) layer_io(L,1); if(L%8==7||L==NLAYERS-1) printf("loaded layer %d, device %.2f GiB, %.1f s\n",L,DEVBYTES/1073741824.0,now()-t0); fflush(stdout); }
+  LOAD_AT=NLAYERS; pthread_join(rat,0);
   int nstream=0; for(int L=0;L<NLAYERS;L++) nstream+=LY[L].streamed; printf("streamed expert layers: %d of %d; device bytes %.2f GiB; load %.1f s\n",nstream,NLAYERS,DEVBYTES/1073741824.0,now()-t0);
   if(CHECKDIR){ REFL=calloc(NLAY,sizeof(float*)); for(int L=0;L<NLAYERS;L++){ char n[64]; snprintf(n,sizeof n,"hc_combine-%d.0.f32",L); REFL[L]=rdfile(CHECKDIR,n,0); } }
   float *ref_lg=CHECKDIR?rdfile(CHECKDIR,"result_output.0.f32",0):0;
@@ -259,5 +310,6 @@ int main(int argc,char**argv){
   { double tp=now()-tp0; printf("prefill %d tokens %.3f s = %.2f tok/s (expert streaming %.3f s)\n",nprompt,tp,nprompt/tp,T_STREAM); }
   printf("prompt done, next token %d\n",cur); int pos=nprompt; T_STREAM=0;
   for(int g=0;g<gen;g++){ TOKS[pos]=cur; double s=now(); cur=step(pos,1,pos,&lg); tg+=now()-s; printf("gen %d: id %d\n",g,cur); fflush(stdout); pos++; }
+  printf("mem guard: lowest MemAvailable during run %.2f GiB\n",MEM_MIN_KB/1048576.0);
   if(gen) printf("decode %.2f tok/s (%d tokens, %.3f s; expert streaming %.3f s)\n",gen/tg,gen,tg,T_STREAM);
   CHECK(kuCtxDestroy(ctx)); return 0; }

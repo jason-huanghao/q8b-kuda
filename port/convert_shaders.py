@@ -20,6 +20,9 @@ import copy
 for spec in filter(None, os.environ.get('EXTRA_KERNELS', '').split(',')):   # "new:old": add a kernel cloning old's record signature
     new_name, old_name = spec.split(':')
     c = copy.deepcopy(next(r for r in recs if r['name'] == old_name)); c['name'] = new_name; recs.append(c)
+if os.environ.get('SLIM_IMAGE') == '1':   # drop kernels whose shader source was removed from src_dir (build-vk-ops-turnip.sh SLIM=1) unless a native replacement exists
+    nat_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'native')
+    recs = [r for r in recs if os.path.exists(f"{src_dir}/{r['name']}.comp") or os.path.exists(f"{nat_dir}/{r['name']}.comp")]
 
 BLK = re.compile(r'layout\(std430,\s*binding\s*=\s*(\d+)\)\s*((?:readonly|writeonly)\s+)?buffer\s+(\w+)\s*\{\s*(\w+)\s+(\w+)\[\]\s*;\s*\}\s*;')
 UNI = re.compile(r'^\s*uniform\s+(int|float)\s+(\w+)\s*;\s*$', re.M)

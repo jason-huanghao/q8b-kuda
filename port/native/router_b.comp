@@ -1,0 +1,26 @@
+#version 450
+// batched F32 GEMV (router): out[t][row] = W[row][:] . x[t][:] for t < nt <= 16; every weight row is read once for all tokens.
+//   P0 = float W[rows][K] (16-byte aligned), P1 = float x (token stride p7 floats, 16-byte aligned), P2 = float out (token stride p8), P3 unused.
+//   p4 = rows, p5 = K (% 256 == 0), p6 = nt.  Launch: rows workgroups of 64 threads.
+#extension GL_EXT_buffer_reference : require
+#extension GL_EXT_buffer_reference2 : require
+#extension GL_KHR_shader_subgroup_basic : require
+#extension GL_KHR_shader_subgroup_arithmetic : require
+#extension GL_EXT_control_flow_attributes : require
+layout(buffer_reference, std430, buffer_reference_align = 16) readonly buffer KB0 { vec4 w[]; };
+layout(buffer_reference, std430, buffer_reference_align = 16) readonly buffer KB1 { vec4 x[]; };
+layout(buffer_reference, std430, buffer_reference_align = 4) writeonly buffer KB2 { float o[]; };
+layout(buffer_reference, std430, buffer_reference_align = 4) readonly buffer KB3 { float z[]; };
+layout(push_constant) uniform PC { KB0 P0; KB1 P1; KB2 P2; KB3 P3; int p4; int p5; int p6; int p7; int p8; float p9; } pc;
+layout(local_size_x = 64) in;
+// q8b_shared 0
+void main() {
+    uint row = gl_WorkGroupID.x, t = gl_LocalInvocationID.x, k4 = uint(pc.p5) >> 2, nt = uint(pc.p6), ldx = uint(pc.p7) >> 2;
+    float acc[16];
+    [[unroll]] for (int b = 0; b < 16; b++) acc[b] = 0.0;
+    for (uint i = t; i < k4; i += 64u) {
+        vec4 w = pc.P0.w[row * k4 + i];
+        [[unroll]] for (int b = 0; b < 16; b++) if (uint(b) < nt) acc[b] += dot(w, pc.P1.x[uint(b) * ldx + i]);
+    }
+    [[unroll]] for (int b = 0; b < 16; b++) { float s = subgroupAdd(acc[b]); if (t == 0u && uint(b) < nt) pc.P2.o[uint(b) * uint(pc.p8) + row] = s; }
+}

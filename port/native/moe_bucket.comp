@@ -1,0 +1,19 @@
+#version 450
+// Groups the (token, slot) expert picks of a batch by expert: lst[e] = number of picks of expert e, lst[256 + e*BM + k] = pair index t*8 + s (k < lst[e]).
+//   P0 = int ids (token stride p5 ints, 8 used), P1 = int lst (write), P2/P3 unused.  p4 = tokens, p6 = BM (max picks per expert listed).  Launch: 1 workgroup of 256 threads (thread = expert).
+#extension GL_EXT_buffer_reference : require
+#extension GL_EXT_buffer_reference2 : require
+layout(buffer_reference, std430, buffer_reference_align = 4) readonly buffer KB0 { int ids[]; };
+layout(buffer_reference, std430, buffer_reference_align = 4) writeonly buffer KB1 { int lst[]; };
+layout(buffer_reference, std430, buffer_reference_align = 4) readonly buffer KB2 { int z2[]; };
+layout(buffer_reference, std430, buffer_reference_align = 4) readonly buffer KB3 { int z3[]; };
+layout(push_constant) uniform PC { KB0 P0; KB1 P1; KB2 P2; KB3 P3; int p4; int p5; int p6; int p7; int p8; float p9; } pc;
+layout(local_size_x = 256) in;
+// q8b_shared 0
+void main() {
+    int e = int(gl_LocalInvocationID.x), cnt = 0, bm = pc.p6;
+    for (int t = 0; t < pc.p4; t++)
+        for (int s = 0; s < 8; s++)
+            if (pc.P0.ids[t * pc.p5 + s] == e) { if (cnt < bm) pc.P1.lst[256 + e * bm + cnt] = t * 8 + s; cnt++; }
+    pc.P1.lst[e] = min(cnt, bm);
+}

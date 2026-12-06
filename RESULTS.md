@@ -234,3 +234,12 @@ Attempts that did not help (kept for the record):
 - Compile-time K with `[[unroll]]`ed block loop (GEN_K, K=2048): single 130 -> 169 us, fused 250 -> 363 us (image grew 0.70 -> 1.24 MB: register spills). Removed.
 - Incident while testing the unroll experiment: `git checkout` of the generator discarded uncommitted pair-mode edits; they were re-applied from the same patch and the kernels re-verified (all PASS, identical timings). No GPU impact.
 Fused gate+up (p9) stays the way to dispatch gate and up (-4%); the image is 45 kernels, Qwen3-4B decode unchanged (17.38 tok/s, 96 tokens, `--ctx 512`).
+
+### MoE preparation, step 5: expert-indexed Q6_K (`q6k_moe_gemv`, unit-planar repack `port/q6k_repack.h`, generator `port/native/gen_q6k_moe.py`) — synthetic, measured
+GGML Q6_K blocks (210 B) are not 16-byte aligned. Repack once at load time, in place, per unit of 8 blocks (1680 B = 105 x 16 B): d[8] | scales[8][16] | ql[8][128] (permuted so each of the 8 lanes owning a block finds its 16 ql bytes contiguous) | qh[8][64]. Same total size; the tensor's block count must be a multiple of 8 (true for all Qwen4 expert tensors); the expert stride is passed in blocks. Harness `port/test/q6kmoe_test.c` computes the double reference on the ORIGINAL layout and runs the repacked data through the GPU kernel.
+Correct on the first run (rel error 1.1e-7, down shape 2048 x 512, 8 slots of 32 experts, 6.88 MB per dispatch), 0 GPU events:
+| R / TH | 2/128 | 4/64 | 4/128 | 4/256 | 8/64 | **8/128** | 16/64, 16/128 |
+|---|---|---|---|---|---|---|---|
+| time | 331 us | 220 | 220 | 219 | 158 | **157 us (43.8 GB/s)** | 492-498 (register spill) |
+Default is R=8 TH=128. For comparison Q5_K R=8 is slower than R=4 (down 180 vs 159 us, gate/up 186 vs 131 us), Q4_K R=8 is within 3% of R=4, so Q4_K and Q5_K stay at R=4. Image: 46 kernels (limit 64). Qwen3-4B decode with this image 17.32 tok/s (unchanged).
+Expert pass estimate per token with the measured kernels (Qwen4: 41 layers; Q4_K gate/up fused 249 us + Q5_K down 159 us ~ 408 us in the common layer, Q5_K gate/up 263 + Q6_K down 157 in the 10 Q5/Q6 layers): about 16.7 ms/token, i.e. no real change from the 16.9 ms estimated in step 2. The per-kernel work, not the dispatch count, is the remaining limit.

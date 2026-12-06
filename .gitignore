@@ -8,3 +8,5 @@ logs/correct/*.lg
 logs/correct/*.bin
 moe/header32M.bin
 moe/*.json
+logs/moe/ref-*/
+logs/moe/w-*/

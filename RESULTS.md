@@ -166,3 +166,23 @@ Correctness after changes: teacher-forced top-1 identical to pre-optimization KU
 Q4_K down at K=9728 stays at 472-505 us for every R/ksplit tried (R=4/8/16, ksplit=1/2); o_proj reacts to ksplit (187 -> 128 us). So the long-K Q4_K kernel is the one remaining outlier (~3 ms/step, ~5% decode); hypothesis (NOT tested): x (K floats, 38 KB at K=9728) no longer fits the per-SP cache and is re-read from L2 for every block; a fix would stage x chunks in shared memory (kernel rewrite, not a generator parameter).
 Long context: 1900-token greedy decode averaged 12.13 tok/s tuned vs 10.25 untuned (same token sequence, hash ea3578483d68 identical); the attention kernel grows with context and is the next lever for long outputs.
 Tuned-image soak: 4 x 1900 tokens, 0 GPU events, ids hash identical to the pre-optimization soak (logs/phase6-soak-tuned.log).
+
+## Optimization round 2 (long-K Q4_K GEMV + split-K attention) — measured
+Changes (scripts/build-vk-ops-turnip.sh, port/turnip-gemv.cfg, port/native/*.comp, port/patches/make_engine_patch.py P5/P6):
+1. `q4k_gemv_long` (generator TH=256, R=4, ksplit=8) for Q4_K with K > 8192 (Qwen3 ffn_down): 472 -> 342 us/call (~29.6 -> ~41 GB/s). Engine patch P5 selects it.
+2. `attention_decode_gqa_t` + `attention_decode_gqa_c` (hand-written native Vulkan GLSL, not converted): flash-decoding split-K, workgroup = (KV head, 1 of 8 splits), 4 query heads share each K/V row, online softmax, no 2048-position limit; the combine kernel merges 8 partials. Engine patch P6 selects them for n_head/n_kv_head == 4 and head_dim == 128 only (everything else keeps the author's kernels).
+Negative/neutral results (kept for the record):
+- x-vector cache hypothesis for Q4_K (probe_xalias, wrong math on purpose): no change -> refuted.
+- Attention: prefetching V ahead of the softmax, removing dynamic private-array indexing, cutting shared memory 19.5 -> 11.3 KB, 8 -> 64 workgroups: each changed attention time by < 3% (249-266 us at the 1500-token run).
+- Probe with contiguous K/V addressing (wrong math): 92 -> 65 us at the 400-token run, so about 30% of attention time is the KV-cache layout [ctx][kv][hd] (4 KB row stride, 512 B used per workgroup). Not fixed: it needs a KV layout change across the engine's other attention kernels.
+Mistakes with GPU consequences (logged): two invalid hand-made Q4_K variants (ksplit=4 single-weight; TH=128/ks8 and TH=256/ks16 with RPW=0) hung the GPU 16 times in total; msm recovered each time. `gen_gemv_th.py` now asserts RPW > 0. The shipped image has caused 0 GPU events in every run, soak included.
+
+| metric (author's protocol, 5 runs each, logs/compare/r2-n*) | round 1 | round 2 | author (EwokOS) |
+|---|---|---|---|
+| prefill 20 tok | 562 ms | **559 ms** (558-561) | 1114 ms |
+| decode 16 tok | 16.70 tok/s | **17.31 tok/s** (17.27-17.34) | 15.85 |
+| decode 96 tok | 16.46 tok/s | **17.20 tok/s** (17.18-17.23) | 15.59 |
+| decode, 1500 generated tokens (ctx 2048, KUDA_VK_PROF run) | 12.93 | **14.71 tok/s** | - |
+Attention per call at the 1500-token run: 523 -> 251 us (+ 5.8 us combine); attention share of GPU time 25% -> 14%.
+Correctness: teacher-forced logits vs round 1 image: max|d| 4e-5, top-1 identical at 128/128 positions on all 3 prompts; greedy 1500-token ids identical to the pre-attention-change run (md5 ff4818df62f1 both); `--selftest` (LLM_SELFTEST_SKIP_G4=1): 508 passed, 14 failed, same failing set as round 1 (logs/phase4-selftest-vk-turnip-r2.log). 0 GPU events in all runs.
+Where the rest goes (1500-token profile): Q4_K/Q6_K GEMVs run at 41-53 GB/s of the 59.3 GB/s ceiling and are ~80% of the time; attention 14%; ~12 tiny kernels per layer (norm/rope/silu/add, 3-11 us each) cost the rest. Remaining headroom without changing numerics is roughly 15% (GEMV bandwidth) + ~10% (kernel fusion).

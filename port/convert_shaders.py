@@ -65,7 +65,17 @@ def convert(rec):
         body = re.sub(r'(?<![\w.])q8b_null_mask(?!\w)', 'pc.q8b_null_mask', body)
     head = ('#version 450\n#extension GL_EXT_buffer_reference : require\n#extension GL_EXT_buffer_reference2 : require\n'
             + '\n'.join(decl) + '\nlayout(push_constant) uniform PC {\n' + '\n'.join(members) + '\n} pc;\n')
-    open(f'{out_dir}/{name}.comp', 'w').write(head + body)
+    full = head + body
+    if os.environ.get('CONVERT_HOOK'):   # experiment hook: module with patch(name, text) -> text (applied to the final GLSL)
+        import importlib.util
+        sp = importlib.util.spec_from_file_location('hook', os.environ['CONVERT_HOOK']); hk = importlib.util.module_from_spec(sp); sp.loader.exec_module(hk)
+        full = hk.patch(name, full)
+    open(f'{out_dir}/{name}.comp', 'w').write(full)
+    # a regenerated variant may change rows-per-group / shared size: the shader text is authoritative when it says so
+    m_rpg = re.search(r'//\s*q8b_rows_per_group\s+(\d+)', text)
+    if m_rpg: rec['rows_per_group'] = int(m_rpg.group(1))
+    sh = sum(int(n) * 4 for n in re.findall(r'^\s*shared\s+(?:float|uint|int)\s+\w+\[(\d+)\]', text, re.M))
+    if sh: rec['shared'] = sh
     return dict(push_bytes=off, scal_off=scal_off, null_off=null_off)
 
 meta = {}

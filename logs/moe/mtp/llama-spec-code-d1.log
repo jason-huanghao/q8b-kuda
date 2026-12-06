@@ -1,0 +1,60 @@
+memguard: start, MemAvailable 20.34 GiB, floor 2.5 GiB
+0.00.818.078 W common_fit_params: failed to fit params to free device memory: was unable to fit model into system memory by reducing context, abort
+0.01.140.296 I cmn          init: llama threadpool init, n_threads = 8
+0.02.325.485 I common_speculative_init_result: creating MTP draft context against the target model 'models/Qwen4-35B-A3B-Uncensored-AD-Q4_K_M.gguf'
+
+
+<|im_start|>user
+Write a Python function that parses a CSV file of transactions (columns: date, amount, category) and returns the total spending per category per month. Use type hints and a short docstring.<|im_end|>
+<|im_start|>assistant
+<think>
+
+</think>
+0.02.402.649 W h_nextn_dev_alloc: the device has no events, extracting the h_nextn rows to host memory
+```python
+import csv
+from collections import defaultdict
+from datetime import datetime
+from pathlib import Path
+from typing import Dict, Tuple
+
+
+def spending_by_category_month(
+    path: str | Path,
+    date_format: str = "%Y-%m-%d",
+) -> Dict[Tuple[int, int], Dict[str, float]]:
+    """Parse a transactions CSV (date, amount, category) and total the
+    spending per category for each month.
+
+    Args:
+        path: Path to the CSV file.
+        date_format: strftime format used in the `date` column.
+
+   
+
+0.50.846.245 I encoded   51 tokens in    8.518 seconds, speed:    5.987 t/s
+0.50.846.246 I decoded  129 tokens in   39.926 seconds, speed:    3.231 t/s
+0.50.846.297 I 
+0.50.846.297 I n_draft   = 1
+0.50.846.298 I n_predict = 129
+0.50.846.298 I n_drafted = 66
+0.50.846.298 I n_accept  = 63
+0.50.846.298 I accept    = 95.455%
+0.50.846.299 I 
+0.50.846.299 I draft:
+
+0.50.850.368 I 
+0.50.850.374 I target:
+
+0.50.850.378 I common_perf_print:    sampling time =      42.37 ms
+0.50.850.379 I common_perf_print:    samplers time =      17.82 ms /   129 tokens
+0.50.850.384 I common_perf_print:        load time =    1451.47 ms
+0.50.850.385 I common_perf_print: prompt eval time =   36369.13 ms /   182 tokens (  199.83 ms per token,     5.00 tokens per second)
+0.50.850.386 I common_perf_print:        eval time =       0.00 ms /     1 runs   (    0.00 ms per token,      inf tokens per second)
+0.50.850.409 I common_perf_print:       total time =   48524.94 ms /   183 tokens
+0.50.850.410 I common_perf_print: unaccounted time =   12113.44 ms /  25.0 %      (total - sampling - prompt eval - eval) / (total)
+0.50.850.410 I common_perf_print:    graphs reused =         65
+0.50.850.410 I common_perf_print:   graph reallocs =          0    /     0        (same size) / (changed size)
+
+
+memguard: done rc=0, lowest MemAvailable 19.90 GiB

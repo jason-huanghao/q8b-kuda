@@ -42,3 +42,17 @@ See notes/q8b-handoff.md "MoE progress log" and the last two sections of RESULTS
 - Heap 22.79 GiB budget is shared with KV, scratch, the desktop's GPU use; expert cache must be sized at runtime from vkGetPhysicalDeviceMemoryProperties2 budget.
 - Whether a host mmap'd file range can be imported as GPU memory (VK_EXT_external_memory_host / msm userptr) — would let the OS page cache back the expert cache with no copy. Untested.
 - CPU reference speed for validation; a smaller sibling checkpoint would help but none is known.
+
+## MTP speculative decoding on KUDA (design, 2026-12-06)
+Facts: MTP block = blk.40 (QSA attention + hyper-connections + MoE with Q8_0 experts, 0.86 GB; dense part ~45 MB) + nextn.{eh_proj (4096->2048 Q8_0), enorm, hnorm (8192), hc_head_*}; logits through the shared output.weight (540 MB).
+Graph (llama.cpp qwen4exp.cpp graph_mtp): h = main-model residual after layer 39 (hc-wide, 4x2048, before the output HC mix); e = token_embd(next token);
+x_s = eh_proj([rms(e)*enorm ; (rms over all 8192 of h)*hnorm]_s) for each of the 4 streams; then one QSA layer (own KV cache) with hc mix/combine, MoE FFN; h' = residual (input of the next draft step); head = hc mix with nextn.hc_head_* -> output.weight.
+Acceptance measured with llama.cpp CPU (`llama-speculative-simple --spec-type draft-mtp`, greedy, logs/moe/mtp/): see RESULTS.md step 15.
+KUDA plan:
+1. Load blk.40 + nextn tensors. Experts: new expert-indexed Q8_0 GEMV (gen_q8_0p.py + ids indirection, same ABI as q4k_moe_gemv), resident if MemAvailable allows (footprint 21.6 -> ~22.5 GiB, heap budget 22.79 GiB); fallback: transcode the MTP experts to Q4_K at load (drafts are verified, so this only lowers acceptance, never output quality).
+2. Draft step: one layer + head = ~1/40 of the layer work + lm_head GEMV (9.25 ms, the dominant cost; later: fp16/int8 GEMM or a partial-vocab draft head, again lossless).
+3. Verify: the k+1 tokens [last, d1..dk] through step_batch with lm_head for every position as one int8 GEMM (weights read once).
+4. Rollback of recurrent state on rejection: gdn_delta_b / gdn_pre_b write the per-token GDN state and conv state into a ring of k+1 slots (30 layers x 2.1 MB per slot); after acceptance the slot of the last accepted token becomes the live state. Attention KV needs no rollback (positions are overwritten).
+5. Lossless check: generated ids with MTP == ids of the same engine without MTP but with the batched verify numerics; plus the KLD gate (PROTOCOL.md).
+Expected (estimate, to be measured): d=1 at ~95 % acceptance -> ~1.95 tokens per verify(2) step ~ 1.2x a decode step + 1 draft -> ~1.4x decode speed.
+Blocker found 2026-12-06: each full 40-layer run leaks ~8 GiB of GPU memory in the kernel driver (LOG.md), so only one full-model run fits per boot. Before MTP work: find the size threshold of the leak on a fresh boot (--layers 32/36/40) and/or run several jobs in one process.

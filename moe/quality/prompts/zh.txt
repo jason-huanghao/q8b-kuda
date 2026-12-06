@@ -1,0 +1,7 @@
+<|im_start|>user
+请用中文解释什么是混合专家模型（MoE），以及为什么它在推理时比同样参数量的稠密模型更快。<|im_end|>
+<|im_start|>assistant
+<think>
+
+</think>
+

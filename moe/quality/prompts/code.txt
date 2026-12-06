@@ -1,0 +1,7 @@
+<|im_start|>user
+Write a Python function that parses a CSV file of transactions (columns: date, amount, category) and returns the total spending per category per month. Use type hints and a short docstring.<|im_end|>
+<|im_start|>assistant
+<think>
+
+</think>
+

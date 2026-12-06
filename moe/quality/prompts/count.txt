@@ -1,0 +1,7 @@
+<|im_start|>user
+Count from 1 to 30 separated by commas.<|im_end|>
+<|im_start|>assistant
+<think>
+
+</think>
+

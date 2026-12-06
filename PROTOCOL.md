@@ -30,3 +30,14 @@ stopped (detached runner) quantifies the desktop's effect. The control result is
 ## Decision gate (Phase 5), stated in advance
 KUDA-Vulkan is "at least on par" with llama.cpp-Vulkan iff its warm tg128 mean is >= 0.95 x llama.cpp-Vulkan warm tg128 mean AND the difference is not
 within noise in the wrong direction (mean - 2*sd_combined > 0.9 x). Otherwise -> report and ask the user: (a) tune shaders for Turnip, (b) msm-DRM path, (c) stop.
+
+## Quality gate for the Qwen4-35B-A3B KUDA engine (pre-registered 2026-12-06, before any KLD measurement)
+The user will use the engine as a daily agent, so no speed change may noticeably lower reply quality.
+- Reference: llama.cpp CPU (pinned build, same GGUF), `llama-perplexity --kl-divergence-base` on a fixed agent-style corpus
+  (moe/quality/: chat-formatted code / shell-agent / Chinese / counting prompts with llama.cpp greedy replies, plus bench/prompt*.txt), n_ctx 512.
+- Measured by `q4e --kld BASEFILE` on BOTH engine paths: batched prefill (int8-activation GEMM) and decode (`--nobatch`, fp32-activation GEMV).
+  Statistics are computed exactly as llama.cpp's --kl-divergence: mean KLD, same top-1 %, PPL ratio, RMS delta-p.
+- Absolute gate (each path): mean KLD <= 0.005, same top-1 >= 98.0 %, PPL(ours)/PPL(llama.cpp) within [0.99, 1.01].
+  If the current committed engine fails it, that is reported to the user before any further speed work (llama.cpp itself quantizes activations, so part of a difference can be on its side; the fp64 per-kernel references decide which).
+- Relative gate for every optimization commit: mean KLD <= 1.10 x baseline + 0.0005 and same top-1 >= baseline - 0.5 pt on both paths; otherwise the change is not committed.
+- Speculative decoding (MTP) must be lossless w.r.t. the engine's own greedy output: only drafts equal to the verifier's argmax are accepted; checked by comparing generated ids with and without MTP (the verifier runs the batched path, so its numerics are gated by the batched-path numbers above).

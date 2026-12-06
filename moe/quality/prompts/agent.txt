@@ -1,0 +1,7 @@
+<|im_start|>user
+You can run shell commands on a Linux machine. The user says: my disk is almost full, find out what is using the space in my home directory and suggest what to delete. Explain step by step which commands you run and why.<|im_end|>
+<|im_start|>assistant
+<think>
+
+</think>
+

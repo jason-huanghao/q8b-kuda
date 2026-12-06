@@ -1,0 +1,38 @@
+#version 450
+// Activation quantizer for the int8 GEMM: fp32 X[t][K] -> per 256-unit record of 88 words:
+//   words 0..63  : 256 int8 (4 per word, little endian)       -- Q8_0 style: d = amax/127, q = round(x/d), blocks of 32
+//   words 64..71 : 8 fp32 block scales d                        -- as bits
+//   words 72..87 : 16 int32 sums of the quants of every 16-element chunk
+// p8 != 0: x -> silu(x * p9) before quantizing (hyper-connection gate input).  P0 = X (float, token stride p6 floats), P1 = XQ out (uint, token stride p7 words), P2/P3 unused.  p4 = K (% 256 == 0), p5 = tokens.
+// Launch: ceil(tokens * K / 32 / 64) workgroups of 64 threads, one thread per 32-element block.
+#extension GL_EXT_buffer_reference : require
+#extension GL_EXT_buffer_reference2 : require
+layout(buffer_reference, std430, buffer_reference_align = 16) readonly buffer KB0 { vec4 x4[]; };
+layout(buffer_reference, std430, buffer_reference_align = 4) writeonly buffer KB1 { uint o[]; };
+layout(buffer_reference, std430, buffer_reference_align = 4) readonly buffer KB2 { uint z[]; };
+layout(buffer_reference, std430, buffer_reference_align = 4) readonly buffer KB3 { uint z3[]; };
+layout(push_constant) uniform PC { KB0 P0; KB1 P1; KB2 P2; KB3 P3; int p4; int p5; int p6; int p7; int p8; float p9; } pc;
+layout(local_size_x = 64) in;
+// q8b_shared 0
+void main() {
+    uint idx = gl_GlobalInvocationID.x;
+    uint nb = uint(pc.p4) >> 5, nt = uint(pc.p5);
+    if (idx >= nb * nt) return;
+    uint t = idx / nb, b = idx - t * nb, u = b >> 3, bi = b & 7u;
+    uint xo = (t * uint(pc.p6) + b * 32u) >> 2;
+    vec4 v[8]; float amax = 0.0;
+    for (int i = 0; i < 8; i++) { v[i] = pc.P0.x4[xo + uint(i)]; if (pc.p8 != 0) { vec4 m = v[i] * pc.p9; v[i] = m / (1.0 + exp(-m)); } vec4 a = abs(v[i]); amax = max(amax, max(max(a.x, a.y), max(a.z, a.w))); }
+    float d = amax / 127.0, id = d > 0.0 ? 1.0 / d : 0.0;
+    uint ob = t * uint(pc.p7) + u * 88u;
+    int s0 = 0, s1 = 0;
+    for (int i = 0; i < 8; i++) {
+        vec4 s = v[i] * id;
+        ivec4 q = ivec4(sign(s) * floor(abs(s) + 0.5));
+        pc.P1.o[ob + bi * 8u + uint(i)] = (uint(q.x) & 255u) | ((uint(q.y) & 255u) << 8) | ((uint(q.z) & 255u) << 16) | ((uint(q.w) & 255u) << 24);
+        int sm = q.x + q.y + q.z + q.w;
+        if (i < 4) s0 += sm; else s1 += sm;
+    }
+    pc.P1.o[ob + 64u + bi] = floatBitsToUint(d);
+    pc.P1.o[ob + 72u + bi * 2u] = uint(s0);
+    pc.P1.o[ob + 72u + bi * 2u + 1u] = uint(s1);
+}

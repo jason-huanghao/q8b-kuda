@@ -124,8 +124,15 @@ static int vk_probe(void)
         return 0;
     float pr = 1;
     VkDeviceQueueCreateInfo qi = { VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO, 0, 0, G.qf, 1, &pr };
-    VkPhysicalDeviceBufferDeviceAddressFeatures bda = { VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_BUFFER_DEVICE_ADDRESS_FEATURES, 0, VK_TRUE };
-    VkDeviceCreateInfo di = { VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO, &bda, 0, 1, &qi };
+    /* VK_KHR_shader_integer_dot_product (OpSUDot on packed 4x8): used by the int8 prefill GEMM; enabled only when the driver has it */
+    uint32_t ne = 0; int has_dot = 0;
+    vkEnumerateDeviceExtensionProperties(G.pd, 0, &ne, 0);
+    if (ne) { VkExtensionProperties *ep = malloc(ne * sizeof *ep); vkEnumerateDeviceExtensionProperties(G.pd, 0, &ne, ep);
+        for (uint32_t i = 0; i < ne; i++) if (!strcmp(ep[i].extensionName, "VK_KHR_shader_integer_dot_product")) has_dot = 1; free(ep); }
+    VkPhysicalDeviceShaderIntegerDotProductFeatures dotf = { VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_INTEGER_DOT_PRODUCT_FEATURES, 0, VK_TRUE };
+    VkPhysicalDeviceBufferDeviceAddressFeatures bda = { VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_BUFFER_DEVICE_ADDRESS_FEATURES, has_dot ? (void *)&dotf : 0, VK_TRUE };
+    const char *dev_ext[1] = { "VK_KHR_shader_integer_dot_product" };
+    VkDeviceCreateInfo di = { VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO, &bda, 0, 1, &qi, 0, 0, has_dot ? 1u : 0u, has_dot ? dev_ext : 0 };
     if (vkCreateDevice(G.pd, &di, 0, &G.dev) != VK_SUCCESS)
         return 0;
     vkGetDeviceQueue(G.dev, G.qf, 0, &G.q);

@@ -70,6 +70,10 @@ static Layer LY[NLAY];
 static CUdeviceptr stg_gu,stg_dn;           /* streaming staging for 8 experts */
 static CUdeviceptr w_head_norm,w_head_dn,w_head_up,w_lm; static TI*TEMB;
 static CUdeviceptr dX,dXN,dLI,dMIX,dY,dBO,dQ,dATT,dGATE,dFIN,dLG,dID,dW,dGU8,dSGU,dHH,dY9,dFFN,dPAD,dLOG,dEMB,dKEY,dVAL;
+/* batched (prefill) buffers: BMAX tokens, the per-token globals above are views of token b (bind) */
+#define BMAX 16
+static CUdeviceptr bX,bXN,bLI,bMIX,bY,bBO,bQ,bATT,bGATE,bFIN,bLG,bID,bW,bGU8,bSGU,bHH,bY9,bFFN,dXQ;
+static CUfunction F_quant,F_gemm;
 static CUmodule MOD; static CUfunction F_norm,F_gemv_tk,F_gate_mix,F_combine,F_q8,F_gdn_pre,F_gdn_delta,F_gdn_post,F_qsa_prep,F_attn,F_qsa_gate,F_router,F_topk,F_act,F_comb,F_k4,F_k5,F_k6;
 static int GRID_UNUSED; static CUdeviceptr NUL;
 #define LAUNCH(f,gx,bx,...) do{ void*a_[]={__VA_ARGS__}; CHECK(kuLaunchKernel(f,gx,1,1,bx,1,1,0,NULL,a_,NULL)); }while(0)
@@ -153,29 +157,82 @@ static void run_layer(int L,int pos){
     LAUNCH(F_qsa_gate,64,64,&at,&yy,&ga,&pad,&z,&z,&z,&z,&z,&eps); gemv_q8(y->w_o,dGATE,dBO,E,k2); }
   hc_combine(dBO); check_resid(L);
   hc_mix(&y->hcf,0); ffn_block(y,L); hc_combine(dFFN); (void)e; }
+
+static void bind(int b){ dX=bX+(size_t)b*HC*E*4; dXN=bXN+(size_t)b*HC*E*4; dLI=bLI+(size_t)b*512*4; dMIX=bMIX+(size_t)b*E*4; dY=bY+(size_t)b*12400*4; dBO=bBO+(size_t)b*E*4; dQ=bQ+(size_t)b*4096*4; dATT=bATT+(size_t)b*4096*4; dGATE=bGATE+(size_t)b*4096*4; dFIN=bFIN+(size_t)b*4096*4;
+  dLG=bLG+(size_t)b*272*4; dID=bID+(size_t)b*64; dW=bW+(size_t)b*64; dGU8=bGU8+(size_t)b*2*NUSED*FFE*4; dSGU=bSGU+(size_t)b*2*FFE*4; dHH=bHH+(size_t)b*9*FFE*4; dY9=bY9+(size_t)b*9*E*4; dFFN=bFFN+(size_t)b*E*4; }
+/* int8-dot GEMM over B tokens: quantize the activations (q8_quant), then q8_0p_gemm_i8 in groups of GNT tokens */
+#define GNT 16
+#define GRPW 16          /* rows per workgroup of the generated kernel: R * TH / 16 (config "4 16 64") */
+static void quant_b(CUdeviceptr x,int ldx,int K,int B,int silu_flag,float mul){ CUdeviceptr xq=dXQ,pad=dPAD; int nt=B,kk=K,l=ldx,qs=K/256*88; void*a[]={&x,&xq,&pad,&pad,&kk,&nt,&l,&qs,&silu_flag,&mul}; CHECK(kuLaunchKernel(F_quant,(B*(K/32)+63)/64,1,1,64,1,1,0,NULL,a,NULL)); }
+static void gemm_b(CUdeviceptr w,CUdeviceptr y,int ldy,int rows,int K,int B){ int qs=K/256*88; float zf=0; CUdeviceptr pad=dPAD;
+  for(int g=0;g<B;g+=GNT){ int nb=B-g<GNT?B-g:GNT; CUdeviceptr xq=dXQ+(size_t)g*qs*4, yy=y+(size_t)g*ldy*4; int r=rows,k=K,l=ldy; void*a[]={&w,&xq,&yy,&pad,&r,&k,&nb,&qs,&l,&zf}; CHECK(kuLaunchKernel(F_gemm,(rows+GRPW-1)/GRPW,1,1,64,1,1,0,NULL,a,NULL)); } }
+static void hc_mix_b(const HCW*h,int B){
+  int e=E,hc=HC,z=0; float sc=1.0f/HC; CUdeviceptr pad=dPAD;
+  for(int b=0;b<B;b++){ bind(b); CUdeviceptr x=dX,xn=dXN; LAUNCH(F_norm,HC,64,&x,&h->norm,&xn,&pad,&e,&hc,&z,&z,&z,&EPS); }
+  quant_b(bXN,HC*E,HC*E,B,0,0.0f); gemm_b(h->wdi,bLI,512,260,HC*E,B);
+  for(int b=0;b<B;b++){ bind(b); CUdeviceptr li=dLI,xn=dXN,mix=dMIX; LAUNCH(F_gate_mix,E/4,64,&h->wup,&li,&xn,&mix,&e,&z,&z,&z,&z,&sc); } }
+static void ffn_block_b(Layer*y,int L,int B){
+  int N=257,K=E,ne=256,nuse=NUSED,nrm=1,z=0,rpe1=FFE,K1=E,rpe2=E,K2=FFE,xs0=0,xs1=FFE,ns=NUSED,shoff=256; float sc1=1.0f; CUdeviceptr nul=0;
+  CUdeviceptr gu=y->gu,dn=y->dn; size_t eb1=y->eb1,eb2=y->eb2; int es1=(int)(eb1/16),es2=y->tdn==14?(int)(E*(FFE/256)):(int)(eb2/16),mstride=(int)(tbytes(y->tg)/16);
+  CUfunction fg=y->tgu==12?F_k4:F_k5, fd=y->tdn==13?F_k5:y->tdn==14?F_k6:F_k4; unsigned rg=y->tgu==14?64:32, rd=y->tdn==14?64:32;
+  for(int b=0;b<B;b++){ bind(b); CUdeviceptr x=dMIX; LAUNCH(F_router,257,32,&y->router,&x,&nul,&dLG,&N,&K); LAUNCH(F_topk,1,64,&dLG,&dID,&dW,&dPAD,&ne,&nuse,&nrm,&z,&z,&sc1); }
+  quant_b(bMIX,E,E,B,0,0.0f); gemm_b(y->w_gu_sh,bSGU,2*FFE,2*FFE,E,B);
+  for(int b=0;b<B;b++){ bind(b); CUdeviceptr x=dMIX;
+    LAUNCH(fg,(NUSED*2*FFE+rg-1)/rg,128,&gu,&dID,&x,&dGU8,&rpe1,&K1,&es1,&xs0,&ns,&mstride);
+    LAUNCH(F_act,72,64,&dGU8,&dW,&dSGU,&dHH,&z,&z,&z,&z,&z,&sc1);
+    LAUNCH(fd,(NUSED*E+rd-1)/rd,128,&dn,&dID,&dHH,&dY9,&rpe2,&K2,&es2,&xs1,&ns,&z); }
+  quant_b(bHH+(size_t)NUSED*FFE*4,9*FFE,FFE,B,0,0.0f); gemm_b(y->w_dn_sh,bY9+(size_t)NUSED*E*4,9*E,E,FFE,B);
+  for(int b=0;b<B;b++){ bind(b); LAUNCH(F_comb,32,64,&dY9,&dLG,&dFFN,&dPAD,&shoff,&z,&z,&z,&z,&sc1); } (void)L; }
+static void run_layer_b(int L,int pos0,int B,int t0){
+  Layer*y=&LY[L]; int z=0; float sc=1.0f/16.0f;
+  hc_mix_b(&y->hca,B);
+  if(y->gdn){ int ba=12288,zoff=8192; float eps=EPS,l2=1e-6f;
+    quant_b(bMIX,E,E,B,0,0.0f); gemm_b(y->w_qkvzba,bY,12400,12352,E,B);
+    for(int b=0;b<B;b++){ bind(b); CUdeviceptr yy=dY,pad=dPAD,st=y->state,ao=dATT,fin=dFIN,np=y->gnorm,cs=y->conv_state,pr=y->gparams;
+      LAUNCH(F_gdn_pre,65,64,&yy,&pr,&cs,&pad,&ba,&z,&z,&z,&z,&l2); LAUNCH(F_gdn_delta,512,64,&yy,&st,&ao,&yy,&ba,&z,&z,&z,&z,&eps); LAUNCH(F_gdn_post,32,64,&ao,&yy,&np,&fin,&zoff,&z,&z,&z,&z,&eps); }
+    quant_b(bFIN,4096,4096,B,0,0.0f); gemm_b(y->w_out,bBO,E,E,4096,B); }
+  else { int voff=MAXCTX*512,H=16,KVH=2,HD=256,maxpos=MAXCTX; float eps=EPS;
+    quant_b(bMIX,E,E,B,0,0.0f); gemm_b(y->w_qkv,bY,12400,9216,E,B);
+    for(int b=0;b<B;b++){ bind(b); int p=pos0+b,plen=p+1; CUdeviceptr yy=dY,pr=y->qparams,q=dQ,kv=y->kv,kk=y->kv,vv=y->kv+(size_t)MAXCTX*512*4,at=dATT,ga=dGATE,pad=dPAD;
+      LAUNCH(F_qsa_prep,20,64,&yy,&pr,&q,&kv,&p,&voff,&z,&z,&z,&eps); LAUNCH(F_attn,16,64,&q,&kk,&vv,&at,&H,&KVH,&HD,&plen,&maxpos,&sc); LAUNCH(F_qsa_gate,64,64,&at,&yy,&ga,&pad,&z,&z,&z,&z,&z,&eps); }
+    quant_b(bGATE,4096,4096,B,0,0.0f); gemm_b(y->w_o,bBO,E,E,4096,B); }
+  for(int b=0;b<B;b++){ bind(b); hc_combine(dBO); if(CHECKDIR){ CUR_T=t0+b; check_resid(L); } }
+  hc_mix_b(&y->hcf,B); ffn_block_b(y,L,B);
+  for(int b=0;b<B;b++){ bind(b); hc_combine(dFFN); } }
 static int TOKS[4096];
 static void embed(int tok,float*out){ deq_q8_row(tdata(TEMB)+(size_t)tok*(E/32*34),E,out); }
 static int step(int t,int want_logits,int pos,float**logits_out){
-  CUR_T=t; float x1[E]; embed(TOKS[t],x1); for(int s=0;s<HC;s++) memcpy(HOSTX+s*E,x1,E*4); CHECK(kuMemcpyHtoD(dX,HOSTX,HC*E*4));
+  bind(0); CUR_T=t; float x1[E]; embed(TOKS[t],x1); for(int s=0;s<HC;s++) memcpy(HOSTX+s*E,x1,E*4); CHECK(kuMemcpyHtoD(dX,HOSTX,HC*E*4));
   for(int L=0;L<NLAYERS;L++){
     if(L==PLE_LAYER){ CHECK(kuCtxSynchronize()); CHECK(kuMemcpyDtoH(HOSTX,dX,HC*E*4)); ple_apply(TOKS,t,HOSTX,0); CHECK(kuMemcpyHtoD(dX,HOSTX,HC*E*4)); }
     run_layer(L,pos); }
   if(!want_logits) return -1;
   HCW hh={w_head_norm,w_head_dn,w_head_up}; hc_mix(&hh,1); gemv_q8(w_lm,dMIX,dLOG,248320,E); CHECK(kuCtxSynchronize());
   static float *lg; if(!lg) lg=malloc(248320*4); CHECK(kuMemcpyDtoH(lg,dLOG,248320*4)); if(logits_out) *logits_out=lg; int best=0; for(int i=1;i<248320;i++) if(lg[i]>lg[best]) best=i; return best; }
+static int NOBATCH;
+static int step_batch(int t0,int B,int want_logits,float**logits_out){
+  CUR_T=t0; float x1[E];
+  for(int b=0;b<B;b++){ embed(TOKS[t0+b],x1); for(int s=0;s<HC;s++) memcpy(HOSTX+((size_t)b*HC+s)*E,x1,E*4); }
+  CHECK(kuMemcpyHtoD(bX,HOSTX,(size_t)B*HC*E*4));
+  for(int L=0;L<NLAYERS;L++){
+    if(L==PLE_LAYER){ CHECK(kuCtxSynchronize()); CHECK(kuMemcpyDtoH(HOSTX,bX,(size_t)B*HC*E*4)); for(int b=0;b<B;b++) ple_apply(TOKS,t0+b,HOSTX+(size_t)b*HC*E,0); CHECK(kuMemcpyHtoD(bX,HOSTX,(size_t)B*HC*E*4)); }
+    run_layer_b(L,t0,B,t0); }
+  if(!want_logits) return -1;
+  bind(B-1); HCW hh={w_head_norm,w_head_dn,w_head_up}; hc_mix(&hh,1); gemv_q8(w_lm,dMIX,dLOG,248320,E); CHECK(kuCtxSynchronize());
+  static float *lg; if(!lg) lg=malloc(248320*4); CHECK(kuMemcpyDtoH(lg,dLOG,248320*4)); if(logits_out) *logits_out=lg; int best=0; for(int i=1;i<248320;i++) if(lg[i]>lg[best]) best=i; return best; }
 static void*rdfile(const char*dir,const char*name,size_t*n){ char p[512]; snprintf(p,sizeof p,"%s/%s",dir,name); FILE*f=fopen(p,"rb"); if(!f) return 0; fseek(f,0,SEEK_END); long sz=ftell(f); fseek(f,0,SEEK_SET); void*b=malloc(sz); if(fread(b,1,sz,f)!=(size_t)sz) exit(3); fclose(f); if(n)*n=sz; return b; }
 int main(int argc,char**argv){
   if(argc<4){ fprintf(stderr,"usage: q4e MODEL IMAGE --ids a,b,c [--gen N] [--layers NL] [--check DIR] [--stream-from L] [--cap-gb G]\n"); return 2; }
   int ntok=0,gen=0; for(int i=3;i<argc;i++){ if(!strcmp(argv[i],"--ids")){ char*s=strdup(argv[++i]); for(char*t=strtok(s,",");t;t=strtok(0,",")) TOKS[ntok++]=atoi(t); } else if(!strcmp(argv[i],"--gen")) gen=atoi(argv[++i]); else if(!strcmp(argv[i],"--layers")) NLAYERS=atoi(argv[++i]);
-    else if(!strcmp(argv[i],"--check")) CHECKDIR=argv[++i]; else if(!strcmp(argv[i],"--stream-from")) STREAM_FROM=atoi(argv[++i]); else if(!strcmp(argv[i],"--cap-gb")) CAPBYTES=(size_t)(atof(argv[++i])*1024*1024*1024); }
+    else if(!strcmp(argv[i],"--check")) CHECKDIR=argv[++i]; else if(!strcmp(argv[i],"--stream-from")) STREAM_FROM=atoi(argv[++i]); else if(!strcmp(argv[i],"--nobatch")) NOBATCH=1; else if(!strcmp(argv[i],"--cap-gb")) CAPBYTES=(size_t)(atof(argv[++i])*1024*1024*1024); }
   double t0=now(); gguf_open(argv[1]); TEMB=tget("token_embd.weight"); PLE_TBL=tget("per_layer_token_embd.weight");
   CHECK(kuInit(0)); CUdevice dev; CHECK(kuDeviceGet(&dev,0)); CUcontext ctx; CHECK(kuCtxCreate(&ctx,0,dev)); CHECK(kuModuleLoad(&MOD,argv[2]));
   #define GF(var,name) CHECK(kuModuleGetFunction(&var,MOD,name))
   GF(F_norm,"hc_norm"); GF(F_gemv_tk,"q8_0p_gemv_tk"); GF(F_gate_mix,"hc_gate_mix"); GF(F_combine,"hc_combine"); GF(F_q8,"q8_0p_gemv"); GF(F_gdn_pre,"gdn_pre"); GF(F_gdn_delta,"gdn_delta"); GF(F_gdn_post,"gdn_post");
-  GF(F_qsa_prep,"qsa_prep"); GF(F_attn,"attention_decode_gqa"); GF(F_qsa_gate,"qsa_gate"); GF(F_router,"gemv"); GF(F_topk,"router_topk"); GF(F_act,"moe_act"); GF(F_comb,"moe_combine"); GF(F_k4,"q4k_moe_gemv"); GF(F_k5,"q5k_moe_gemv"); GF(F_k6,"q6k_moe_gemv");
+  GF(F_qsa_prep,"qsa_prep"); GF(F_attn,"attention_decode_gqa"); GF(F_qsa_gate,"qsa_gate"); GF(F_router,"gemv"); GF(F_topk,"router_topk"); GF(F_act,"moe_act"); GF(F_comb,"moe_combine"); GF(F_k4,"q4k_moe_gemv"); GF(F_k5,"q5k_moe_gemv"); GF(F_k6,"q6k_moe_gemv"); GF(F_quant,"q8_quant"); GF(F_gemm,"q8_0p_gemm_i8"); 
   RT=malloc((size_t)MAXCTX*64*4); for(int p=0;p<MAXCTX;p++) for(int i=0;i<32;i++){ double th=p*pow(1e7,-2.0*i/64); RT[p*64+2*i]=(float)cos(th); RT[p*64+2*i+1]=(float)sin(th); }
-  dX=dalloc(HC*E*4); dXN=dalloc(HC*E*4); dLI=dalloc(512*4); dMIX=dalloc(E*4); dY=dalloc(12400*4); dBO=dalloc(E*4); dQ=dalloc(4096*4); dATT=dalloc(4096*4); dGATE=dalloc(4096*4); dFIN=dalloc(4096*4); dLG=dalloc(272*4); dID=dalloc(64); dW=dalloc(64);
-  dGU8=dalloc(2*NUSED*FFE*4); dSGU=dalloc(2*FFE*4); dHH=dalloc(9*FFE*4); dY9=dalloc(9*E*4); dFFN=dalloc(E*4); dPAD=dalloc(64); dLOG=dalloc(248320*4); dEMB=dalloc(2048*4); dKEY=dalloc(8192*4); dVAL=dalloc(2048*4); HOSTX=malloc(HC*E*4);
+  bX=dalloc((size_t)BMAX*HC*E*4); bXN=dalloc((size_t)BMAX*HC*E*4); bLI=dalloc((size_t)BMAX*512*4); bMIX=dalloc((size_t)BMAX*E*4); bY=dalloc((size_t)BMAX*12400*4); bBO=dalloc((size_t)BMAX*E*4); bQ=dalloc((size_t)BMAX*4096*4); bATT=dalloc((size_t)BMAX*4096*4); bGATE=dalloc((size_t)BMAX*4096*4); bFIN=dalloc((size_t)BMAX*4096*4); bLG=dalloc((size_t)BMAX*272*4); bID=dalloc((size_t)BMAX*64); bW=dalloc((size_t)BMAX*64);
+  bGU8=dalloc((size_t)BMAX*2*NUSED*FFE*4); bSGU=dalloc((size_t)BMAX*2*FFE*4); bHH=dalloc((size_t)BMAX*9*FFE*4); bY9=dalloc((size_t)BMAX*9*E*4); bFFN=dalloc((size_t)BMAX*E*4); dXQ=dalloc((size_t)BMAX*(8192/256*88)*4+256); dPAD=dalloc(64); dLOG=dalloc(248320*4); dEMB=dalloc(2048*4); dKEY=dalloc(8192*4); dVAL=dalloc(2048*4); HOSTX=malloc((size_t)BMAX*HC*E*4); bind(0);
   { const TI*a[1]={tget("output.weight")}; w_lm=up_q8(a,1); } w_head_norm=up_f32(tget("output_hc_norm.weight")); w_head_dn=up_q8_1(tget("output_hc_down.weight")); w_head_up=up_q8_1(tget("output_hc_up.weight"));
   { TI*k=tgetf(PLE_LAYER,"ple_key.weight"),*v=tgetf(PLE_LAYER,"ple_value.weight"); PLE_WK=up_q8_1(k); PLE_WV=up_q8_1(v);
     #define HF(var,suffix,n) var=malloc((n)*4); memcpy(var,tdata(tgetf(PLE_LAYER,suffix)),(n)*4)
@@ -192,10 +249,15 @@ int main(int argc,char**argv){
   if(CHECKDIR){ REFL=calloc(NLAY,sizeof(float*)); for(int L=0;L<NLAYERS;L++){ char n[64]; snprintf(n,sizeof n,"hc_combine-%d.0.f32",L); REFL[L]=rdfile(CHECKDIR,n,0); } }
   float *ref_lg=CHECKDIR?rdfile(CHECKDIR,"result_output.0.f32",0):0;
   int cur=-1; double tg=0; int nprompt=ntok; NPROMPT=ntok; float*lg=0; double tp0=now();
+  int anystream=0; for(int L=0;L<NLAYERS;L++) anystream|=LY[L].streamed;
+  if(!NOBATCH&&!anystream){ for(int t=0;t<nprompt;){ int B=nprompt-t<BMAX?nprompt-t:BMAX; int last=(t+B==nprompt); cur=step_batch(t,B,last,&lg);
+      if(CHECKDIR&&lg&&ref_lg&&last){ double md=0,mr=0; int br=0; for(int i=0;i<248320;i++){ double d=fabs(lg[i]-ref_lg[i]); if(d>md)md=d; if(fabs(ref_lg[i])>mr)mr=fabs(ref_lg[i]); if(ref_lg[i]>ref_lg[br]) br=i; } printf("tok %2d logits: max|d| %.3e (max %.3e) top1 ours %d llama.cpp %d\n",t+B-1,md,mr,cur,br); }
+      t+=B; } }
+  else
   for(int t=0;t<nprompt;t++){ double s=now(); int last=(t==nprompt-1); cur=step(t,last,t,&lg); (void)s;
     if(CHECKDIR&&lg&&ref_lg&&last){ double md=0,mr=0; int ba=0,br=0; const float*r=ref_lg; for(int i=0;i<248320;i++){ double d=fabs(lg[i]-r[i]); if(d>md)md=d; if(fabs(r[i])>mr)mr=fabs(r[i]); if(r[i]>r[br]) br=i; } printf("tok %2d logits: max|d| %.3e (max %.3e) top1 ours %d llama.cpp %d\n",t,md,mr,cur,br); (void)ba; } }
   { double tp=now()-tp0; printf("prefill %d tokens %.3f s = %.2f tok/s (expert streaming %.3f s)\n",nprompt,tp,nprompt/tp,T_STREAM); }
   printf("prompt done, next token %d\n",cur); int pos=nprompt; T_STREAM=0;
   for(int g=0;g<gen;g++){ TOKS[pos]=cur; double s=now(); cur=step(pos,1,pos,&lg); tg+=now()-s; printf("gen %d: id %d\n",g,cur); fflush(stdout); pos++; }
   if(gen) printf("decode %.2f tok/s (%d tokens, %.3f s; expert streaming %.3f s)\n",gen/tg,gen,tg,T_STREAM);
-  return 0; }
+  CHECK(kuCtxDestroy(ctx)); return 0; }

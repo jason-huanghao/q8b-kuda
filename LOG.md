@@ -55,3 +55,6 @@ Fetched bytes 6,442,450,944-6,710,886,399 (268,435,456 B, HTTP 206) of the same 
 - moe/engine/q4e.c + scripts/build-q4e.sh: 40-layer decode on KUDA/Vulkan. All layers resident with --cap-gb 22.0: prefill 12.0 tok/s, decode 11.46 tok/s, top-1 and the generated digits match llama.cpp (logs/moe/q4e-full2.log with --check, logs/moe/q4e-speed-cap22.log).
 - Earlier "wrong logits / layer-39 overflow" was a bug in the check, not the engine: layer 39 and result_output dumps hold only the last token.
 - Streaming the last 4 layers (cap 19.5) costs ~0.23 s/token (decode 2.88 tok/s): not needed on this 30 GiB machine.
+
+## 2026-12-06 batched prefill with int8 dot GEMM
+- q8_quant + q8_0p_gemm_i8 (SUDot) kernels, backend enables VK_KHR_shader_integer_dot_product, engine step_batch: prefill 12.0 -> 20.1 tok/s on the 12-token prompt, logits/top-1 still match llama.cpp. Decode unchanged (11.4 tok/s). Details in RESULTS.md step 12.

@@ -1,5 +1,5 @@
 --- src/ewokos/projects/llm/libs/engine/src/llm.c	2026-12-06 09:10:52.854708032 +0000
-+++ build-llm-sim/patched/llm_engine.c	2026-12-06 09:21:03.837482975 +0000
++++ build-llm-sim/patched/llm_engine.c	2026-12-06 09:24:56.790586339 +0000
 @@ -524,15 +524,15 @@
              if (primaries[k]->ti == ti)
                  bound = 1;
@@ -48,3 +48,12 @@
                      arr[k]->ptr = p;
          }
      }
+@@ -2824,7 +2824,7 @@
+             pl = 0;
+         /* SPM completions start with an escaped leading space */
+         char *emit = piece;
+-        if (first_piece && tok_is_spm(E.tok) && pl > 0 && piece[0] == ' ') {
++        if (first_piece && E.tok && tok_is_spm(E.tok) && pl > 0 && piece[0] == ' ') {
+             emit++;
+             pl--;
+         }

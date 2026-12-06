@@ -1,0 +1,10 @@
+--- src/ewokos/projects/llm/bin/llm/llm.c	2026-12-06 09:10:52.854061653 +0000
++++ build-llm-sim/patched/llm_main.c	2026-12-06 09:25:36.814218951 +0000
+@@ -671,6 +671,7 @@
+             remove(path);
+         }
+     }
++    if (!getenv("LLM_SELFTEST_SKIP_G4"))
+     for (int q = 0; q < 2; q++) {
+         const char *path = "llm_selftest_gemma4.gguf";
+         lcg = 777;

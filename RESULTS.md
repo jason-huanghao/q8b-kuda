@@ -29,10 +29,27 @@ Caveat: static compile stats only; they do not prove equal run time (scheduling,
 - Single memory heap 23.02 GiB; maxStorageBufferRange = 128 MiB (=> KUDA port needs bufferDeviceAddress, which Turnip exposes).
 - Bandwidth: UNPINNED smoke runs only (not results). Official run pending.
 
-## Phase 4 — port (in progress)
+## Phase 4 — port (in progress; 4.1-4.3 done, 4.4 needs the model)
 - port/convert_shaders.py: 38/38 kernels -> Vulkan GLSL 450 (buffer_reference + push constants), glslc OK, spirv-val OK -> ops.vkk.
 - EwokOS host compiler builds and runs on Linux/aarch64 (gcc 15): ops.q8b = 38 kernels, 198620 bytes.
 
 ## Discrepancies found in the brief's premises (not mine to hide)
 - "744 pass / 16 known failures" selftest baseline: the author's own docs also say 296/16 (q8b-rebuild-llm-report-20261201.md:19) — different selftest revisions. Will measure, not assume.
 - upstream projects/llm/scripts/run_sim_selftest.sh does not build at the pinned commit (globs orin sources the core Makefile deliberately excludes).
+
+### Phase 4 results so far (all raw logs in logs/)
+| step | result | evidence |
+|---|---|---|
+| shader conversion | 38/38 kernels -> Vulkan GLSL 450 (BDA + push constants), glslc + spirv-val clean | port/convert_shaders.py |
+| 4.1 CPU-sim build | builds; selftest aborts after 21 PASS: 17/38 image kernels have no CPU twin (sim registry stale) -> brief's 4.1 exit test unachievable | logs/phase4.1-selftest-cpusim.log, LOG.md |
+| 4.3 vec_add (API->Vulkan) | PASS offsets 0/4/16/64 on Turnip AND llvmpipe, Khronos validation layer on, no messages | port/test/vk_vec_add.c |
+| 4.3 llm --selftest, Vulkan backend, Turnip | 508 pass / 14 fail (Gemma-4 skipped, see below); 3.5 s; no GPU fault in dmesg | logs/phase4-selftest-vk-turnip.log |
+| same, llvmpipe (CPU Vulkan, same SPIR-V) | pass/fail counts in log: 7 fail; all tiny | logs/phase4-selftest-vk-llvmpipe.log |
+
+- All failures on both devices are `batch==incr` (same class as the author's documented "known" failures), tolerance 1e-5 abs.
+  Turnip: 14 (qwen2-quantized all 8 positions, up to 1.8e-4; mistral 1, qwen3 1, phi3 4 at ~1.5e-5). llvmpipe: 7 (<=3.1e-5).
+  The failing sets are NOT identical between devices; qwen2-quantized is ~10x larger on Turnip. Not yet explained (fp32 reassociation/FMA is the
+  likely cause; unproven). Real-model numerics vs llama.cpp CPU will decide whether it matters.
+- Cannot claim "same failing set as the author's 744/16": the selftest revision/config differs (522 checks here vs 760), Gemma-4 excluded.
+- Gemma-4 is out of scope: its LLM_HOST code paths (k_scale, g4_ple_prepare) dereference device pointers on the host, impossible with BDA.
+- Patches (copies only, reference tree untouched): P1/P2 NULL-guards (port/patches/P1-P2-engine-null-guards.diff), P3 selftest skip-G4.

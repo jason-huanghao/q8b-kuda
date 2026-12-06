@@ -95,3 +95,24 @@ Best CPU setting for decode = 4 threads (tg), for prefill = 8 threads (pp).
 - Not token_embd (-ot token_embd=CPU: same garbage), not flash-attn (-fa off: different garbage). logs/correct/diag-*.err
 - Root cause class: `test-backend-ops -o MUL_MAT` on Vulkan0: q4_K 73 OK / 51 FAIL, q6_K 30 / 34, q8_0 106 / 2, f16 403 / 0 (no GPU events). K-quant mat-vec/mat-mul is numerically wrong on this driver+llama.cpp combination.
 - Consequence: the 8.2 tok/s Vulkan number is "speed of a wrong computation" and is NOT a valid baseline for the Phase 5 gate. The valid baselines are CPU 11.3 tok/s and the roofline. (Earlier count of "11 MUL_MAT FAIL" from the full log was a mis-parse of mine: the log prints cascaded op names on one line.)
+
+## Phase 4.4 — KUDA-Vulkan on Qwen3-4B (real model, Turnip, KUDA backend_vk.c + ops.vkk)
+Raw: logs/correct/*, logs/phase5/*, logs/phase5-kuda-speed.log. No `gpu fault`/`hangcheck` during any KUDA run (dmesg delta 0).
+### Speed (decode, 128 greedy tokens from a 59-token prompt, ctx 2048, clocks pinned, desktop idle; 1 warm-up + 5 runs)
+| engine | tg128 tok/s | vs llama.cpp CPU | % of read roofline | output correct? |
+|---|---|---|---|---|
+| **KUDA-Vulkan (Turnip)** | **13.10 ± 0.01** (program) / 12.84 (external wall-clock slope, 32→160 tokens) | **1.155x** | 55% of 23.7 (GPU) | yes (see below) |
+| llama.cpp CPU, 4 thr | 11.344 ± 0.029 | 1.00 | 91% of 12.4 (CPU) | reference |
+| llama.cpp Vulkan | 8.238 ± 0.206 | 0.73 | 35% | NO - garbage output |
+Program and external stopwatch agree within 2% (limit 5%). Caveat: llama-bench tg128 and KUDA --gen-ids are not the identical harness (KUDA context depth 59..187, llama-bench depth 0); both are 128 greedy tokens.
+### Correctness
+Pre-registered criterion (teacher-forced top-1 >= 99% AND max|dlogit| <= 0.05 vs llama.cpp CPU, 3 prompts, 128 tokens): **FAILED literally**.
+| prompt | free-run first divergence | teacher-forced top-1 | max abs dlogit first 16 pos (vs llama.cpp CPU) |
+|---|---|---|---|
+| bench/prompt.txt | 80 | 127/128 = 99.2% | 1.287 |
+| bench/prompt2.txt | 7 | 124/128 = 96.9% | 1.119 |
+| bench/prompt3.txt | 27 | 126/128 = 98.4% | 0.859 |
+Diagnosis (post-hoc, not pre-registered - labelled as such): vs the engine's own fp64 reference (llm_ref_forward: host fp64 math on dequantized GGUF weights), prompt2 positions 0/7/15:
+KUDA-Vulkan max|dlogit| = 2.0e-5 / 3.6e-5 / 1.0e-5 ; llama.cpp CPU max|dlogit| = 0.94 / 0.82 / 0.55. So KUDA is ~1e-5 from exact math; the llama.cpp CPU reference carries the ~0.5-0.9 noise (it quantizes activations to Q8_K). Disagreements occur at near-ties of the CPU's own top1-top2 gap (0.018, 0.039, 0.05, 0.06, 0.20, 0.28, 0.39).
+Limits of this evidence: the fp64 reference is the author's code (shares graph semantics with KUDA; llama.cpp CPU agreeing within ~1 logit on a ~40 scale and producing coherent text argues the graph is right); only 3 positions checked in fp64.
+Greedy free-run texts are coherent for KUDA (logs/correct/kuda-prompt.out).

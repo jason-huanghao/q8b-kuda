@@ -1,0 +1,7 @@
+run0: genids: rc=0 prompt=59 out=128 decode 9768.1 ms (13.10 tok/s) | wall_s=15.772 maxrss_kb=402036 exit=0
+run1: genids: rc=0 prompt=59 out=128 decode 9773.2 ms (13.10 tok/s) | wall_s=15.749 maxrss_kb=402736 exit=0
+run2: genids: rc=0 prompt=59 out=128 decode 9765.7 ms (13.11 tok/s) | wall_s=15.785 maxrss_kb=402788 exit=0
+run3: genids: rc=0 prompt=59 out=128 decode 9780.0 ms (13.09 tok/s) | wall_s=15.786 maxrss_kb=402116 exit=0
+run4: genids: rc=0 prompt=59 out=128 decode 9781.9 ms (13.09 tok/s) | wall_s=15.788 maxrss_kb=402760 exit=0
+run5: genids: rc=0 prompt=59 out=128 decode 9769.1 ms (13.10 tok/s) | wall_s=15.799 maxrss_kb=401336 exit=0
+dmesg gpu events during runs: 0

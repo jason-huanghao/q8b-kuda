@@ -1,0 +1,18 @@
+llm: Qwen3-4B-Instruct-2507 | arch qwen3 | 36 layers | embd 2560 | heads 32/8 hd 128 | vocab 151936 | ctx 2048
+llm: device 0: Turnip Adreno (TM) 690 (KUDA-Vulkan)
+llm: 398 tensors, 2.32 GiB on device
+ Also, provide a real-world example of how this process works in practice.
+
+Let's walk through this step by step in plain language, without jargon overload.
+
+---
+
+### 🚀 Step-by-Step: How a Transformer Model Generates the Next Token
+
+Imagine you're writing a story, and you're using a smart AI assistant. The assistant doesn't just "know" the story — it *predicts* the next word based on what it has seen so far.
+
+Here’s how it works, step by step:
+
+#### Step 1: Start with the input (the prompt)
+You type: *"The cat sat on the"*
+[59 prompt tok, 128 gen tok, prefill 4025 ms, decode 9750 ms (13.03 tok/s), finish=length]

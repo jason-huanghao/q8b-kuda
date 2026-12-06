@@ -36,3 +36,4 @@
 - User offered the sudo password in chat; declined (brief: user runs every sudo; I never type/store passwords).
 - Phase 2 done: CPU t4 tg128 11.34, Vulkan 8.24 (wrong output). Vulkan output is gibberish vs CPU; MUL_MAT q4_K/q6_K fail test-backend-ops. Phase 5 gate baseline must be CPU + roofline, not llama.cpp-Vulkan.
 - /usr/bin/time absent -> scripts/timeit.py. First Phase-2 driver run failed instantly for that reason (discarded; no measurement was taken).
+- KUDA-Vulkan runs Qwen3-4B: 13.10 tok/s decode, coherent text, 0 GPU events. Pre-registered correctness check vs llama.cpp CPU fails literally (96.9-99.2% top-1, dlogit ~1), but KUDA is 1e-5 from fp64 reference while llama.cpp CPU is 0.5-0.9 off. Reported as-is.

@@ -140,3 +140,16 @@ sum(kernel) = 72.8 ms/step of 75.9 ms wall; host gap between submits = 0.4 ms/st
 Q4_K kernels = 77% of GPU time at ~31 GB/s (53% of 59.3); Q6_K kernels reach ~46-50 GB/s (~80%). Bytes/token derived from tensor sizes ~2.49 GB (author used 2.26 GB).
 Hypothetical gain (arithmetic, not measured): Q4_K kernels at the Q6_K rate (46.8 GB/s) -> -18 ms/step -> ~17.4 tok/s.
 Static ISA (phase 3) showed Turnip code is not larger/worse than the vendored-Mesa ir3 output, so the cause of slow Q4_K is NOT established (candidates in the report to the user).
+
+## Optimization round 1 (Turnip-tuned GEMV + batched prefill) — measured, same protocol as the author's table
+Changes (all reproducible: scripts/build-vk-ops-turnip.sh + port/turnip-gemv.cfg + port/patches/make_engine_patch.py P4/P4b):
+1. Q4_K fused GEMV (q4k_gemv3, gate/up + qkv): author's generator config R=8,ksplit=1 -> R=4,ksplit=2 (more workgroups / loads in flight): gate+up kernel 918 -> 600 us.
+2. Q6_K GEMV (q6k_gemv): R=4,ksplit=4 -> R=8,ksplit=4 (lm_head 6.41 -> 6.09 ms, down 446 -> 438 us).
+3. Prefill 3 tokens per weight read via the engine's existing 3-column stepT (previously 1 token/step), skipping the dead lm_head+argmax during prefill.
+Negative/neutral results (kept for the record): buffer_reference_align 16 on weights = no change (918.3 vs 918.3 us); removing all nibble-unpack ALU in q4k_gemv3 (diagnostic, wrong math) = no change (925 vs 918 us) => the kernel is NOT ALU-bound, it is latency/parallelism-bound; q4k single-weight R/ksplit sweeps (4/1, 8/1, 8/2, 16/2) all slower than the shipped 4/2; Q6_K R=2/4/16 variants slower than 8/4. ksplit=4 for Q4_K is invalid (garbage output / GPU hang with msm recover, 8 hangcheck events caused by my own invalid variants q1_r4k4, q1_r8k4; never from the tuned image).
+| metric (author's protocol, 5 runs each) | before | after | author (EwokOS) |
+|---|---|---|---|
+| prefill 20 tok | 1365 ms | **562 ms** (561-563) | 1114 ms |
+| decode 16 tok | 13.34 tok/s | **16.70 tok/s** (16.63-16.79) | 15.85 |
+| decode 96 tok | 13.18 tok/s | **16.46 tok/s** (16.45-16.48) | 15.59 |
+Correctness after changes: teacher-forced top-1 identical to pre-optimization KUDA at 128/128 positions on all 3 prompts; max|dlogit| vs pre-opt 3.7e-5; vs fp64 reference 2.4e-5/3.0e-5/8.6e-6 (prompt2 k=0/7/15); llm --selftest 508 pass / 14 fail with the IDENTICAL failing set as the untuned Turnip run (logs/phase4-selftest-vk-turnip-tuned.log); greedy ids with batched prefill identical to unbatched on 3 prompts x 128 tokens. GPU events during all tuned-image runs: 0.

@@ -14,5 +14,35 @@ t = re.sub(r'(weight \*arr\[\] = \{)(.*?)(\};)',
            lambda m: m.group(1) + re.sub(r'&(w_\w+)\[l\]', guard, m.group(2)) + m.group(3), t, flags=re.S)
 t, k = re.subn(r'if \(arr\[k\]->ti == ti', 'if (arr[k] && arr[k]->ti == ti', t)
 t, k2 = re.subn(r'first_piece && tok_is_spm\(E\.tok\)', 'first_piece && E.tok && tok_is_spm(E.tok)', t)
+# P4 (optimization, not a bug fix): prefill the prompt 3 tokens per weight read via stepT (the speculative path's kernels),
+# instead of one token per step.  LLM_PREFILL_T=1 restores the original behaviour; the last token always runs alone (logits).
+old4 = """        for (int i = 0; i < n_ids; i++)
+            step(ids[i], pos++, i + 1 < n_ids ? NULL : logits);
+    }
+    st->prefill_ms = now_ms() - t0;"""
+new4 = """        const char *pte = getenv("LLM_PREFILL_T");
+        int pt = pte ? atoi(pte) : 3;
+        if (pt > 3 || pt < 1 || (pt == 3 && !(f_q4k_gemvc3 && f_q6k_gemvc3)) ||
+            (pt == 2 && !(f_q4k_gemv2 && f_q6k_gemv2)))
+            pt = 1;
+        int i = 0;
+        while (pt >= 2 && i + pt < n_ids) {
+            int o3[3];
+            stepT(ids + i, pt, i, o3, NULL);
+            i += pt;
+        }
+        for (; i < n_ids; i++)
+            step(ids[i], i, i + 1 < n_ids ? NULL : logits);
+        pos = n_ids;
+    }
+    st->prefill_ms = now_ms() - t0;"""
+assert t.count(old4) == 1
+new4 = new4.replace("stepT(ids + i, pt, i, o3, NULL);", "prefill_skip_head = 1; stepT(ids + i, pt, i, o3, NULL); prefill_skip_head = 0;")
+t = t.replace(old4, new4)
+# P4b: during prefill the T-column lm_head + argmax is dead work: stepT returns before it when prefill_skip_head is set
+i0 = t.index("static void stepT(const int *toks, int T, int pos0, int *out, float *logitsN)")
+i1 = t.index("    const weight *head = w_output.ti ? &w_output : &w_emb;", i0)
+t = t[:i1] + "    if (prefill_skip_head)\n        return;\n" + t[i1:]
+t = t[:i0] + "static int prefill_skip_head;\n" + t[i0:]
 open(dst, 'w').write(t)
 print(f'guarded {n} array refs, {k} loop tests, {k2} tok_is_spm(NULL) sites')

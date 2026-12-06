@@ -1,0 +1,7 @@
+Paste this into a new session started in ~/q8b-kuda (a Claude Code session running ON the Radxa Dragon Q8B board):
+
+---
+Continue the KUDA-on-Linux project for the Radxa Dragon Q8B. Read, in this order: notes/q8b-handoff.md, moe/PLAN.md, RESULTS.md (last two sections), PROTOCOL.md. Reply to me in Chinese; code/logs/files in English. Rules in the handoff stay in force (I run every sudo and credential step; ask me before any download with its size, anything leaving the LAN, installs; never claim unrun results; one commit per step with the Co-Authored-By trailer given by the harness).
+Goal: run Qwen4-35B-A3B (Q4_K_M, qwen4exp architecture) on KUDA/Turnip; the Qwen3-4B path is already tuned (17.3 tok/s decode).
+Start with: (1) ask me for the GitHub repo URL (public) so I can push, and re-ask approval for the 38.58 GB model download; (2) while waiting, write and validate the Q8_0 GEMV kernel (dense weights dominate bytes per token) on synthetic data against a CPU reference using the round-1/2 methodology; then Q5_K GEMV, expert-indexed GEMV, top-8 router; (3) the expert tiering design (GPU heap budget is only 22.79 GiB, SSD does 3.2 GB/s) and the n-gram PLE table streaming from the file; (4) MTP / n-gram speculative decoding after the dense path is correct. Keep every kernel change validated (logits vs previous, selftest 508/14 with LLM_SELFTEST_SKIP_G4=1, GPU-event check around each run).
+---

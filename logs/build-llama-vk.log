@@ -1,0 +1,104 @@
+-- llama.cpp version: 1.1.1-dev
+CMAKE_BUILD_TYPE=Release
+-- Warning: ccache not found - consider installing it for faster compilation or disable this warning with GGML_CCACHE=OFF
+-- CMAKE_SYSTEM_PROCESSOR: aarch64
+-- GGML_SYSTEM_ARCH: ARM
+-- Including CPU backend
+-- ARM detected
+-- ARM detected flags: -mcpu=generic-armv8-a+flagm+lse+dotprod+rdma+crc+crypto+fp16+rcpc2+pauth
+-- Checking for ARM features using flags:
+--   -U__ARM_FEATURE_MATMUL_INT8
+--   -U__ARM_FEATURE_SVE
+--   -U__ARM_FEATURE_SME
+--   -mcpu=generic-armv8-a+flagm+lse+dotprod+rdma+crc+crypto+fp16+rcpc2+pauth+dotprod+noi8mm+nosve+nosme
+-- Adding CPU backend variant ggml-cpu: -U__ARM_FEATURE_MATMUL_INT8;-U__ARM_FEATURE_SVE;-U__ARM_FEATURE_SME;-mcpu=generic-armv8-a+flagm+lse+dotprod+rdma+crc+crypto+fp16+rcpc2+pauth+dotprod+noi8mm+nosve+nosme 
+-- Vulkan found
+-- GL_KHR_cooperative_matrix supported by glslc
+-- GL_NV_cooperative_matrix2 supported by glslc
+-- GL_NV_cooperative_matrix_decode_vector not supported by glslc
+-- GL_EXT_cooperative_matrix_maintenance1 not supported by glslc
+-- GL_EXT_integer_dot_product supported by glslc
+-- GL_EXT_bfloat16 supported by glslc
+-- GL_EXT_float_e2m1 not supported by glslc
+-- GL_EXT_float_e4m3 supported by glslc
+-- Including Vulkan backend
+-- ggml version: 1.2.0
+-- ggml commit:  2ed8d0971
+-- Found OpenSSL: /usr/lib/aarch64-linux-gnu/libcrypto.so (found version "3.5.5")
+-- Performing Test OPENSSL_VERSION_SUPPORTED
+-- Performing Test OPENSSL_VERSION_SUPPORTED - Success
+-- OpenSSL found: 3.5.5
+-- Generating embedded license file for target: llama-app
+-- Configuring done (1.0s)
+-- Generating done (0.2s)
+-- Build files have been written to: /home/radxa/q8b-kuda/build-llama-vk
+[0/2] Re-checking globbed directories...
+[1/796] Creating directories for 'vulkan-shaders-gen'
+[2/796] No download step for 'vulkan-shaders-gen'
+[3/796] No update step for 'vulkan-shaders-gen'
+[4/796] No patch step for 'vulkan-shaders-gen'
+[5/796] Building CXX object ggml/src/CMakeFiles/ggml-base.dir/ggml-threading.cpp.o
+[6/796] Performing configure step for 'vulkan-shaders-gen'
+-- The C compiler identification is GNU 15.2.0
+-- The CXX compiler identification is GNU 15.2.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE
+-- Enabling coopmat glslc support
+-- Enabling coopmat2 glslc support
+-- Enabling dot glslc support
+-- Enabling bfloat16 glslc support
+-- Enabling E4M3 glslc support
+-- Configuring done (0.5s)
+-- Generating done (0.0s)
+-- Build files have been written to: /home/radxa/q8b-kuda/build-llama-vk/ggml/src/ggml-vulkan/vulkan-shaders-gen-prefix/src/vulkan-shaders-gen-build
+[7/796] Building C object ggml/src/CMakeFiles/ggml-base.dir/ggml-alloc.c.o
+[8/796] Building CXX object ggml/src/CMakeFiles/ggml-base.dir/ggml.cpp.o
+[9/796] Building CXX object ggml/src/CMakeFiles/ggml-base.dir/ggml-opt.cpp.o
+[10/796] Building C object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/ggml-cpu.c.o
+[11/796] Building C object ggml/src/CMakeFiles/ggml-base.dir/ggml.c.o
+[12/796] Building CXX object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/hbm.cpp.o
+[13/796] Building CXX object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/ggml-cpu.cpp.o
+[14/796] Building CXX object ggml/src/CMakeFiles/ggml-base.dir/ggml-backend.cpp.o
+[15/796] Building CXX object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/traits.cpp.o
+[16/796] Building CXX object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/amx/amx.cpp.o
+[17/796] Building CXX object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/amx/mmq.cpp.o
+[18/796] Building C object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/quants.c.o
+[19/796] Building CXX object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/tiled/tiled-kernel.cpp.o
+[20/796] Building CXX object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/tiled/tiled.cpp.o
+[21/796] Building CXX object ggml/src/CMakeFiles/ggml-base.dir/gguf.cpp.o
+[22/796] Building CXX object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/vec.cpp.o
+[23/796] Building CXX object ggml/src/CMakeFiles/ggml-base.dir/ggml-backend-meta.cpp.o
+[24/796] Building CXX object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/binary-ops.cpp.o
+[25/796] Building C object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/arch/arm/quants.c.o
+[26/796] Building CXX object vendor/hash/CMakeFiles/vendor-hash.dir/hash.cpp.o
+[27/796] Building CXX object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/arch/arm/repack.cpp.o
+[28/796] Building CXX object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/unary-ops.cpp.o
+[29/796] Building CXX object vendor/hash/CMakeFiles/vendor-hash.dir/sha1/sha1.c.o
+[30/796] Building C object vendor/hash/CMakeFiles/vendor-hash.dir/sha256/sha256.c.o
+[31/796] Building CXX object common/CMakeFiles/llama-common-base.dir/build-info.cpp.o
+[32/796] Linking CXX static library common/libllama-common-base.a
+[33/796] Building CXX object ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/llamafile/sgemm.cpp.o
+[34/796] Building C object ggml/src/CMakeFiles/ggml-base.dir/ggml-quants.c.o
+[35/796] Building CXX object tools/mtmd/CMakeFiles/llama-llava-cli.dir/deprecation-warning.cpp.o
+[36/796] Linking CXX shared library bin/libggml-base.so.1.2.0
+[37/796] Creating library symlink bin/libggml-base.so.1 bin/libggml-base.so
+[38/796] Building C object vendor/hash/CMakeFiles/vendor-hash.dir/xxhash/xxhash.c.o
+[39/796] Building CXX object tools/mtmd/CMakeFiles/llama-gemma3-cli.dir/deprecation-warning.cpp.o
+[40/796] Linking CXX static library vendor/hash/libvendor-hash.a
+[41/796] Building CXX object tools/mtmd/CMakeFiles/llama-minicpmv-cli.dir/deprecation-warning.cpp.o
+[42/796] Linking CXX executable bin/llama-llava-cli
+[43/796] Linking CXX executable bin/llama-gemma3-cli
+[44/796] Linking CXX executable bin/llama-minicpmv-cli
+[45/796] Building CXX object tools/mtmd/CMakeFiles/llama-qwen2vl-cli.dir/deprecation-warning.cpp.o
+[46/796] Linking CXX executable bin/llama-qwen2vl-cli

@@ -1,0 +1,32 @@
+# PROTOCOL — pre-registered before any official measurement (git commit time is the evidence)
+
+Decided with the user (2026-12-06): the agent runs inside the GNOME session on the board, so GNOME cannot be stopped for the
+main runs. Deviation from the brief's "isolate multi-user.target": **main runs = desktop idle** (no other GUI app active, screen
+blank/idle-inhibit via `systemd-inhibit`, no animation); **one control run** of the llama.cpp-Vulkan tg row with the desktop
+stopped (detached runner) quantifies the desktop's effect. The control result is reported next to the main one, whichever way it goes.
+
+## Fixed inputs
+- Model `~/q8b-kuda/models/qwen3-4b.gguf`, size 2,497,281,120 B, sha256 `3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597` (verified before every session; mismatch = stop).
+- llama.cpp commit 2ed8d0971bdc7b488dd58d21fd6ce1a0dc2b5737 (CPU: build-llama-cpu, GGML_VULKAN=OFF; Vulkan: build-llama-vk, GGML_VULKAN=ON), both -DGGML_NATIVE=ON Release.
+- KUDA: scripts/build-llm-vk.sh output, ops.vkk from port/convert_shaders.py, EwokOS sources at c409974/3af01f1/10ad462 + patches P1-P3 (copies).
+- Clocks: `sudo scripts/pin-clocks.sh pin` before the session (CPU performance, GPU min=max=690 MHz); `scripts/env-snapshot.sh` is logged before EVERY run
+  (governors, current freqs, temperatures, load, GNOME state). A run whose snapshot shows a clock not at max, or GPU temp > 80 C, is discarded and repeated.
+- Prompt for end-to-end runs: `bench/prompt.txt` (fixed text, ~512 tokens after tokenization is NOT assumed: pp/tg are taken from llama-bench; end-to-end uses the prompt below with `--temp 0`).
+- Context: 2048. Threads (CPU): sweep {4,6,8}; the best-median setting is reported, all are listed.
+
+## Metrics and repetitions
+- llama-bench: `-p 512 -n 128 -r 1`, executed as **5 separate process runs per configuration** (cold-ish process each time), after 1 discarded warm-up run. Report mean ± sample stddev of t/s for pp512 and tg128.
+- Cold vs warm: "cold" = first run after evicting the model's page cache (`dd iflag=nocache count=0`); "warm" = runs 2..6. Both reported.
+- KUDA: `llm_vk --gen models/qwen3-4b.gguf --cubin ops_vkk.q8b --prompt <fixed> --tokens 128 --temp 0 --ignore-eos`, 5 runs after 1 warm-up; wall clock by external `/usr/bin/time -f %e` AND the program's own tok/s; both reported, they must agree within 5% or the discrepancy is explained.
+- Roofline (decode): model bytes read per token (2.32 GiB = 2,497,281,120 B) / measured read bandwidth (Phase 1, large-size read_sum). tg tok/s as % of roofline.
+- llama.cpp `test-backend-ops` (Vulkan vs CPU) run once; failures listed verbatim.
+
+## Correctness criteria (stated in advance)
+- Greedy (`--temp 0`) token ids: llama.cpp CPU is the reference. Pass = identical ids for >=128 tokens on >=3 prompts.
+  Where fp16/fp32 reassociation makes ids drift: report first divergence index, top-1 agreement over 128 tokens, and max |logit diff| over the first 16 positions;
+  accept as "numerically equivalent" only if top-1 agreement >= 99% AND max |logit diff| <= 0.05 (pre-registered threshold; typical logit scale ~10-30).
+- Stability: no `gpu fault` / `hangcheck` / `msm` error lines in dmesg during a run; a run with one is a failed run, kept and reported.
+
+## Decision gate (Phase 5), stated in advance
+KUDA-Vulkan is "at least on par" with llama.cpp-Vulkan iff its warm tg128 mean is >= 0.95 x llama.cpp-Vulkan warm tg128 mean AND the difference is not
+within noise in the wrong direction (mean - 2*sd_combined > 0.9 x). Otherwise -> report and ask the user: (a) tune shaders for Turnip, (b) msm-DRM path, (c) stop.

@@ -1,0 +1,1 @@
+Explain, step by step and in plain language, how a transformer language model generates the next token during decoding, and why the speed of this phase on a small board is limited by memory bandwidth rather than by arithmetic throughput. Include the role of the key-value cache and of weight quantization.

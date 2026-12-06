@@ -94,6 +94,8 @@ for r in recs:
         meta[r['name']]['native'] = True
         nt = open(nat).read()
         r['local'] = [int(re.search(r'local_size_x\s*=\s*(\d+)', nt).group(1)), 1, 1]
+        m_rg = re.search(r'//\s*q8b_rows_per_group\s+(\d+)', nt)
+        if m_rg: r['rows_per_group'] = int(m_rg.group(1))
         m_sh = re.search(r'//\s*q8b_shared\s+(\d+)', nt)
         if m_sh: r['shared'] = int(m_sh.group(1))
     subprocess.run(['glslc', '--target-env=vulkan1.2', '-O', f"{out_dir}/{r['name']}.comp", '-o', spv], check=True)

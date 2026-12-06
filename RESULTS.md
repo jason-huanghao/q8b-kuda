@@ -187,3 +187,19 @@ Attention per call at the 1500-token run: 523 -> 251 us (+ 5.8 us combine); atte
 Correctness: teacher-forced logits vs round 1 image: max|d| 4e-5, top-1 identical at 128/128 positions on all 3 prompts; greedy 1500-token ids identical to the pre-attention-change run (md5 ff4818df62f1 both); `--selftest` (LLM_SELFTEST_SKIP_G4=1): 508 passed, 14 failed, same failing set as round 1 (logs/phase4-selftest-vk-turnip-r2.log). 0 GPU events in all runs.
 Where the rest goes (1500-token profile): Q4_K/Q6_K GEMVs run at 41-53 GB/s of the 59.3 GB/s ceiling and are ~80% of the time; attention 14%; ~12 tiny kernels per layer (norm/rope/silu/add, 3-11 us each) cost the rest. Remaining headroom without changing numerics: GEMV bandwidth (41-53 -> at most ~52-55 GB/s) is worth roughly 5-8% overall. CORRECTION (round-3 measurement, logs/compare/prof-r2-n96.err): the small kernels are NOT ~10%. Per decode token they cost add_rmsnorm 2x36x11.2 us = 0.81 ms, q/k rmsnorm 0.27 ms, silu_mul 0.14 ms, rope_qk 0.13 ms, attention merge 0.21 ms = ~1.6 ms of ~58 ms (2.7%); the author's image already fuses the large ones (add_rmsnorm, silu_mul, rope_qk). Gap between gpu_span and sum(kernel) is 0.4 ms/token. Fusion ceiling is therefore ~3% (17.3 -> ~17.8 tok/s).
 Round-2 soak (logs/phase6-soak-r2.log): 7 x 1900 greedy tokens (ctx 2048), 14.71-14.74 tok/s (round 1: 12.13 on the same sequence), ids hash ea3578483d68 identical in all 7 and identical to the pre-optimization soak, 0 GPU events, GPU 40-42 C.
+
+## MoE preparation, step 1: Q8_0 GEMV (Qwen4-35B-A3B dense weights are 80% of the bytes per token and mostly Q8_0) — synthetic data, measured
+Harness: `port/test/q8gemv_test.c` (random int8 weights/fp16 scales/x, double-precision CPU reference, GPU timestamps via KUDA_VK_PROF), sweep: `scripts/q8-sweep.sh`. All runs PASS (max error / max|y| <= 2e-7), 0 GPU events.
+Negative result: kernel on the ORIGINAL GGML layout (34-byte blocks, port/native/gen_q8_0.py, scalar 4-byte loads) = 25.5 GB/s at best (12288x2048), insensitive to workgroup size; 16-byte-load version of it spilled registers (3-4 GB/s). The 34-byte block stride gives every load instruction 64 scattered cache lines.
+Fix: repack once at weight-load time (`port/q8_0_repack.h`, in-place permutation of each 8-block unit: 16 B of scales, then 256 B of quants; same size/row stride) and a kernel with aligned 16-byte loads (`port/native/gen_q8_0p.py LG R TH S`; LG lanes per row, R rows per thread sharing the x loads, S unit-splitting segments for tall-K matrices).
+| shape (rows x K), Qwen4 tensor | config LG R TH S | time | GB/s |
+|---|---|---|---|
+| 12288 x 2048 (attn_qkv_gate) | 16 6 128 1 | 524-529 us | 50.6-50.8 (R=12: 53.2) |
+| 248320 x 2048 (lm_head) | 16 6 128 1 | 10.03 ms | 53.9 |
+| 8192 x 2048 | 16 6 128 1 | 361 us | 49.4 |
+| 2048 x 4096 (ssm_out/attn_output) | 16 6 128 1 | 206 us | 43.3 |
+| 8192 x 256 (hc_*_up) | 16 8 128 1 | 48 us | 46.1 |
+| 260 x 8192 (hc_*_down_inject, 82 per token) | 16 4 64 4 (q8_0p_gemv_tk) | 47-53 us (was 99-119 us) | 41-49 |
+| 512 x 2048 / 2048 x 512 (shared expert, one routed expert; ~1 MB) | 16 6 128 1 / 16 4 64 1 | 33-36 us / 30 us | 30-37 (launch-floor bound: batch the 8 experts of a token into one dispatch) |
+Rows-per-thread R is the dominant knob (R=1: 24 GB/s -> R=6: 50 GB/s) because it multiplies loads in flight, as with Q4_K in round 1. The unit-planar Q8_0 GEMV is faster than the shipped Q4_K kernels (41-47 GB/s).
+Engine impact: none yet (Qwen3-4B decode 17.30 tok/s, text md5 72bb5b4d unchanged with the 43-kernel image). Needed in the loader: repack Q8_0 tensors on upload (and a 16-byte alignment guarantee for weight and x pointers).

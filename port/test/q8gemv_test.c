@@ -1,0 +1,35 @@
+/* q8gemv_test: synthetic Q8_0 GEMV check + timing through the KUDA Vulkan backend.
+ * usage: q8gemv_test IMAGE.q8b ROWS K [ITERS] [KERNEL]   (K % 256 == 0)
+ * Random int8 weights / fp16 scales, random x; reference in double on the CPU. */
+#include <kuda.h>
+#include "q8_0_repack.h"
+#include <math.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#define CHECK(c) do{ CUresult r_=(c); if(r_){ const char*s_=0; kuGetErrorString(r_,&s_); fprintf(stderr,"%s:%d %s (%d)\n",__FILE__,__LINE__,s_?s_:"err",r_); return 1; } }while(0)
+static uint32_t rs = 12345; static uint32_t rnd(void){ rs ^= rs << 13; rs ^= rs >> 17; rs ^= rs << 5; return rs; }
+static float h2f(uint16_t h){ uint32_t s=(h>>15)&1,e=(h>>10)&31,m=h&1023; float f; if(!e) f=ldexpf((float)m,-24); else if(e==31) f=INFINITY; else f=ldexpf((float)(m|1024),(int)e-25); return s?-f:f; }
+static uint16_t f2h(float f){ /* round-to-nearest for small positive normal values used here */ int e; float m=frexpf(f,&e); int he=e-1+15; uint32_t mant=(uint32_t)lrintf((fabsf(m)*2-1)*1024); if(mant==1024){mant=0;he++;} return (uint16_t)((f<0?0x8000:0)|(he<<10)|mant); }
+int main(int argc,char**argv){
+  if(argc<4) return 2; const char*img=argv[1]; unsigned rows=atoi(argv[2]),K=atoi(argv[3]); int iters=argc>4?atoi(argv[4]):200; const char*kn=argc>5?argv[5]:"q8_0_gemv";
+  if(K%256) { fprintf(stderr,"K %% 256\n"); return 2; }
+  size_t nb=K/32, rowb=nb*34, wbytes=(size_t)rows*rowb;
+  uint8_t*w=malloc(wbytes); float*x=malloc((size_t)K*4), *y=malloc((size_t)rows*4); double*ref=malloc((size_t)rows*8);
+  for(unsigned r=0;r<rows;r++) for(size_t b=0;b<nb;b++){ uint8_t*p=w+r*rowb+b*34; float d=0.002f+0.0001f*(rnd()%100); uint16_t h=f2h(d); memcpy(p,&h,2); for(int i=0;i<32;i++) p[2+i]=(uint8_t)(int8_t)((int)(rnd()%255)-127); }
+  for(unsigned i=0;i<K;i++) x[i]=((int)(rnd()%2001)-1000)*0.001f;
+  double maxref=0; for(unsigned r=0;r<rows;r++){ double acc=0; for(size_t b=0;b<nb;b++){ const uint8_t*p=w+r*rowb+b*34; uint16_t h; memcpy(&h,p,2); double d=h2f(h),t=0; for(int i=0;i<32;i++) t+=(double)(int8_t)p[2+i]*x[b*32+i]; acc+=d*t; } ref[r]=acc; if(fabs(acc)>maxref) maxref=fabs(acc); }
+  CHECK(kuInit(0)); CUdevice dev; CHECK(kuDeviceGet(&dev,0)); CUcontext ctx; CHECK(kuCtxCreate(&ctx,0,dev)); CUmodule mod; CHECK(kuModuleLoad(&mod,img));
+  CUfunction fn; CHECK(kuModuleGetFunction(&fn,mod,kn));
+  CUdeviceptr dw,dx,dy; CHECK(kuMemAlloc(&dw,wbytes)); CHECK(kuMemAlloc(&dx,(size_t)K*4)); CHECK(kuMemAlloc(&dy,(size_t)rows*4));
+  if(strchr(kn,'p')&&strstr(kn,"q8_0p")){ uint8_t*pk=malloc(wbytes); q8_0_repack_units(pk,w,wbytes/272); CHECK(kuMemcpyHtoD(dw,pk,wbytes)); free(pk);} else CHECK(kuMemcpyHtoD(dw,w,wbytes)); CHECK(kuMemcpyHtoD(dx,x,(size_t)K*4));
+  int n=rows,k=K; void*args[]={&dw,&dx,&dy,&n,&k};
+  CHECK(kuLaunchKernel(fn,(rows+31)/32,1,1,128,1,1,0,NULL,args,NULL)); CHECK(kuCtxSynchronize()); /* grid is recomputed from rows_per_group by the backend */
+  CHECK(kuMemcpyDtoH(y,dy,(size_t)rows*4));
+  double maxerr=0; unsigned worst=0; for(unsigned r=0;r<rows;r++){ double e=fabs(y[r]-ref[r]); if(e>maxerr){maxerr=e;worst=r;} }
+  printf("%s rows=%u K=%u: max|err|=%.3e (row %u, ref %.4f got %.4f) relative-to-max|y| %.2e -> %s\n",kn,rows,K,maxerr,worst,ref[worst],y[worst],maxerr/maxref,maxerr/maxref<1e-5?"PASS":"FAIL");
+  for(int i=0;i<iters;i++) CHECK(kuLaunchKernel(fn,(rows+31)/32,1,1,128,1,1,0,NULL,args,NULL));
+  CHECK(kuCtxSynchronize());
+  printf("bytes per launch %.2f MB\n",(double)wbytes/1e6);
+  CHECK(kuCtxDestroy(ctx)); return maxerr/maxref<1e-5?0:1; }

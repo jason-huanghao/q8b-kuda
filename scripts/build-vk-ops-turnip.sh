@@ -8,6 +8,10 @@ while read kind w r ks th file clone; do
   [ -n "${clone:-}" ] && EXTRA="$EXTRA,$file:$clone"
 done < <(grep -vE '^\s*(#|$)' port/turnip-gemv.cfg)
 for k in t c; do cp $V/src/attention_decode_gqa.comp $V/src/attention_decode_gqa_$k.comp; done   # placeholder text; port/native/*.comp replaces it
-EXTRA="$EXTRA,attention_decode_gqa_t:attention_decode_gqa,attention_decode_gqa_c:attention_decode_gqa"
+# MoE-target kernels (Qwen4 dense weights are Q8_0, repacked unit-planar at load time: port/q8_0_repack.h). gen_q8_0.py (original GGML layout) measured 25 GB/s: kept for the record, not in the image.
+python3 -I port/native/gen_q8_0p.py port/native/q8_0p_gemv.comp ${Q8PCFG:-16 6 128 1}      # large matrices
+python3 -I port/native/gen_q8_0p.py port/native/q8_0p_gemv_tk.comp ${Q8TKCFG:-16 4 64 4}   # few rows, tall K (hc_*_down_inject 260 x 8192)
+for k in q8_0p_gemv q8_0p_gemv_tk; do cp $V/src/q4k_gemv.comp $V/src/$k.comp; done
+EXTRA="$EXTRA,attention_decode_gqa_t:attention_decode_gqa,attention_decode_gqa_c:attention_decode_gqa,q8_0p_gemv:q4k_gemv,q8_0p_gemv_tk:q4k_gemv"
 EXTRA_KERNELS="${EXTRA#,}" python3 -I port/convert_shaders.py $V/src build-ewok-gen/ops.json $V/out | tail -1
 cp $V/out/ops.vkk $V/ops_vkk.q8b; ls -l $V/ops_vkk.q8b

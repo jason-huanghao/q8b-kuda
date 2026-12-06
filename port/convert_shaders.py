@@ -16,6 +16,10 @@ import json, os, re, struct, subprocess, sys
 src_dir, ops_json, out_dir = sys.argv[1:4]
 os.makedirs(out_dir, exist_ok=True)
 recs = json.load(open(ops_json))
+import copy
+for spec in filter(None, os.environ.get('EXTRA_KERNELS', '').split(',')):   # "new:old": add a kernel cloning old's record signature
+    new_name, old_name = spec.split(':')
+    c = copy.deepcopy(next(r for r in recs if r['name'] == old_name)); c['name'] = new_name; recs.append(c)
 
 BLK = re.compile(r'layout\(std430,\s*binding\s*=\s*(\d+)\)\s*((?:readonly|writeonly)\s+)?buffer\s+(\w+)\s*\{\s*(\w+)\s+(\w+)\[\]\s*;\s*\}\s*;')
 UNI = re.compile(r'^\s*uniform\s+(int|float)\s+(\w+)\s*;\s*$', re.M)
@@ -72,6 +76,8 @@ def convert(rec):
         full = hk.patch(name, full)
     open(f'{out_dir}/{name}.comp', 'w').write(full)
     # a regenerated variant may change rows-per-group / shared size: the shader text is authoritative when it says so
+    m_loc = re.search(r'local_size_x\s*=\s*(\d+)', text)
+    if m_loc: rec['local'] = [int(m_loc.group(1)), 1, 1]
     m_rpg = re.search(r'//\s*q8b_rows_per_group\s+(\d+)', text)
     if m_rpg: rec['rows_per_group'] = int(m_rpg.group(1))
     sh = sum(int(n) * 4 for n in re.findall(r'^\s*shared\s+(?:float|uint|int)\s+\w+\[(\d+)\]', text, re.M))
@@ -82,6 +88,10 @@ meta = {}
 for r in recs:
     meta[r['name']] = convert(r)
     spv = f"{out_dir}/{r['name']}.spv"
+    nat = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'native', r['name'] + '.comp')
+    if os.path.exists(nat) and os.environ.get('USE_NATIVE', '1') == '1':   # hand-written native Vulkan kernel replaces the converted text
+        open(f"{out_dir}/{r['name']}.comp", 'w').write(open(nat).read())
+        meta[r['name']]['native'] = True
     subprocess.run(['glslc', '--target-env=vulkan1.2', '-O', f"{out_dir}/{r['name']}.comp", '-o', spv], check=True)
     subprocess.run(['spirv-val', '--target-env', 'vulkan1.2', spv], check=True)
 

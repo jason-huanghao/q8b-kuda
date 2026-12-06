@@ -44,5 +44,13 @@ i0 = t.index("static void stepT(const int *toks, int T, int pos0, int *out, floa
 i1 = t.index("    const weight *head = w_output.ti ? &w_output : &w_emb;", i0)
 t = t[:i1] + "    if (prefill_skip_head)\n        return;\n" + t[i1:]
 t = t[:i0] + "static int prefill_skip_head;\n" + t[i0:]
+# P5 (optimization): optional "q4k_gemv_long" kernel (deeper K-split, 256 threads) for Q4_K rows with K > 8192 (the Qwen3-4B ffn_down)
+t = t.replace("f_q4k_gemv, f_q6k_gemv, f_q4k_row, f_q6k_row,", "f_q4k_gemv, f_q6k_gemv, f_q4k_row, f_q6k_row, f_q4k_gemv_long,", 1)
+old5 = "(K <= 2560 && nr >= 4096 && f_q4k_r8s1 ?\n                       f_q4k_r8s1 : f_q4k_gemv)) :"
+assert t.count(old5) == 1
+t = t.replace(old5, "(K <= 2560 && nr >= 4096 && f_q4k_r8s1 ?\n                       f_q4k_r8s1 : (K > 8192 && f_q4k_gemv_long ? f_q4k_gemv_long : f_q4k_gemv))) :")
+old6 = "    for (unsigned i = 0; i < sizeof(opt) / sizeof(opt[0]); i++)"
+assert t.count(old6) == 1
+t = t.replace(old6, "    {   /* optional Turnip kernel */\n        if (kuModuleGetFunction(&f_q4k_gemv_long, mod, \"q4k_gemv_long\") != KUDA_SUCCESS) f_q4k_gemv_long = NULL;\n    }\n" + old6)
 open(dst, 'w').write(t)
 print(f'guarded {n} array refs, {k} loop tests, {k2} tok_is_spm(NULL) sites')

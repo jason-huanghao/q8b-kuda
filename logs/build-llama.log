@@ -174,3 +174,427 @@ CMAKE_BUILD_TYPE=Release
 [101/440] Building CXX object common/CMakeFiles/llama-common.dir/parsers/lfm2.cpp.o
 [102/440] Building CXX object common/CMakeFiles/llama-common.dir/parsers/kimi-k2.cpp.o
 [103/440] Building CXX object common/CMakeFiles/llama-common.dir/parsers/ling3.cpp.o
+[104/440] Building CXX object common/CMakeFiles/llama-common.dir/parsers/minicpm5.cpp.o
+[105/440] Building CXX object common/CMakeFiles/llama-common.dir/parsers/ministral3.cpp.o
+[106/440] Building CXX object common/CMakeFiles/llama-common.dir/parsers/muse-glimmer.cpp.o
+[107/440] Building CXX object common/CMakeFiles/llama-common.dir/parsers/llm-jp-harmony.cpp.o
+[108/440] Building CXX object common/CMakeFiles/llama-common.dir/parsers/minimax-m3.cpp.o
+[109/440] Building CXX object common/CMakeFiles/llama-common.dir/parsers/muse-spark.cpp.o
+[110/440] Building CXX object common/CMakeFiles/llama-common.dir/parsers/olala.cpp.o
+[111/440] Building CXX object common/CMakeFiles/llama-common.dir/parsers/translate-gemma.cpp.o
+[112/440] Building CXX object common/CMakeFiles/llama-common.dir/parsers/qwen3-coder.cpp.o
+[113/440] Building CXX object common/CMakeFiles/llama-common.dir/chat-auto-parser-helpers.cpp.o
+[114/440] Building CXX object common/CMakeFiles/llama-common.dir/chat-auto-parser-generator.cpp.o
+[115/440] Building CXX object common/CMakeFiles/llama-common.dir/chat-peg-parser.cpp.o
+[116/440] Building CXX object common/CMakeFiles/llama-common.dir/chat-tts-norm.cpp.o
+[117/440] Building CXX object common/CMakeFiles/llama-common.dir/console.cpp.o
+[118/440] Building CXX object common/CMakeFiles/llama-common.dir/chat-diff-analyzer.cpp.o
+[119/440] Building CXX object vendor/cpp-httplib/CMakeFiles/cpp-httplib.dir/httplib.cpp.o
+[120/440] Linking CXX static library vendor/cpp-httplib/libcpp-httplib.a
+[121/440] Building CXX object common/CMakeFiles/llama-common.dir/debug.cpp.o
+[122/440] Building CXX object common/CMakeFiles/llama-common.dir/file-lock.cpp.o
+[123/440] Building CXX object common/CMakeFiles/llama-common.dir/imatrix-loader.cpp.o
+[124/440] Building CXX object common/CMakeFiles/llama-common.dir/fit.cpp.o
+[125/440] Building CXX object common/CMakeFiles/llama-common.dir/common.cpp.o
+[126/440] Building CXX object common/CMakeFiles/llama-common.dir/chat.cpp.o
+[127/440] Building CXX object common/CMakeFiles/llama-common.dir/llguidance.cpp.o
+[128/440] Building CXX object common/CMakeFiles/llama-common.dir/log.cpp.o
+[129/440] Building CXX object common/CMakeFiles/llama-common.dir/ngram-cache.cpp.o
+[130/440] Building CXX object common/CMakeFiles/llama-common.dir/json-schema.cpp.o
+[131/440] Building CXX object common/CMakeFiles/llama-common.dir/hf-cache.cpp.o
+[132/440] Building CXX object common/CMakeFiles/llama-common.dir/ngram-mod.cpp.o
+[133/440] Building CXX object common/CMakeFiles/llama-common.dir/ngram-map.cpp.o
+[134/440] Building CXX object common/CMakeFiles/llama-common.dir/reasoning-budget.cpp.o
+[135/440] Building CXX object common/CMakeFiles/llama-common.dir/download.cpp.o
+[136/440] Building CXX object common/CMakeFiles/llama-common.dir/subproc.cpp.o
+[137/440] Building CXX object common/CMakeFiles/llama-common.dir/sampling.cpp.o
+[138/440] Building CXX object common/CMakeFiles/llama-common.dir/trie.cpp.o
+[139/440] Building CXX object common/CMakeFiles/llama-common.dir/unicode.cpp.o
+[140/440] Building CXX object common/CMakeFiles/llama-common.dir/json-schema-to-grammar.cpp.o
+[141/440] Building CXX object common/CMakeFiles/llama-common.dir/json.cpp.o
+[142/440] Building CXX object common/CMakeFiles/llama-common.dir/jinja/lexer.cpp.o
+[143/440] Building CXX object common/CMakeFiles/llama-common.dir/jinja/string.cpp.o
+[144/440] Building CXX object common/CMakeFiles/llama-common.dir/jinja/parser.cpp.o
+[145/440] Building CXX object common/CMakeFiles/llama-common.dir/peg-parser.cpp.o
+[146/440] Building CXX object common/CMakeFiles/llama-common.dir/preset.cpp.o
+[147/440] Building CXX object common/CMakeFiles/llama-common.dir/jinja/runtime.cpp.o
+[148/440] Building CXX object tools/mtmd/CMakeFiles/mtmd.dir/Unity/unity_4_cxx.cxx.o
+[149/440] Building CXX object common/CMakeFiles/llama-common.dir/arg.cpp.o
+[150/440] Building CXX object common/CMakeFiles/llama-common.dir/jinja/caps.cpp.o
+[151/440] Building CXX object common/CMakeFiles/llama-common.dir/speculative.cpp.o
+[152/440] Building CXX object tools/mtmd/CMakeFiles/mtmd.dir/Unity/unity_0_cxx.cxx.o
+[153/440] Building CXX object tools/mtmd/CMakeFiles/mtmd.dir/Unity/unity_1_cxx.cxx.o
+[154/440] Building CXX object tools/mtmd/CMakeFiles/mtmd.dir/Unity/unity_2_cxx.cxx.o
+[155/440] Building CXX object tools/mtmd/CMakeFiles/mtmd.dir/mtmd-audio.cpp.o
+[156/440] Building CXX object tools/mtmd/CMakeFiles/mtmd.dir/mtmd-image.cpp.o
+[157/440] Building CXX object common/CMakeFiles/llama-common.dir/jinja/value.cpp.o
+[158/440] Building CXX object tools/mtmd/CMakeFiles/mtmd.dir/Unity/unity_3_cxx.cxx.o
+[159/440] Linking CXX shared library bin/libllama-common.so.1.1.1
+[160/440] Building CXX object tools/mtmd/CMakeFiles/mtmd.dir/mtmd-helper-video-ffmpeg.cpp.o
+[161/440] Creating library symlink bin/libllama-common.so.1 bin/libllama-common.so
+[162/440] Building CXX object tools/mtmd/CMakeFiles/mtmd.dir/mtmd-graph.cpp.o
+[163/440] Building CXX object tools/mtmd/CMakeFiles/mtmd.dir/mtmd.cpp.o
+[164/440] Provisioning UI assets
+-- UI: downloading from b13024: https://huggingface.co/buckets/ggml-org/llama-ui/resolve/b13024/dist.tar.gz
+-- UI: archive verified and extracted
+-- UI: HF download succeeded, stamp updated (ggml-org/llama-ui|b13024, resolved: b13024)
+-- UI: gzip compression applied (/home/radxa/q8b-kuda/build-llama-cpu/ui/apps/chat/ui-gzip/_gzip)
+-- UI: embedded 295 assets
+[165/440] Building CXX object tools/mtmd/CMakeFiles/mtmd.dir/mtmd-helper-gen.cpp.o
+[166/440] Building CXX object tools/server/CMakeFiles/server-context.dir/server-chat.cpp.o
+[167/440] Building CXX object tools/server/CMakeFiles/server-context.dir/server-queue.cpp.o
+[168/440] Building CXX object tools/mtmd/CMakeFiles/mtmd.dir/mtmd-subcontext.cpp.o
+[169/440] Building CXX object ui/apps/chat/CMakeFiles/llama-ui.dir/ui.cpp.o
+[170/440] Building CXX object tools/server/CMakeFiles/server-context.dir/server-task.cpp.o
+[171/440] Building CXX object tools/server/CMakeFiles/server-context.dir/server-stream.cpp.o
+[172/440] Building CXX object tools/server/CMakeFiles/server-context.dir/server-common.cpp.o
+[173/440] Building CXX object tools/server/CMakeFiles/server-context.dir/server-decision.cpp.o
+[174/440] Building CXX object tools/server/CMakeFiles/server-context.dir/server-mcp.cpp.o
+[175/440] Linking CXX static library ui/apps/chat/libllama-ui.a
+[176/440] Building CXX object tools/mtmd/CMakeFiles/mtmd.dir/mtmd-helper.cpp.o
+[177/440] Building CXX object tools/server/CMakeFiles/server-context.dir/server-realtime.cpp.o
+[178/440] Building CXX object tools/server/CMakeFiles/llama-server-impl.dir/server-connect.cpp.o
+[179/440] Building CXX object tools/server/CMakeFiles/server-context.dir/server-slot-sched.cpp.o
+[180/440] Building CXX object tools/server/CMakeFiles/server-context.dir/server-schema.cpp.o
+[181/440] Building CXX object tools/server/CMakeFiles/llama-server-impl.dir/server-models-sched.cpp.o
+[182/440] Building CXX object tools/server/CMakeFiles/llama-server-impl.dir/server.cpp.o
+[183/440] Building CXX object tools/mtmd/CMakeFiles/mtmd.dir/mtmd-model.cpp.o
+[184/440] Linking CXX shared library bin/libmtmd.so.1.1.1
+[185/440] Creating library symlink bin/libmtmd.so.1 bin/libmtmd.so
+[186/440] Building CXX object examples/diffusion/CMakeFiles/llama-diffusion.dir/diffusion.cpp.o
+[187/440] Building CXX object tools/server/CMakeFiles/server-context.dir/server-tools.cpp.o
+[188/440] Building CXX object tests/CMakeFiles/gguf-model-data.dir/gguf-model-data.cpp.o
+[189/440] Building CXX object tools/batched-bench/CMakeFiles/llama-batched-bench-impl.dir/batched-bench.cpp.o
+[190/440] Building CXX object tools/server/CMakeFiles/llama-server-impl.dir/server-http.cpp.o
+[191/440] Building CXX object tools/quantize/CMakeFiles/llama-quantize-impl.dir/quantize.cpp.o
+[192/440] Building CXX object tools/completion/CMakeFiles/llama-completion-impl.dir/completion.cpp.o
+[193/440] Building CXX object tools/cli/CMakeFiles/llama-cli-impl.dir/cli-client.cpp.o
+[194/440] Building CXX object tools/cli/CMakeFiles/llama-cli-impl.dir/cli.cpp.o
+[195/440] Building CXX object tools/fit-params/CMakeFiles/llama-fit-params-impl.dir/fit-params.cpp.o
+[196/440] Building CXX object tools/perplexity/CMakeFiles/llama-perplexity-impl.dir/perplexity.cpp.o
+/home/radxa/q8b-kuda/src/llama.cpp/tools/perplexity/perplexity.cpp: In lambda function:
+/home/radxa/q8b-kuda/src/llama.cpp/tools/perplexity/perplexity.cpp:1756:41: note: parameter passing for argument of type ‘std::pair<double, double>’ when C++17 is enabled changed to match C++14 in GCC 10.1
+ 1756 |             return std::make_pair(0., 0.);
+      |                                         ^
+[197/440] Building CXX object tools/server/CMakeFiles/server-context.dir/server-context.cpp.o
+[198/440] Linking CXX static library tools/server/libserver-context.a
+[199/440] Building CXX object tests/CMakeFiles/test-tokenizer-0.dir/test-tokenizer-0.cpp.o
+[200/440] Building CXX object tests/CMakeFiles/test-llama-context.dir/llama-context/cases-rs.cpp.o
+[201/440] Building CXX object tests/CMakeFiles/test-llama-context.dir/llama-context/test-case.cpp.o
+[202/440] Building CXX object tests/CMakeFiles/test-llama-context.dir/llama-context/test-log.cpp.o
+[203/440] Building CXX object tests/CMakeFiles/test-unicode.dir/test-unicode.cpp.o
+[204/440] Building CXX object tests/CMakeFiles/test-llama-context.dir/llama-context/cases-kv.cpp.o
+[205/440] Building CXX object tests/CMakeFiles/test-reasoning-budget.dir/test-reasoning-budget.cpp.o
+[206/440] Building CXX object tests/CMakeFiles/test-llama-context.dir/test-llama-context.cpp.o
+[207/440] Building CXX object tools/server/CMakeFiles/llama-server-impl.dir/server-models.cpp.o
+[208/440] Building CXX object tests/CMakeFiles/test-sampling.dir/test-sampling.cpp.o
+[209/440] Linking CXX shared library bin/libllama-server-impl.so
+[210/440] Building CXX object tests/CMakeFiles/test-grammar-parser.dir/test-grammar-parser.cpp.o
+[211/440] Building CXX object tests/CMakeFiles/test-llama-grammar.dir/test-llama-grammar.cpp.o
+[212/440] Building CXX object tools/cli/CMakeFiles/llama-cli-impl.dir/cli-context.cpp.o
+[213/440] Building CXX object tests/CMakeFiles/test-grammar-integration.dir/test-grammar-integration.cpp.o
+[214/440] Building CXX object tests/CMakeFiles/test-kv-cache.dir/test-kv-cache.cpp.o
+[215/440] Building CXX object tests/CMakeFiles/test-llama-context.dir/llama-context/test-runner.cpp.o
+[216/440] Building CXX object tools/llama-bench/CMakeFiles/llama-bench-impl.dir/llama-bench.cpp.o
+[217/440] Building CXX object tests/CMakeFiles/test-llama-context.dir/llama-context/test-util.cpp.o
+[218/440] Building CXX object tests/CMakeFiles/test-gbnf-validator.dir/test-gbnf-validator.cpp.o
+[219/440] Building CXX object tests/CMakeFiles/test-tokenizer-1-bpe.dir/test-tokenizer-1-bpe.cpp.o
+[220/440] Building CXX object tests/CMakeFiles/test-tokenizer-1-spm.dir/test-tokenizer-1-spm.cpp.o
+[221/440] Building CXX object tests/CMakeFiles/test-speculative-rejection-sampling.dir/test-speculative-rejection-sampling.cpp.o
+[222/440] Building CXX object tests/CMakeFiles/test-json-schema-to-grammar.dir/test-json-schema-to-grammar.cpp.o
+[223/440] Building CXX object tests/CMakeFiles/test-fp8.dir/test-fp8.cpp.o
+[224/440] Building CXX object tests/CMakeFiles/test-chat-peg-parser.dir/peg-parser/simple-tokenize.cpp.o
+[225/440] Building CXX object tests/CMakeFiles/test-quantize-stats.dir/test-quantize-stats.cpp.o
+[226/440] Building CXX object tests/CMakeFiles/test-batch-alloc.dir/test-batch-alloc.cpp.o
+[227/440] Building CXX object tests/CMakeFiles/test-fusion.dir/test-fusion.cpp.o
+[228/440] Building CXX object tests/CMakeFiles/test-llama-archs.dir/test-llama-archs.cpp.o
+[229/440] Building CXX object tests/CMakeFiles/test-chat-template.dir/test-chat-template.cpp.o
+[230/440] Building CXX object tests/CMakeFiles/test-log.dir/test-log.cpp.o
+[231/440] Building CXX object tests/CMakeFiles/test-server-component.dir/test-server-component.cpp.o
+[232/440] Building CXX object tests/CMakeFiles/test-json-schema.dir/test-json-schema.cpp.o
+[233/440] Building CXX object tests/CMakeFiles/test-peg-parser.dir/peg-parser/simple-tokenize.cpp.o
+[234/440] Building CXX object tests/CMakeFiles/test-chat-analysis.dir/test-chat-analysis.cpp.o
+[235/440] Building CXX object tests/CMakeFiles/test-peg-parser.dir/peg-parser/test-json-parser.cpp.o
+[236/440] Building CXX object tests/CMakeFiles/test-peg-parser.dir/test-peg-parser.cpp.o
+[237/440] Building CXX object tests/CMakeFiles/test-chat-peg-parser.dir/test-chat-peg-parser.cpp.o
+[238/440] Building CXX object tests/CMakeFiles/test-thread-safety.dir/test-thread-safety.cpp.o
+[239/440] Building CXX object tests/CMakeFiles/test-peg-parser.dir/peg-parser/test-basic.cpp.o
+[240/440] Building CXX object tests/CMakeFiles/test-peg-parser.dir/peg-parser/test-python-dict-parser.cpp.o
+[241/440] Building CXX object tests/CMakeFiles/test-peg-parser.dir/peg-parser/test-unicode.cpp.o
+[242/440] Building CXX object tests/CMakeFiles/test-chat-auto-parser.dir/test-chat-auto-parser.cpp.o
+[243/440] Building CXX object tests/CMakeFiles/test-arg-parser.dir/test-arg-parser.cpp.o
+[244/440] Building CXX object tests/CMakeFiles/test-peg-parser.dir/peg-parser/test-gbnf-generation.cpp.o
+[245/440] Building CXX object tests/CMakeFiles/test-opt.dir/test-opt.cpp.o
+[246/440] Building CXX object tests/CMakeFiles/test-backend-tensor.dir/test-backend-tensor.cpp.o
+[247/440] Building CXX object tests/CMakeFiles/test-sleep.dir/test-sleep.cpp.o
+[248/440] Building CXX object tests/CMakeFiles/test-llama-mmap.dir/__/src/llama-impl.cpp.o
+[249/440] Building CXX object tests/CMakeFiles/test-backend-sched.dir/test-backend-sched.cpp.o
+[250/440] Building CXX object tests/CMakeFiles/test-llama-mmap.dir/__/src/llama-mmap.cpp.o
+[251/440] Building CXX object tests/CMakeFiles/test-tiled-mulmat.dir/test-tiled-mulmat.cpp.o
+[252/440] Building CXX object tests/CMakeFiles/test-model-load-cancel.dir/test-model-load-cancel.cpp.o
+[253/440] Building CXX object tests/CMakeFiles/test-llama-mmap.dir/test-llama-mmap.cpp.o
+[254/440] Building CXX object tests/CMakeFiles/test-autorelease.dir/test-autorelease.cpp.o
+[255/440] Building CXX object tests/CMakeFiles/test-barrier.dir/test-barrier.cpp.o
+[256/440] Building CXX object tests/CMakeFiles/test-model-resolution.dir/test-model-resolution.cpp.o
+[257/440] Building CXX object tests/CMakeFiles/test-quantize-perf.dir/test-quantize-perf.cpp.o
+[258/440] Building CXX object tests/CMakeFiles/test-quantize-fns.dir/test-quantize-fns.cpp.o
+[259/440] Building CXX object tests/CMakeFiles/test-conv-1d.dir/test-conv-1d.cpp.o
+[260/440] Building CXX object tests/CMakeFiles/test-rope.dir/test-rope.cpp.o
+[261/440] Building C object tests/CMakeFiles/test-mtmd-c-api.dir/test-mtmd-c-api.c.o
+[262/440] Building CXX object tests/CMakeFiles/test-col2im-1d.dir/test-col2im-1d.cpp.o
+[263/440] Building CXX object tests/CMakeFiles/test-gelu-quick.dir/test-gelu-quick.cpp.o
+[264/440] Linking CXX static library tests/libgguf-model-data.a
+[265/440] Building CXX object tests/CMakeFiles/test-quantize-target.dir/test-quantize-target.cpp.o
+[266/440] Building CXX object tests/CMakeFiles/test-gguf-model-data.dir/test-gguf-model-data.cpp.o
+[267/440] Building C object tests/CMakeFiles/test-c.dir/test-c.c.o
+[268/440] Building CXX object tests/CMakeFiles/test-quant-type-selection.dir/test-quant-type-selection.cpp.o
+[269/440] Building CXX object tests/CMakeFiles/test-gguf.dir/test-gguf.cpp.o
+[270/440] Building CXX object tests/CMakeFiles/test-backend-sampler.dir/test-backend-sampler.cpp.o
+[271/440] Building CXX object tests/CMakeFiles/test-jinja.dir/test-jinja.cpp.o
+[272/440] Building CXX object tests/CMakeFiles/test-alloc.dir/test-alloc.cpp.o
+[273/440] Building CXX object tests/CMakeFiles/test-export-graph-ops.dir/test-export-graph-ops.cpp.o
+[274/440] Building CXX object examples/batched/CMakeFiles/llama-batched.dir/batched.cpp.o
+[275/440] Building CXX object examples/gguf-hash/CMakeFiles/llama-gguf-hash.dir/gguf-hash.cpp.o
+[276/440] Building CXX object examples/embedding/CMakeFiles/llama-embedding.dir/embedding.cpp.o
+[277/440] Building CXX object examples/gguf/CMakeFiles/llama-gguf.dir/gguf.cpp.o
+[278/440] Building CXX object examples/eval-callback/CMakeFiles/llama-eval-callback.dir/eval-callback.cpp.o
+[279/440] Building CXX object examples/idle/CMakeFiles/llama-idle.dir/idle.cpp.o
+[280/440] Building CXX object examples/lookahead/CMakeFiles/llama-lookahead.dir/lookahead.cpp.o
+[281/440] Building CXX object examples/lookup/CMakeFiles/llama-lookup.dir/lookup.cpp.o
+[282/440] Building CXX object examples/debug/CMakeFiles/llama-debug.dir/debug.cpp.o
+[283/440] Building CXX object examples/lookup/CMakeFiles/llama-lookup-create.dir/lookup-create.cpp.o
+[284/440] Building CXX object examples/lookup/CMakeFiles/llama-lookup-merge.dir/lookup-merge.cpp.o
+[285/440] Building CXX object examples/lookup/CMakeFiles/llama-lookup-stats.dir/lookup-stats.cpp.o
+[286/440] Building CXX object examples/parallel/CMakeFiles/llama-parallel.dir/parallel.cpp.o
+[287/440] Building CXX object examples/simple/CMakeFiles/llama-simple.dir/simple.cpp.o
+[288/440] Building CXX object examples/passkey/CMakeFiles/llama-passkey.dir/passkey.cpp.o
+[289/440] Building CXX object examples/simple-chat/CMakeFiles/llama-simple-chat.dir/simple-chat.cpp.o
+[290/440] Building CXX object examples/retrieval/CMakeFiles/llama-retrieval.dir/retrieval.cpp.o
+[291/440] Building CXX object tests/CMakeFiles/test-mtmd-impl.dir/test-mtmd-impl.cpp.o
+[292/440] Linking CXX static library examples/diffusion/libllama-diffusion.a
+[293/440] Building CXX object examples/speculative-simple/CMakeFiles/llama-speculative-simple.dir/speculative-simple.cpp.o
+[294/440] Building CXX object examples/gen-docs/CMakeFiles/llama-gen-docs.dir/gen-docs.cpp.o
+[295/440] Building CXX object examples/training/CMakeFiles/llama-finetune.dir/finetune.cpp.o
+[296/440] Building CXX object pocs/vdot/CMakeFiles/llama-vdot.dir/vdot.cpp.o
+[297/440] Linking CXX shared library bin/libllama-batched-bench-impl.so
+[298/440] Building CXX object tools/batched-bench/CMakeFiles/llama-batched-bench.dir/main.cpp.o
+[299/440] Building CXX object examples/speculative/CMakeFiles/llama-speculative.dir/speculative.cpp.o
+[300/440] Building CXX object pocs/vdot/CMakeFiles/llama-q8dot.dir/q8dot.cpp.o
+[301/440] Building CXX object examples/convert-llama2c-to-ggml/CMakeFiles/llama-convert-llama2c-to-ggml.dir/convert-llama2c-to-ggml.cpp.o
+[302/440] Building CXX object tools/llama-bench/CMakeFiles/llama-bench.dir/main.cpp.o
+[303/440] Linking CXX shared library bin/libllama-completion-impl.so
+[304/440] Linking CXX shared library bin/libllama-bench-impl.so
+[305/440] Building CXX object tools/completion/CMakeFiles/llama-completion.dir/main.cpp.o
+[306/440] Building CXX object tools/perplexity/CMakeFiles/llama-perplexity.dir/main.cpp.o
+[307/440] Linking CXX shared library bin/libllama-quantize-impl.so
+[308/440] Linking CXX shared library bin/libllama-perplexity-impl.so
+[309/440] Building CXX object tools/quantize/CMakeFiles/llama-quantize.dir/main.cpp.o
+[310/440] Building CXX object tools/cli/CMakeFiles/llama-cli.dir/main.cpp.o
+[311/440] Building CXX object tools/server/CMakeFiles/llama-server.dir/main.cpp.o
+[312/440] Linking CXX shared library bin/libllama-cli-impl.so
+[313/440] Building CXX object tools/gguf-split/CMakeFiles/llama-gguf-split.dir/gguf-split.cpp.o
+[314/440] Building CXX object tools/mtmd/CMakeFiles/llama-llava-cli.dir/deprecation-warning.cpp.o
+[315/440] Building CXX object examples/diffusion/CMakeFiles/llama-diffusion-cli.dir/diffusion-cli.cpp.o
+[316/440] Building CXX object tools/mtmd/CMakeFiles/llama-gemma3-cli.dir/deprecation-warning.cpp.o
+[317/440] Building CXX object tools/mtmd/CMakeFiles/llama-qwen2vl-cli.dir/deprecation-warning.cpp.o
+[318/440] Building CXX object tools/mtmd/CMakeFiles/llama-minicpmv-cli.dir/deprecation-warning.cpp.o
+[319/440] Building CXX object tools/tokenize/CMakeFiles/llama-tokenize.dir/tokenize.cpp.o
+[320/440] Building CXX object tools/tts/CMakeFiles/llama-tts.dir/tts.cpp.o
+[321/440] Building CXX object tools/mtmd/CMakeFiles/llama-mtmd-debug.dir/debug/mtmd-debug.cpp.o
+[322/440] Linking CXX shared library bin/libllama-fit-params-impl.so
+[323/440] Building CXX object tools/fit-params/CMakeFiles/llama-fit-params.dir/main.cpp.o
+[324/440] Building CXX object tools/cvector-generator/CMakeFiles/llama-cvector-generator.dir/cvector-generator.cpp.o
+[325/440] Building CXX object tools/export-lora/CMakeFiles/llama-export-lora.dir/export-lora.cpp.o
+[326/440] Building CXX object app/CMakeFiles/llama-app.dir/llama.cpp.o
+[327/440] Building CXX object app/CMakeFiles/llama-app.dir/__/license.cpp.o
+[328/440] Linking CXX executable bin/test-tokenizer-0
+[329/440] Linking CXX executable bin/test-llama-context
+[330/440] Linking CXX executable bin/test-unicode
+[331/440] Linking CXX executable bin/test-sampling
+[332/440] Building CXX object tools/mtmd/CMakeFiles/llama-mtmd-cli.dir/mtmd-cli.cpp.o
+[333/440] Linking CXX executable bin/test-grammar-parser
+[334/440] Linking CXX executable bin/test-reasoning-budget
+[335/440] Building CXX object tools/results/CMakeFiles/llama-results.dir/results.cpp.o
+[336/440] Linking CXX executable bin/test-llama-grammar
+[337/440] Linking CXX executable bin/test-batch-alloc
+[338/440] Linking CXX executable bin/test-grammar-integration
+[339/440] Linking CXX executable bin/test-kv-cache
+[340/440] Linking CXX executable bin/test-json-schema-to-grammar
+[341/440] Linking CXX executable bin/test-quantize-stats
+[342/440] Linking CXX executable bin/test-server-component
+[343/440] Linking CXX executable bin/test-gbnf-validator
+[344/440] Linking CXX executable bin/test-tokenizer-1-bpe
+[345/440] Linking CXX executable bin/test-tokenizer-1-spm
+[346/440] Linking CXX executable bin/test-llama-archs
+[347/440] Linking CXX executable bin/test-fp8
+[348/440] Linking CXX executable bin/test-fusion
+[349/440] Linking CXX executable bin/test-speculative-rejection-sampling
+[350/440] Linking CXX executable bin/test-chat-peg-parser
+[351/440] Linking CXX executable bin/test-jinja
+[352/440] Linking CXX executable bin/test-json-schema
+[353/440] Linking CXX executable bin/test-chat-auto-parser
+[354/440] Building CXX object tools/imatrix/CMakeFiles/llama-imatrix.dir/imatrix.cpp.o
+[355/440] Linking CXX executable bin/test-chat-template
+[356/440] Building CXX object app/CMakeFiles/llama-app.dir/download.cpp.o
+[357/440] Linking CXX executable bin/test-chat-analysis
+[358/440] Linking CXX executable bin/test-log
+[359/440] Linking CXX executable bin/test-peg-parser
+[360/440] Linking CXX executable bin/test-thread-safety
+[361/440] Linking CXX executable bin/test-quantize-target
+[362/440] Linking CXX executable bin/test-arg-parser
+[363/440] Linking CXX executable bin/test-opt
+[364/440] Linking CXX executable bin/test-model-resolution
+[365/440] Linking CXX executable bin/test-backend-sched
+[366/440] Linking CXX executable bin/test-sleep
+[367/440] Linking CXX executable bin/test-backend-tensor
+[368/440] Linking CXX executable bin/test-llama-mmap
+[369/440] Linking CXX executable bin/test-tiled-mulmat
+[370/440] Linking CXX executable bin/test-barrier
+[371/440] Linking CXX executable bin/test-autorelease
+[372/440] Linking CXX executable bin/test-quantize-fns
+[373/440] Linking CXX executable bin/test-model-load-cancel
+[374/440] Linking CXX executable bin/test-backend-sampler
+[375/440] Linking CXX executable bin/test-quantize-perf
+[376/440] Linking CXX executable bin/test-rope
+[377/440] Linking CXX executable bin/test-gelu-quick
+[378/440] Linking CXX executable bin/test-conv-1d
+[379/440] Linking CXX executable bin/test-col2im-1d
+[380/440] Linking C executable bin/test-c
+[381/440] Linking C executable bin/test-mtmd-c-api
+[382/440] Linking CXX executable bin/test-gguf
+[383/440] Linking CXX executable bin/test-alloc
+[384/440] Linking CXX executable bin/test-gguf-model-data
+[385/440] Linking CXX executable bin/test-mtmd-impl
+[386/440] Linking CXX executable bin/test-quant-type-selection
+[387/440] Linking CXX executable bin/test-export-graph-ops
+[388/440] Linking CXX executable bin/llama-embedding
+[389/440] Linking CXX executable bin/llama-batched
+[390/440] Linking CXX executable bin/llama-eval-callback
+[391/440] Linking CXX executable bin/llama-debug
+[392/440] Linking CXX executable bin/llama-gguf-hash
+[393/440] Linking CXX executable bin/llama-gguf
+[394/440] Linking CXX executable bin/llama-lookahead
+[395/440] Linking CXX executable bin/llama-idle
+[396/440] Linking CXX executable bin/llama-lookup-create
+[397/440] Linking CXX executable bin/llama-lookup
+[398/440] Linking CXX executable bin/llama-lookup-merge
+[399/440] Linking CXX executable bin/llama-lookup-stats
+[400/440] Linking CXX executable bin/llama-simple
+[401/440] Linking CXX executable bin/llama-parallel
+[402/440] Linking CXX executable bin/llama-retrieval
+[403/440] Linking CXX executable bin/llama-passkey
+[404/440] Linking CXX executable bin/llama-simple-chat
+[405/440] Linking CXX executable bin/llama-speculative
+[406/440] Linking CXX executable bin/llama-speculative-simple
+[407/440] Linking CXX executable bin/llama-finetune
+[408/440] Linking CXX executable bin/llama-gen-docs
+[409/440] Linking CXX executable bin/llama-vdot
+[410/440] Linking CXX executable bin/llama-diffusion-cli
+[411/440] Linking CXX executable bin/llama-q8dot
+[412/440] Linking CXX executable bin/llama-convert-llama2c-to-ggml
+[413/440] Linking CXX executable bin/llama-batched-bench
+[414/440] Linking CXX executable bin/llama-bench
+[415/440] Linking CXX executable bin/llama-gguf-split
+[416/440] Linking CXX executable bin/llama-imatrix
+[417/440] Linking CXX executable bin/llama-perplexity
+[418/440] Linking CXX executable bin/llama-completion
+[419/440] Linking CXX executable bin/llama-quantize
+[420/440] Linking CXX executable bin/llama-tts
+[421/440] Linking CXX executable bin/llama-tokenize
+[422/440] Linking CXX executable bin/llama-server
+[423/440] Linking CXX executable bin/llama-llava-cli
+[424/440] Linking CXX executable bin/llama-gemma3-cli
+[425/440] Linking CXX executable bin/llama-minicpmv-cli
+[426/440] Linking CXX executable bin/llama-qwen2vl-cli
+[427/440] Linking CXX executable bin/llama-cli
+[428/440] Linking CXX executable bin/llama-mtmd-cli
+[429/440] Linking CXX executable bin/llama-export-lora
+[430/440] Linking CXX executable bin/llama-cvector-generator
+[431/440] Linking CXX executable bin/llama-mtmd-debug
+[432/440] Linking CXX executable bin/llama-fit-params
+[433/440] Linking CXX executable bin/llama
+[434/440] Linking CXX executable bin/llama-results
+[435/440] Building CXX object tests/CMakeFiles/test-mtmd-model.dir/test-mtmd-model.cpp.o
+[436/440] Linking CXX executable bin/test-mtmd-model
+[437/440] Building CXX object tests/CMakeFiles/test-chat.dir/test-chat.cpp.o
+[438/440] Linking CXX executable bin/test-chat
+[439/440] Building CXX object tests/CMakeFiles/test-backend-ops.dir/test-backend-ops.cpp.o
+[440/440] Linking CXX executable bin/test-backend-ops
+-- The C compiler identification is GNU 15.2.0
+-- The CXX compiler identification is GNU 15.2.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- llama.cpp version: 1.1.1-dev
+CMAKE_BUILD_TYPE=Release
+-- Found Git: /usr/bin/git (found version "2.53.0")
+-- The ASM compiler identification is GNU
+-- Found assembler: /usr/bin/cc
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE
+-- Warning: ccache not found - consider installing it for faster compilation or disable this warning with GGML_CCACHE=OFF
+-- CMAKE_SYSTEM_PROCESSOR: aarch64
+-- GGML_SYSTEM_ARCH: ARM
+-- Found OpenMP_C: -fopenmp (found version "4.5")
+-- Found OpenMP_CXX: -fopenmp (found version "4.5")
+-- Found OpenMP: TRUE (found version "4.5")
+-- Including CPU backend
+-- ARM detected
+-- Performing Test GGML_COMPILER_SUPPORTS_FP16_FORMAT_I3E
+-- Performing Test GGML_COMPILER_SUPPORTS_FP16_FORMAT_I3E - Failed
+-- ARM detected flags: -mcpu=generic-armv8-a+flagm+lse+dotprod+rdma+crc+crypto+fp16+rcpc2+pauth
+-- Performing Test GGML_MACHINE_SUPPORTS_dotprod
+-- Performing Test GGML_MACHINE_SUPPORTS_dotprod - Success
+-- Performing Test GGML_MACHINE_SUPPORTS_i8mm
+-- Performing Test GGML_MACHINE_SUPPORTS_i8mm - Failed
+-- Performing Test GGML_MACHINE_SUPPORTS_noi8mm
+-- Performing Test GGML_MACHINE_SUPPORTS_noi8mm - Success
+-- Performing Test GGML_MACHINE_SUPPORTS_sve
+-- Performing Test GGML_MACHINE_SUPPORTS_sve - Failed
+-- Performing Test GGML_MACHINE_SUPPORTS_nosve
+-- Performing Test GGML_MACHINE_SUPPORTS_nosve - Success
+-- Performing Test GGML_MACHINE_SUPPORTS_sme
+-- Performing Test GGML_MACHINE_SUPPORTS_sme - Failed
+-- Performing Test GGML_MACHINE_SUPPORTS_nosme
+-- Performing Test GGML_MACHINE_SUPPORTS_nosme - Success
+-- Checking for ARM features using flags:
+--   -U__ARM_FEATURE_MATMUL_INT8
+--   -U__ARM_FEATURE_SVE
+--   -U__ARM_FEATURE_SME
+--   -mcpu=generic-armv8-a+flagm+lse+dotprod+rdma+crc+crypto+fp16+rcpc2+pauth+dotprod+noi8mm+nosve+nosme
+-- Performing Test HAVE_DOTPROD
+-- Performing Test HAVE_DOTPROD - Success
+-- Performing Test HAVE_SVE
+-- Performing Test HAVE_SVE - Failed
+-- Performing Test HAVE_MATMUL_INT8
+-- Performing Test HAVE_MATMUL_INT8 - Failed
+-- Performing Test HAVE_FMA
+-- Performing Test HAVE_FMA - Success
+-- Performing Test HAVE_FP16_VECTOR_ARITHMETIC
+-- Performing Test HAVE_FP16_VECTOR_ARITHMETIC - Success
+-- Performing Test HAVE_SME
+-- Performing Test HAVE_SME - Failed
+-- Adding CPU backend variant ggml-cpu: -U__ARM_FEATURE_MATMUL_INT8;-U__ARM_FEATURE_SVE;-U__ARM_FEATURE_SME;-mcpu=generic-armv8-a+flagm+lse+dotprod+rdma+crc+crypto+fp16+rcpc2+pauth+dotprod+noi8mm+nosve+nosme 
+-- Found Vulkan: /usr/lib/aarch64-linux-gnu/libvulkan.so (found version "1.4.341") found components: glslc glslangValidator
+CMake Error at ggml/src/ggml-vulkan/CMakeLists.txt:14 (find_package):
+  Could not find a package configuration file provided by "SPIRV-Headers"
+  with any of the following names:
+
+    SPIRV-HeadersConfig.cmake
+    spirv-headers-config.cmake
+
+  Add the installation prefix of "SPIRV-Headers" to CMAKE_PREFIX_PATH or set
+  "SPIRV-Headers_DIR" to a directory containing one of the above files.  If
+  "SPIRV-Headers" provides a separate development package or SDK, be sure it
+  has been installed.
+
+
+-- Configuring incomplete, errors occurred!

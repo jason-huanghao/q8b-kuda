@@ -2,7 +2,7 @@
 # usage: q4m-sweep.sh "R TH" ...  -> expert-indexed Q4_K GEMV timing for the gate/up (512x2048 shared x) and down (2048x512 per-slot x) shapes, 8 slots of 32 experts
 set -uo pipefail; cd ~/q8b-kuda
 for cfg in "$@"; do
-  Q4MCFG="$cfg" bash scripts/build-vk-ops-turnip.sh > /tmp/claude-1000/s/718173635959/scratchpad/q4mbuild.log 2>&1 || { echo "cfg [$cfg] BUILD FAIL"; continue; }
+  Q4MCFG="$cfg" bash scripts/build-vk-ops-turnip.sh > ${SCRATCH:-/tmp}/q4mbuild.log 2>&1 || { echo "cfg [$cfg] BUILD FAIL"; continue; }
   for sh in "512 2048 1" "2048 512 0"; do set -- $sh
     ev0=$(dmesg 2>/dev/null | grep -ci "hangcheck\|gpu fault\|recovery")
     out=$(cd build-llm-vk && KUDA_VK_PROF=1 ./q4kmoe_test ../build-vk-turnip/ops_vkk.q8b $1 $2 32 8 $3 300 $cfg 2>&1)

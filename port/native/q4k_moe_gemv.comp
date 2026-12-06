@@ -31,9 +31,11 @@ void main() {
     uint g = ch >> 1, h = ch & 1u;                       // quad of 64 weights, half of its 32-byte qs run
     uint rpe = uint(pc.p4), nb = uint(pc.p5) >> 8, nslots = uint(pc.p8);
     uint rb = gl_WorkGroupID.x * 32u + grp * 4u;
-    bool live = rb < nslots * rpe;
-    uint slot = min(rb / rpe, nslots - 1u), rin = rb - slot * rpe;
-    uint wrow = uint(pc.P1.ids[slot]) * uint(pc.p6) + rin * nb * 9u;   // 16-byte units
+    uint nmat = pc.p9 != 0 ? 2u : 1u;
+    bool live = rb < nslots * nmat * rpe;
+    uint vs = min(rb / rpe, nslots * nmat - 1u), rin = rb - vs * rpe;      // virtual slot: [0,nslots) = matrix 0, [nslots,2*nslots) = matrix 1
+    uint mt = vs >= nslots ? 1u : 0u, slot = vs - mt * nslots;
+    uint wrow = uint(pc.P1.ids[slot]) * uint(pc.p6) + rin * nb * 9u + mt * uint(pc.p9);   // 16-byte units (uint wraparound handles a negative p9)
     uint xs = slot * uint(pc.p7) / 4u;
     uint j0 = 2u * g, j1 = j0 + 1u;
     float a0 = 0.0;
@@ -126,9 +128,9 @@ void main() {
     a3 += subgroupShuffleXor(a3, 1u);
     // lanes 0..7 and 8..15 hold different blocks of the same row: the xor tree above reduces all 16 lanes
     if (lane == 0u && live) {
-        pc.P3.y[slot * rpe + rin + 0u] = a0;
-        pc.P3.y[slot * rpe + rin + 1u] = a1;
-        pc.P3.y[slot * rpe + rin + 2u] = a2;
-        pc.P3.y[slot * rpe + rin + 3u] = a3;
+        pc.P3.y[vs * rpe + rin + 0u] = a0;
+        pc.P3.y[vs * rpe + rin + 1u] = a1;
+        pc.P3.y[vs * rpe + rin + 2u] = a2;
+        pc.P3.y[vs * rpe + rin + 3u] = a3;
     }
 }

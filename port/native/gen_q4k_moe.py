@@ -3,8 +3,10 @@
 usage: gen_q4k_moe.py OUT.comp R TH
 ABI (clone of the attention_decode_gqa record: 4 pointers, 5 ints, 1 more 32-bit scalar):
   P0 = weights (expert tensor [E][rpe][K], 16-byte aligned), P1 = int ids[nslots], P2 = x (16-byte aligned), P3 = y;
-  p4 = rpe (rows per expert), p5 = K (multiple of 256), p6 = expert stride in 16-byte units, p7 = x stride per slot in floats (0 = shared x), p8 = nslots, p9 unused.
-Launch: groups = ceil(nslots*rpe / (TH/16*R)) workgroups of TH threads; rpe % R == 0.
+  p4 = rpe (rows per expert), p5 = K (multiple of 256), p6 = expert stride in 16-byte units, p7 = x stride per slot in floats (0 = shared x), p8 = nslots,
+  p9 = FUSE offset in 16-byte units (signed): 0 = single matrix; != 0 = a second matrix (e.g. ffn_up) lives at P0 + p9*16 B, same shape/ids/x, and the dispatch computes both:
+       y[s*rpe + r] = gate, y[(nslots+s)*rpe + r] = up. The caller launches 2*nslots*rpe rows.
+Launch: groups = ceil(nslots*(p9?2:1)*rpe / (TH/16*R)) workgroups of TH threads; rpe % R == 0.
 16 lanes per row: lane = 8*block_parity + chunk (chunk = 16 qs bytes = 32 weights of two sub-blocks)."""
 import sys
 out, R, TH = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]); assert TH % 16 == 0
@@ -29,9 +31,11 @@ A('    uint lane = li & 15u, ch = lane & 7u, bpar = lane >> 3, grp = li >> 4;')
 A('    uint g = ch >> 1, h = ch & 1u;                       // quad of 64 weights, half of its 32-byte qs run')
 A('    uint rpe = uint(pc.p4), nb = uint(pc.p5) >> 8, nslots = uint(pc.p8);')
 A('    uint rb = gl_WorkGroupID.x * %du + grp * %du;' % (RPW, R))
-A('    bool live = rb < nslots * rpe;')
-A('    uint slot = min(rb / rpe, nslots - 1u), rin = rb - slot * rpe;')
-A('    uint wrow = uint(pc.P1.ids[slot]) * uint(pc.p6) + rin * nb * 9u;   // 16-byte units')
+A('    uint nmat = pc.p9 != 0 ? 2u : 1u;')
+A('    bool live = rb < nslots * nmat * rpe;')
+A('    uint vs = min(rb / rpe, nslots * nmat - 1u), rin = rb - vs * rpe;      // virtual slot: [0,nslots) = matrix 0, [nslots,2*nslots) = matrix 1')
+A('    uint mt = vs >= nslots ? 1u : 0u, slot = vs - mt * nslots;')
+A('    uint wrow = uint(pc.P1.ids[slot]) * uint(pc.p6) + rin * nb * 9u + mt * uint(pc.p9);   // 16-byte units (uint wraparound handles a negative p9)')
 A('    uint xs = slot * uint(pc.p7) / 4u;')
 A('    uint j0 = 2u * g, j1 = j0 + 1u;')
 for r in range(R): A('    float a%d = 0.0;' % r)
@@ -61,6 +65,6 @@ for r in range(R):
     for o in (8, 4, 2, 1): L.append('    a%d += subgroupShuffleXor(a%d, %du);' % (r, r, o))
 L.append('    // lanes 0..7 and 8..15 hold different blocks of the same row: the xor tree above reduces all 16 lanes')
 L.append('    if (lane == 0u && live) {')
-for r in range(R): L.append('        pc.P3.y[slot * rpe + rin + %du] = a%d;' % (r, r))
+for r in range(R): L.append('        pc.P3.y[vs * rpe + rin + %du] = a%d;' % (r, r))
 L.append('    }'); L.append('}')
 open(out, 'w').write('\n'.join(L) + '\n')

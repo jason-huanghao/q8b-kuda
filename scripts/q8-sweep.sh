@@ -3,7 +3,7 @@
 set -uo pipefail; cd ~/q8b-kuda
 rows=$1; K=$2; shift 2
 for cfg in "$@"; do
-  Q8PCFG="$cfg" bash scripts/build-vk-ops-turnip.sh > /tmp/claude-1000/s/718173635959/scratchpad/q8build.log 2>&1 || { echo "cfg [$cfg] BUILD FAIL"; tail -3 /tmp/claude-1000/s/718173635959/scratchpad/q8build.log; continue; }
+  Q8PCFG="$cfg" bash scripts/build-vk-ops-turnip.sh > ${SCRATCH:-/tmp}/q8build.log 2>&1 || { echo "cfg [$cfg] BUILD FAIL"; tail -3 ${SCRATCH:-/tmp}/q8build.log; continue; }
   ev0=$(dmesg 2>/dev/null | grep -ci "hangcheck\|gpu fault\|recovery")
   out=$(cd build-llm-vk && KUDA_VK_PROF=1 ./q8gemv_test ../build-vk-turnip/ops_vkk.q8b $rows $K 300 ${KN:-q8_0p_gemv} 2>&1)
   ev=$(( $(dmesg 2>/dev/null | grep -ci 'hangcheck\|gpu fault\|recovery') - ev0 ))

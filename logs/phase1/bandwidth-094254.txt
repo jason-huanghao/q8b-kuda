@@ -1,0 +1,237 @@
+snapshot 2026-12-06T09:42:54+00:00 uptime=2801.88 load=0.24 1.81 3.01
+cpu policy0 gov=performance cur=2438400 max=2438400
+cpu policy4 gov=performance cur=2995200 max=2995200
+gpu gov=performance cur=690000000 min=690000000 max=690000000
+temps gpuss-0-thermal=34C gpuss-4-thermal=35C cpu0-0-thermal=37C cpu4-0-thermal=44C cluster0-thermal=43C cluster1-thermal=45C mem-0-thermal=38C
+mem_avail_MB=26158 swap_used_MB=0
+session=active gnome-shell=2 top3cpu=gnome-shell 11.8;claude-desktop 9.6;bash 7.4;
+dmesg_gpu_events=32
+### vk_bw hv groups=1024
+rep 1
+# device: Turnip Adreno (TM) 690
+# memtype 0 flags=0x7 heap=0
+# memtype 1 flags=0xf heap=0
+# memtype 2 flags=0xb heap=0
+# memtype 3 flags=0x11 heap=0
+# mode=hv groups=1024
+#kernel size_MB reps best_GBps median_GBps
+read_sum 4 1425 31.87 31.79
+copy(r+w) 4 668 63.96 62.31
+read_sum 16 341 48.83 48.57
+copy(r+w) 16 455 58.36 58.15
+read_sum 64 207 56.84 56.81
+copy(r+w) 64 108 57.05 56.92
+read_sum 256 53 59.65 59.53
+copy(r+w) 256 31 56.77 56.66
+read_sum 1024 15 57.40 57.11
+copy(r+w) 1024 8 53.58 52.17
+rep 2
+# device: Turnip Adreno (TM) 690
+# memtype 0 flags=0x7 heap=0
+# memtype 1 flags=0xf heap=0
+# memtype 2 flags=0xb heap=0
+# memtype 3 flags=0x11 heap=0
+# mode=hv groups=1024
+#kernel size_MB reps best_GBps median_GBps
+read_sum 4 327 31.80 31.06
+copy(r+w) 4 827 64.07 63.98
+read_sum 16 454 48.57 48.38
+copy(r+w) 16 287 58.12 57.94
+read_sum 64 144 56.61 56.57
+copy(r+w) 64 110 58.35 58.09
+read_sum 256 31 59.56 59.33
+copy(r+w) 256 30 56.89 56.77
+read_sum 1024 13 57.95 57.35
+copy(r+w) 1024 8 53.69 53.37
+rep 3
+# device: Turnip Adreno (TM) 690
+# memtype 0 flags=0x7 heap=0
+# memtype 1 flags=0xf heap=0
+# memtype 2 flags=0xb heap=0
+# memtype 3 flags=0x11 heap=0
+# mode=hv groups=1024
+#kernel size_MB reps best_GBps median_GBps
+read_sum 4 70 29.24 28.55
+copy(r+w) 4 1449 61.66 61.41
+read_sum 16 202 48.02 47.48
+copy(r+w) 16 280 58.06 57.70
+read_sum 64 134 56.68 56.58
+copy(r+w) 64 110 58.35 57.33
+read_sum 256 30 59.26 59.14
+copy(r+w) 256 31 56.82 56.73
+read_sum 1024 13 57.20 56.98
+copy(r+w) 1024 8 53.81 53.41
+### vk_bw hv groups=4096
+rep 1
+# device: Turnip Adreno (TM) 690
+# memtype 0 flags=0x7 heap=0
+# memtype 1 flags=0xf heap=0
+# memtype 2 flags=0xb heap=0
+# memtype 3 flags=0x11 heap=0
+# mode=hv groups=4096
+#kernel size_MB reps best_GBps median_GBps
+read_sum 4 71 11.21 11.04
+copy(r+w) 4 691 44.41 43.70
+read_sum 16 239 28.74 28.69
+copy(r+w) 16 284 57.75 57.45
+read_sum 64 124 47.50 47.20
+copy(r+w) 64 108 57.02 56.95
+read_sum 256 33 56.44 56.25
+copy(r+w) 256 31 57.13 57.04
+read_sum 1024 12 51.87 51.03
+copy(r+w) 1024 7 50.58 49.32
+rep 2
+# device: Turnip Adreno (TM) 690
+# memtype 0 flags=0x7 heap=0
+# memtype 1 flags=0xf heap=0
+# memtype 2 flags=0xb heap=0
+# memtype 3 flags=0x11 heap=0
+# mode=hv groups=4096
+#kernel size_MB reps best_GBps median_GBps
+read_sum 4 75 11.37 11.09
+copy(r+w) 4 480 43.11 43.00
+read_sum 16 215 28.77 28.50
+copy(r+w) 16 461 57.91 57.75
+read_sum 64 128 47.14 47.08
+copy(r+w) 64 101 57.16 57.09
+read_sum 256 32 56.34 56.11
+copy(r+w) 256 32 57.14 56.93
+read_sum 1024 12 50.89 50.62
+copy(r+w) 1024 7 50.03 47.59
+rep 3
+# device: Turnip Adreno (TM) 690
+# memtype 0 flags=0x7 heap=0
+# memtype 1 flags=0xf heap=0
+# memtype 2 flags=0xb heap=0
+# memtype 3 flags=0x11 heap=0
+# mode=hv groups=4096
+#kernel size_MB reps best_GBps median_GBps
+read_sum 4 61 11.23 10.94
+copy(r+w) 4 1167 44.34 44.06
+read_sum 16 208 28.84 28.77
+copy(r+w) 16 463 58.18 58.05
+read_sum 64 122 47.47 47.11
+copy(r+w) 64 109 57.83 57.47
+read_sum 256 32 56.40 56.17
+copy(r+w) 256 29 57.24 57.02
+read_sum 1024 12 51.67 51.05
+copy(r+w) 1024 7 50.22 48.66
+### vk_bw hv groups=16384
+rep 1
+# device: Turnip Adreno (TM) 690
+# memtype 0 flags=0x7 heap=0
+# memtype 1 flags=0xf heap=0
+# memtype 2 flags=0xb heap=0
+# memtype 3 flags=0x11 heap=0
+# mode=hv groups=16384
+#kernel size_MB reps best_GBps median_GBps
+read_sum 4 57 3.34 3.32
+copy(r+w) 4 439 19.58 19.52
+read_sum 16 145 12.15 12.04
+copy(r+w) 16 239 41.40 41.28
+read_sum 64 92 29.45 29.33
+copy(r+w) 64 111 58.50 58.46
+read_sum 256 28 47.85 47.82
+copy(r+w) 256 31 57.50 57.47
+read_sum 1024 12 52.18 51.72
+copy(r+w) 1024 7 48.90 47.85
+rep 2
+# device: Turnip Adreno (TM) 690
+# memtype 0 flags=0x7 heap=0
+# memtype 1 flags=0xf heap=0
+# memtype 2 flags=0xb heap=0
+# memtype 3 flags=0x11 heap=0
+# mode=hv groups=16384
+#kernel size_MB reps best_GBps median_GBps
+read_sum 4 60 3.32 3.31
+copy(r+w) 4 440 19.85 19.78
+read_sum 16 170 11.82 11.68
+copy(r+w) 16 281 41.41 41.29
+read_sum 64 91 29.19 29.06
+copy(r+w) 64 109 57.81 57.74
+read_sum 256 28 47.50 47.39
+copy(r+w) 256 31 57.47 57.30
+read_sum 1024 12 52.32 52.17
+copy(r+w) 1024 7 51.38 51.12
+rep 3
+# device: Turnip Adreno (TM) 690
+# memtype 0 flags=0x7 heap=0
+# memtype 1 flags=0xf heap=0
+# memtype 2 flags=0xb heap=0
+# memtype 3 flags=0x11 heap=0
+# mode=hv groups=16384
+#kernel size_MB reps best_GBps median_GBps
+read_sum 4 53 3.30 3.29
+copy(r+w) 4 488 19.65 19.59
+read_sum 16 142 11.87 11.79
+copy(r+w) 16 272 41.57 41.26
+read_sum 64 101 29.16 29.11
+copy(r+w) 64 112 58.03 57.67
+read_sum 256 27 47.53 47.32
+copy(r+w) 256 31 57.38 57.29
+read_sum 1024 12 52.26 51.53
+copy(r+w) 1024 7 51.32 51.19
+snapshot 2026-12-06T09:45:16+00:00 uptime=2943.80 load=0.09 1.16 2.60
+cpu policy0 gov=performance cur=2438400 max=2438400
+cpu policy4 gov=performance cur=2995200 max=2995200
+gpu gov=performance cur=690000000 min=690000000 max=690000000
+temps gpuss-0-thermal=37C gpuss-4-thermal=37C cpu0-0-thermal=39C cpu4-0-thermal=47C cluster0-thermal=41C cluster1-thermal=41C mem-0-thermal=37C
+mem_avail_MB=26241 swap_used_MB=0
+session=active gnome-shell=2 top3cpu=gnome-shell 11.2;claude-desktop 9.2;bash 4.5;
+dmesg_gpu_events=32
+### cpu_bw threads=1
+rep 1
+# threads=1 total_MB=512
+#mode GBps(best of 5) GBps(median)
+read_sum 25.33 24.84
+memcpy(r+w) 36.41 36.19
+rep 2
+# threads=1 total_MB=512
+#mode GBps(best of 5) GBps(median)
+read_sum 25.10 25.01
+memcpy(r+w) 36.22 35.42
+rep 3
+# threads=1 total_MB=512
+#mode GBps(best of 5) GBps(median)
+read_sum 25.71 24.92
+memcpy(r+w) 36.56 36.10
+### cpu_bw threads=4
+rep 1
+# threads=4 total_MB=512
+#mode GBps(best of 5) GBps(median)
+read_sum 31.03 30.89
+memcpy(r+w) 32.52 32.26
+rep 2
+# threads=4 total_MB=512
+#mode GBps(best of 5) GBps(median)
+read_sum 31.07 30.94
+memcpy(r+w) 33.05 32.94
+rep 3
+# threads=4 total_MB=512
+#mode GBps(best of 5) GBps(median)
+read_sum 31.00 30.88
+memcpy(r+w) 32.61 32.38
+### cpu_bw threads=8
+rep 1
+# threads=8 total_MB=512
+#mode GBps(best of 5) GBps(median)
+read_sum 37.33 29.25
+memcpy(r+w) 30.26 29.41
+rep 2
+# threads=8 total_MB=512
+#mode GBps(best of 5) GBps(median)
+read_sum 29.77 29.46
+memcpy(r+w) 29.86 29.69
+rep 3
+# threads=8 total_MB=512
+#mode GBps(best of 5) GBps(median)
+read_sum 35.04 29.46
+memcpy(r+w) 30.15 29.96
+snapshot 2026-12-06T09:45:20+00:00 uptime=2948.31 load=0.40 1.21 2.61
+cpu policy0 gov=performance cur=2438400 max=2438400
+cpu policy4 gov=performance cur=2995200 max=2995200
+gpu gov=performance cur=690000000 min=690000000 max=690000000
+temps gpuss-0-thermal=37C gpuss-4-thermal=37C cpu0-0-thermal=41C cpu4-0-thermal=45C cluster0-thermal=43C cluster1-thermal=43C mem-0-thermal=39C
+mem_avail_MB=26024 swap_used_MB=0
+session=active gnome-shell=2 top3cpu=gnome-shell 11.2;claude-desktop 9.1;bash 5.0;
+dmesg_gpu_events=32

@@ -64,3 +64,18 @@ The brief assumes the stock stack is sane ("a KUDA failure is not blamed on the 
 | `-o CONV_2D` (isolated) | 1960 OK / 0 FAIL, then device lost + hangcheck: reproducible GPU hang with unmodified llama.cpp ops | logs/phase2-tbo-CONV_2D.log |
 Consequences: (1) every llama.cpp-Vulkan baseline number must be cross-checked against the CPU build's tokens before use (llama.cpp keeps token_embd on CPU, so it may still be valid — to be verified, not assumed);
 (2) the Linux msm driver recovers from such hangs (hangcheck) and names the task; (3) CONV_2D is a stack-level hang reproducer for Phase 6 reference. None of these GPU events came from KUDA.
+
+## Phase 1 — official bandwidth run (clocks pinned: CPU performance 2.44/3.0 GHz, GPU 690 MHz fixed; desktop idle; GNOME running — protocol deviation noted in PROTOCOL.md)
+Raw: logs/phase1/bandwidth-094254.txt (earlier bandwidth-094104-ABORTED-vkbw-outbuf-bug.txt = my own vk_bw output-buffer bug at groups=16384, kernel recovered; dmesg GPU events during the valid run: 0)
+| path | best config | median GB/s (3 reps) |
+|---|---|---|
+| GPU Vulkan read_sum (BDA, host-visible mem) | groups=1024, 256 MB | 59.3 (range 59.1-59.5); 1 GiB: 57.1 |
+| GPU Vulkan copy (counts r+w bytes) | groups=1024, 4 MB / 256 MB | 62.3 (4 MB, cache-affected) / 56.7 (256 MB) |
+| CPU read_sum | 1 thread | 24.9 |
+| CPU read_sum | 4 threads | 30.9 |
+| CPU read_sum | 8 threads | 29.4 (best-of-5 up to 37, median 29.4) |
+| CPU memcpy (r+w) | 1 / 4 / 8 threads | 36.1 / 32.4 / 29.7 |
+Notes: read_sum at larger group counts drops (e.g. 16384 groups @256 MB: 47.4) because the shader writes groups*256*16 B of partial results; groups=1024 is the representative configuration.
+Roofline (weights-streaming bound = bandwidth / model file bytes 2,497,281,120 B; ignores KV cache and the token_embd table not being read in full):
+- GPU: 59.3e9 / 2.497e9 = ~23.7 tok/s ceiling.  CPU (4 thr read): 30.9e9 / 2.497e9 = ~12.4 tok/s ceiling.
+- The author's 46.69 GB/s figure (EwokOS, ceiling ~18.8 tok/s) is below what Linux/Turnip reads here (59.3 GB/s), at least for this pure read kernel.

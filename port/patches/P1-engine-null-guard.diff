@@ -1,0 +1,50 @@
+--- src/ewokos/projects/llm/libs/engine/src/llm.c	2026-12-06 09:10:52.854708032 +0000
++++ build-llm-sim/patched/llm_engine.c	2026-12-06 09:21:03.837482975 +0000
+@@ -524,15 +524,15 @@
+             if (primaries[k]->ti == ti)
+                 bound = 1;
+         for (int l = 0; l < cfg->n_layers && !bound; l++) {
+-            weight *arr[] = { &w_attn_norm[l], &w_qkv[l], &w_q[l], &w_k[l],
+-                &w_v[l], &w_o[l], &w_qb[l], &w_kb[l], &w_vb[l],
+-                &w_q_norm[l], &w_k_norm[l], &w_ffn_norm[l], &w_gate_up[l],
+-                &w_gate[l], &w_up[l], &w_down[l],
+-                &w_attn_post_norm[l], &w_ffn_post_norm[l],
+-                &w_inp_gate[l], &w_proj[l], &w_ple_post_norm[l],
+-                &w_layer_scale[l] };
++            weight *arr[] = { (w_attn_norm ? &w_attn_norm[l] : NULL), (w_qkv ? &w_qkv[l] : NULL), (w_q ? &w_q[l] : NULL), (w_k ? &w_k[l] : NULL),
++                (w_v ? &w_v[l] : NULL), (w_o ? &w_o[l] : NULL), (w_qb ? &w_qb[l] : NULL), (w_kb ? &w_kb[l] : NULL), (w_vb ? &w_vb[l] : NULL),
++                (w_q_norm ? &w_q_norm[l] : NULL), (w_k_norm ? &w_k_norm[l] : NULL), (w_ffn_norm ? &w_ffn_norm[l] : NULL), (w_gate_up ? &w_gate_up[l] : NULL),
++                (w_gate ? &w_gate[l] : NULL), (w_up ? &w_up[l] : NULL), (w_down ? &w_down[l] : NULL),
++                (w_attn_post_norm ? &w_attn_post_norm[l] : NULL), (w_ffn_post_norm ? &w_ffn_post_norm[l] : NULL),
++                (w_inp_gate ? &w_inp_gate[l] : NULL), (w_proj ? &w_proj[l] : NULL), (w_ple_post_norm ? &w_ple_post_norm[l] : NULL),
++                (w_layer_scale ? &w_layer_scale[l] : NULL) };
+             for (size_t k = 0; k < sizeof(arr) / sizeof(arr[0]); k++)
+-                if (arr[k]->ti == ti &&
++                if (arr[k] && arr[k]->ti == ti &&
+                     !(ad->fused_qkv && (arr[k] == &w_k[l] || arr[k] == &w_v[l])) &&
+                     !(ad->fused_gate_up && arr[k] == &w_up[l]))
+                     bound = 1;
+@@ -663,15 +663,15 @@
+             if (primaries[k]->ti == ti)
+                 primaries[k]->ptr = p;
+         for (int l = 0; l < cfg->n_layers; l++) {
+-            weight *arr[] = { &w_attn_norm[l], &w_qkv[l], &w_q[l], &w_k[l],
+-                &w_v[l], &w_o[l], &w_qb[l], &w_kb[l], &w_vb[l],
+-                &w_q_norm[l], &w_k_norm[l], &w_ffn_norm[l], &w_gate_up[l],
+-                &w_gate[l], &w_up[l], &w_down[l],
+-                &w_attn_post_norm[l], &w_ffn_post_norm[l],
+-                &w_inp_gate[l], &w_proj[l], &w_ple_post_norm[l],
+-                &w_layer_scale[l] };
++            weight *arr[] = { (w_attn_norm ? &w_attn_norm[l] : NULL), (w_qkv ? &w_qkv[l] : NULL), (w_q ? &w_q[l] : NULL), (w_k ? &w_k[l] : NULL),
++                (w_v ? &w_v[l] : NULL), (w_o ? &w_o[l] : NULL), (w_qb ? &w_qb[l] : NULL), (w_kb ? &w_kb[l] : NULL), (w_vb ? &w_vb[l] : NULL),
++                (w_q_norm ? &w_q_norm[l] : NULL), (w_k_norm ? &w_k_norm[l] : NULL), (w_ffn_norm ? &w_ffn_norm[l] : NULL), (w_gate_up ? &w_gate_up[l] : NULL),
++                (w_gate ? &w_gate[l] : NULL), (w_up ? &w_up[l] : NULL), (w_down ? &w_down[l] : NULL),
++                (w_attn_post_norm ? &w_attn_post_norm[l] : NULL), (w_ffn_post_norm ? &w_ffn_post_norm[l] : NULL),
++                (w_inp_gate ? &w_inp_gate[l] : NULL), (w_proj ? &w_proj[l] : NULL), (w_ple_post_norm ? &w_ple_post_norm[l] : NULL),
++                (w_layer_scale ? &w_layer_scale[l] : NULL) };
+             for (size_t k = 0; k < sizeof(arr) / sizeof(arr[0]); k++)
+-                if (arr[k]->ti == ti)
++                if (arr[k] && arr[k]->ti == ti)
+                     arr[k]->ptr = p;
+         }
+     }

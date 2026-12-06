@@ -1,0 +1,31 @@
+llm: synthetic | arch llama | 2 layers | embd 256 | heads 4/2 hd 64 | vocab 256 | ctx 8
+llm: device 0: EwokOS KUDA sim (CPU)
+llm: 21 tensors, 0.00 GiB on device
+== llama F32: llama embd=256 L=2 heads=4/2 hd=64 ff=512 vocab=256 ctx=8 ==
+  [PASS] logits pos 0 vs double ref         max_diff=7.426e-07 (tol 2.0e-03)
+  [PASS] logits pos 1 vs double ref         max_diff=1.379e-06 (tol 2.0e-03)
+  [PASS] logits pos 2 vs double ref         max_diff=1.335e-06 (tol 2.0e-03)
+  [PASS] logits pos 3 vs double ref         max_diff=1.088e-06 (tol 2.0e-03)
+  [PASS] token pos 3 vs ref argmax
+  [PASS] logits pos 4 vs double ref         max_diff=8.516e-07 (tol 2.0e-03)
+  [PASS] token pos 4 vs ref argmax
+  [PASS] logits pos 5 vs double ref         max_diff=1.019e-06 (tol 2.0e-03)
+  [PASS] token pos 5 vs ref argmax
+  [PASS] logits pos 6 vs double ref         max_diff=7.487e-07 (tol 2.0e-03)
+  [PASS] token pos 6 vs ref argmax
+  [PASS] logits pos 7 vs double ref         max_diff=1.028e-06 (tol 2.0e-03)
+  [PASS] token pos 7 vs ref argmax
+sequence: 1 5 9 124 124 124 107 107
+  [PASS] batch==incr pos 0                  max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] batch==incr pos 1                  max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] batch==incr pos 2                  max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] batch==incr pos 3                  max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] batch==incr pos 4                  max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] batch==incr pos 5                  max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] batch==incr pos 6                  max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] batch==incr pos 7                  max_diff=0.000e+00 (tol 1.0e-05)
+llm: /home/radxa/q8b-kuda/build-llm-sim/patched/llm_engine.c:804: kuLaunchKernel(f, (n + block - 1) / block, 1, 1, block, 1, 1, 0, stream, p, NULL) -> named item not found
+
+real	0m0.152s
+user	0m0.111s
+sys	0m0.011s

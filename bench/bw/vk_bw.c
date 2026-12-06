@@ -58,7 +58,7 @@ int main(int argc,char**argv){
   size_t sizes_mb[]={4,16,64,256,1024};
   printf("# mode=%s groups=%u\n#kernel size_MB reps best_GBps median_GBps\n",mode,groups);
   for(int si=0;si<5;si++){ size_t sz=sizes_mb[si]<<20;
-    Buf A=mkbuf(sz,want_f); Buf O=mkbuf(sz<(32u<<20)?(32u<<20):sz,want_f);  // O is also sz for copy; read_sum only writes first groups*256*4 B
+    Buf A=mkbuf(sz,want_f); size_t osz=(size_t)groups*256*16; if(osz<sz)osz=sz; if(osz<(32u<<20))osz=(32u<<20); Buf O=mkbuf(osz,want_f);  // O is also sz for copy; read_sum only writes first groups*256*4 B
     if(A.p){ memset(A.p,1,sz); if(O.p) memset(O.p,0,sz); }
     uint32_t nvec=(uint32_t)(sz/16);
     for(int k=0;k<2;k++){

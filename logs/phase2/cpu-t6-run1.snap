@@ -1,0 +1,8 @@
+snapshot 2026-12-06T10:05:51+00:00 uptime=4179.33 load=4.34 2.53 1.78
+cpu policy0 gov=performance cur=2438400 max=2438400
+cpu policy4 gov=performance cur=2995200 max=2995200
+gpu gov=performance cur=690000000 min=690000000 max=690000000
+temps gpuss-0-thermal=45C gpuss-4-thermal=46C cpu0-0-thermal=50C cpu4-0-thermal=52C cluster0-thermal=52C cluster1-thermal=52C mem-0-thermal=48C
+mem_avail_MB=25898 swap_used_MB=0
+session=active gnome-shell=2 top3cpu=ps 100;gnome-shell 8.2;claude-desktop 7.0;
+dmesg_gpu_events=32

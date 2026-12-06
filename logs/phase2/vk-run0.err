@@ -1,1 +1,2 @@
-scripts/phase2-llama.sh: line 12: /usr/bin/time: No such file or directory
+ggml_vulkan: Found 1 Vulkan devices:
+ggml_vulkan: 0 = Turnip Adreno (TM) 690 (turnip Mesa driver) | uma: 1 | rebar: 1 | fp16: 1 | bf16: 0 | fp4: 0 | warp size: 128 | shared memory: 32768 | int dot: 1 | matrix cores: none

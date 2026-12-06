@@ -1,0 +1,23 @@
+0.00.209.016 I llama_completion: llama backend init
+0.00.209.025 I llama_completion: load the model and apply lora adapter, if any
+/home/radxa/q8b-kuda/src/llama.cpp/ggml/src/ggml-backend.cpp:1372: pre-allocated tensor (cache_k_l0 (view)) in a buffer (Vulkan0) that cannot run the operation (SET_ROWS)
+/home/radxa/q8b-kuda/build-llama-vk/bin/libggml-base.so.1(+0x1352c) [0xffff8575352c]
+/home/radxa/q8b-kuda/build-llama-vk/bin/libggml-base.so.1(+0x139e0) [0xffff857539e0]
+/home/radxa/q8b-kuda/build-llama-vk/bin/libggml-base.so.1(ggml_abort+0x164) [0xffff85753bc8]
+/home/radxa/q8b-kuda/build-llama-vk/bin/libggml-base.so.1(+0x2e810) [0xffff8576e810]
+/home/radxa/q8b-kuda/build-llama-vk/bin/libggml-base.so.1(ggml_backend_sched_split_graph+0xbe0) [0xffff85771c4c]
+/home/radxa/q8b-kuda/build-llama-vk/bin/libllama.so.1(_ZN13llama_context13graph_reserveEjjjPK22llama_memory_context_ibPm+0xe80) [0xffff85a75440]
+/home/radxa/q8b-kuda/build-llama-vk/bin/libllama.so.1(_ZN13llama_context17resolve_fused_opsEPK22llama_memory_context_ij+0x4fc) [0xffff85a76bbc]
+/home/radxa/q8b-kuda/build-llama-vk/bin/libllama.so.1(_ZN13llama_context13sched_reserveEv+0x1a0) [0xffff85a77540]
+/home/radxa/q8b-kuda/build-llama-vk/bin/libllama.so.1(_ZN13llama_contextC1ERK11llama_model20llama_context_params+0x1220) [0xffff85a7c608]
+/home/radxa/q8b-kuda/build-llama-vk/bin/libllama.so.1(llama_init_from_model+0x1d4) [0xffff85a7dcb4]
+/home/radxa/q8b-kuda/build-llama-vk/bin/libllama-common.so.1(+0x278144) [0xffff85f78144]
+/home/radxa/q8b-kuda/build-llama-vk/bin/libllama-common.so.1(+0x27996c) [0xffff85f7996c]
+/home/radxa/q8b-kuda/build-llama-vk/bin/libllama-common.so.1(_Z17common_fit_paramsRKSt6vectorINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEESaIS5_EEP18llama_model_paramsP20llama_context_paramsPfP32llama_model_tensor_buft_overridePmjPK22common_fit_extra_model14ggml_log_level+0x58) [0xffff85f7d898]
+/home/radxa/q8b-kuda/build-llama-vk/bin/libllama-common.so.1(_Z16common_fit_applyR13common_paramsR18llama_model_paramsR20llama_context_params+0x37c) [0xffff85f496dc]
+/home/radxa/q8b-kuda/build-llama-vk/bin/libllama-common.so.1(_ZN18common_init_resultC1ER13common_paramsb+0x98) [0xffff85f4b0f8]
+/home/radxa/q8b-kuda/build-llama-vk/bin/libllama-common.so.1(_Z23common_init_from_paramsR13common_paramsb+0x58) [0xffff85f4d8f8]
+/home/radxa/q8b-kuda/build-llama-vk/bin/libllama-completion-impl.so(_Z16llama_completioniPPc+0x1d0) [0xffff8642b110]
+/usr/lib/aarch64-linux-gnu/libc.so.6(+0x22f1c) [0xffff86252f1c]
+/usr/lib/aarch64-linux-gnu/libc.so.6(__libc_start_main+0x9c) [0xffff8625305c]
+build-llama-vk/bin/llama-completion(+0x730) [0xaaaabeac0730]

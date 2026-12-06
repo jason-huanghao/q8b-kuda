@@ -1,0 +1,16 @@
+
+    if n == 0:
+        return 0
+    if n == 1:
+        return 1
+
+    def fib_fast_doubling(a, b, n):
+        if n == 0:
+            return a
+        if n % 2 == 0:
+            return fib_fast_doubling(a * (b * 2 - a), a * a + b * b, n // 2)
+        else:
+            return b * (a + b) + a * (b - a), a * (a + b) + b * (b - a)
+
+    # Initial values
+

@@ -1,73 +1,33 @@
-=== cpu 4 2026-12-06T10:00:53+00:00
-run 0 failed
-Traceback (most recent call last):
-  File "<stdin>", line 2, in <module>
-  File "/usr/lib/python3.14/json/__init__.py", line 298, in load
-    return loads(fp.read(),
-        cls=cls, object_hook=object_hook,
-        parse_float=parse_float, parse_int=parse_int,
-        parse_constant=parse_constant, object_pairs_hook=object_pairs_hook, **kw)
-  File "/usr/lib/python3.14/json/__init__.py", line 352, in loads
-    return _default_decoder.decode(s)
-           ~~~~~~~~~~~~~~~~~~~~~~~^^^
-  File "/usr/lib/python3.14/json/decoder.py", line 345, in decode
-    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
-               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
-  File "/usr/lib/python3.14/json/decoder.py", line 363, in raw_decode
-    raise JSONDecodeError("Expecting value", s, err.value) from None
-json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
-=== cpu 6 2026-12-06T10:00:56+00:00
-run 0 failed
-Traceback (most recent call last):
-  File "<stdin>", line 2, in <module>
-  File "/usr/lib/python3.14/json/__init__.py", line 298, in load
-    return loads(fp.read(),
-        cls=cls, object_hook=object_hook,
-        parse_float=parse_float, parse_int=parse_int,
-        parse_constant=parse_constant, object_pairs_hook=object_pairs_hook, **kw)
-  File "/usr/lib/python3.14/json/__init__.py", line 352, in loads
-    return _default_decoder.decode(s)
-           ~~~~~~~~~~~~~~~~~~~~~~~^^^
-  File "/usr/lib/python3.14/json/decoder.py", line 345, in decode
-    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
-               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
-  File "/usr/lib/python3.14/json/decoder.py", line 363, in raw_decode
-    raise JSONDecodeError("Expecting value", s, err.value) from None
-json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
-=== cpu 8 2026-12-06T10:00:59+00:00
-run 0 failed
-Traceback (most recent call last):
-  File "<stdin>", line 2, in <module>
-  File "/usr/lib/python3.14/json/__init__.py", line 298, in load
-    return loads(fp.read(),
-        cls=cls, object_hook=object_hook,
-        parse_float=parse_float, parse_int=parse_int,
-        parse_constant=parse_constant, object_pairs_hook=object_pairs_hook, **kw)
-  File "/usr/lib/python3.14/json/__init__.py", line 352, in loads
-    return _default_decoder.decode(s)
-           ~~~~~~~~~~~~~~~~~~~~~~~^^^
-  File "/usr/lib/python3.14/json/decoder.py", line 345, in decode
-    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
-               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
-  File "/usr/lib/python3.14/json/decoder.py", line 363, in raw_decode
-    raise JSONDecodeError("Expecting value", s, err.value) from None
-json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
-=== vk 1 2026-12-06T10:01:02+00:00
-run 0 failed
-Traceback (most recent call last):
-  File "<stdin>", line 2, in <module>
-  File "/usr/lib/python3.14/json/__init__.py", line 298, in load
-    return loads(fp.read(),
-        cls=cls, object_hook=object_hook,
-        parse_float=parse_float, parse_int=parse_int,
-        parse_constant=parse_constant, object_pairs_hook=object_pairs_hook, **kw)
-  File "/usr/lib/python3.14/json/__init__.py", line 352, in loads
-    return _default_decoder.decode(s)
-           ~~~~~~~~~~~~~~~~~~~~~~~^^^
-  File "/usr/lib/python3.14/json/decoder.py", line 345, in decode
-    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
-               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
-  File "/usr/lib/python3.14/json/decoder.py", line 363, in raw_decode
-    raise JSONDecodeError("Expecting value", s, err.value) from None
-json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+=== cpu 4 2026-12-06T10:01:31+00:00
+cpu-t4-run0.json {'pp512': 42.952, 'tg128': 11.391}
+cpu-t4-run1.json {'pp512': 42.771, 'tg128': 11.381}
+cpu-t4-run2.json {'pp512': 42.442, 'tg128': 11.343}
+cpu-t4-run3.json {'pp512': 42.117, 'tg128': 11.343}
+cpu-t4-run4.json {'pp512': 42.039, 'tg128': 11.353}
+cpu-t4-run5.json {'pp512': 42.012, 'tg128': 11.3}
+dmesg gpu events during runs: 0
+=== cpu 6 2026-12-06T10:05:15+00:00
+cpu-t6-run0.json {'pp512': 48.917, 'tg128': 11.057}
+cpu-t6-run1.json {'pp512': 48.747, 'tg128': 11.013}
+cpu-t6-run2.json {'pp512': 48.827, 'tg128': 11.019}
+cpu-t6-run3.json {'pp512': 48.904, 'tg128': 11.049}
+cpu-t6-run4.json {'pp512': 48.665, 'tg128': 11.048}
+cpu-t6-run5.json {'pp512': 48.76, 'tg128': 11.032}
+dmesg gpu events during runs: 0
+=== cpu 8 2026-12-06T10:08:42+00:00
+cpu-t8-run0.json {'pp512': 62.129, 'tg128': 10.167}
+cpu-t8-run1.json {'pp512': 62.055, 'tg128': 10.025}
+cpu-t8-run2.json {'pp512': 62.019, 'tg128': 10.178}
+cpu-t8-run3.json {'pp512': 62.049, 'tg128': 10.289}
+cpu-t8-run4.json {'pp512': 61.894, 'tg128': 10.144}
+cpu-t8-run5.json {'pp512': 62.255, 'tg128': 10.227}
+dmesg gpu events during runs: 0
+=== vk 1 2026-12-06T10:11:48+00:00
+vk-run0.json {'pp512': 65.368, 'tg128': 8.604}
+vk-run1.json {'pp512': 66.115, 'tg128': 8.177}
+vk-run2.json {'pp512': 65.528, 'tg128': 8.425}
+vk-run3.json {'pp512': 66.161, 'tg128': 7.94}
+vk-run4.json {'pp512': 66.058, 'tg128': 8.441}
+vk-run5.json {'pp512': 66.479, 'tg128': 8.207}
+dmesg gpu events during runs: 0
 ALLDONE

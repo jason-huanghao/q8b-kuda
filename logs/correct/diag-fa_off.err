@@ -1,0 +1,16 @@
+0.00.035.143 I llama_completion: llama backend init
+0.00.035.155 I llama_completion: load the model and apply lora adapter, if any
+0.00.279.334 W load: control-looking token: 128247 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden
+0.01.587.766 I cmn          init: llama threadpool init, n_threads = 1
+0.01.970.520 I 
+0.01.970.610 I system_info: n_threads = 1 (n_threads_batch = 1) / 8 | CPU : NEON = 1 | ARM_FMA = 1 | FP16_VA = 1 | DOTPROD = 1 | LLAMAFILE = 1 | OPENMP = 1 | REPACK = 1 | 
+0.01.970.610 I 
+0.01.970.887 I sampler seed: 4294967295
+0.01.970.899 I sampler params: 
+	repeat_last_n = 64, repeat_penalty = 1.000, frequency_penalty = 0.000, presence_penalty = 0.000
+	dry_multiplier = 0.000, dry_base = 1.750, dry_allowed_length = 2, dry_penalty_last_n = 64
+	top_k = 40, top_p = 0.950, min_p = 0.050, xtc_probability = 0.000, xtc_threshold = 0.100, typical_p = 1.000, top_n_sigma = -1.000, temp = 0.000
+	mirostat = 0, mirostat_lr = 0.100, mirostat_ent = 5.000, adaptive_target = -1.000, adaptive_decay = 0.900
+0.01.970.907 I sampler chain: logits -> logit-bias -> ?penalties -> ?dry -> ?top-n-sigma -> top-k -> ?typical -> top-p -> min-p -> ?xtc -> temp-ext -> greedy 
+0.01.970.908 I generate: n_ctx = 2048, n_batch = 2048, n_predict = 32, n_keep = 0
+0.01.970.908 I 

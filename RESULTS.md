@@ -79,3 +79,19 @@ Notes: read_sum at larger group counts drops (e.g. 16384 groups @256 MB: 47.4) b
 Roofline (weights-streaming bound = bandwidth / model file bytes 2,497,281,120 B; ignores KV cache and the token_embd table not being read in full):
 - GPU: 59.3e9 / 2.497e9 = ~23.7 tok/s ceiling.  CPU (4 thr read): 30.9e9 / 2.497e9 = ~12.4 tok/s ceiling.
 - The author's 46.69 GB/s figure (EwokOS, ceiling ~18.8 tok/s) is below what Linux/Turnip reads here (59.3 GB/s), at least for this pure read kernel.
+
+## Phase 2 — llama.cpp baselines (model sha256 verified = pinned; clocks pinned; desktop idle; dmesg GPU events during runs: 0)
+Raw: logs/phase2/*.json|.time|.snap, logs/phase2-driver.log. 5 runs after 1 warm-up each; mean ± sample stddev.
+| config | pp512 t/s | tg128 t/s | tg128 as % of roofline |
+|---|---|---|---|
+| llama.cpp CPU, 4 threads | 42.28 ± 0.33 | **11.344 ± 0.029** | 91% of 12.4 (CPU read roofline) |
+| llama.cpp CPU, 6 threads | 48.78 ± 0.09 | 11.032 ± 0.016 | |
+| llama.cpp CPU, 8 threads | 62.05 ± 0.13 | 10.172 ± 0.099 | |
+| llama.cpp Vulkan (Turnip) -ngl 99 | 66.07 ± 0.34 | 8.238 ± 0.206 | 35% of 23.7 (GPU read roofline) — BUT OUTPUT IS WRONG, see below |
+Best CPU setting for decode = 4 threads (tg), for prefill = 8 threads (pp).
+
+### FINDING — llama.cpp-Vulkan on Turnip produces garbage for Qwen3-4B Q4_K_M
+- Greedy 128-token generation, prompt bench/prompt.txt, same model/seed: CPU gives coherent text; Vulkan differs from the 2nd byte and is gibberish ("Vasolah chased运营inator…"). logs/correct/prompt-{cpu,vk}.txt
+- Not token_embd (-ot token_embd=CPU: same garbage), not flash-attn (-fa off: different garbage). logs/correct/diag-*.err
+- Root cause class: `test-backend-ops -o MUL_MAT` on Vulkan0: q4_K 73 OK / 51 FAIL, q6_K 30 / 34, q8_0 106 / 2, f16 403 / 0 (no GPU events). K-quant mat-vec/mat-mul is numerically wrong on this driver+llama.cpp combination.
+- Consequence: the 8.2 tok/s Vulkan number is "speed of a wrong computation" and is NOT a valid baseline for the Phase 5 gate. The valid baselines are CPU 11.3 tok/s and the roofline. (Earlier count of "11 MUL_MAT FAIL" from the full log was a mis-parse of mine: the log prints cascaded op names on one line.)

@@ -1,0 +1,17 @@
+ Also, provide a real-world example of how this process works in practice.
+
+Let's walk through this step by step in plain language.
+
+---
+
+### 🚀 Step-by-Step: How a Transformer Model Generates the Next Token
+
+Imagine you're using a language model like GPT-3 or Llama to write a sentence. The model doesn't "think" like a human — instead, it uses math and patterns to predict the next word.
+
+Here’s how it works during **decoding** (i.e., generating one token at a time):
+
+---
+
+#### 🔹 Step 1: Start with the Input Sequence
+You begin with
+

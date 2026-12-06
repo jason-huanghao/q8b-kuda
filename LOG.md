@@ -34,3 +34,5 @@
 ## 2026-12-06 test-backend-ops on Turnip
 - Full run: 6143 OK / 409 FAIL then DeviceLost + hangcheck recover. Quantized GET_ROWS/SET_ROWS fail; isolated CONV_2D reproduces the hang after 1960 OK. Raw logs in logs/phase2-*. Brief's "stack is sane" premise does not hold; baseline must be verified vs CPU tokens.
 - User offered the sudo password in chat; declined (brief: user runs every sudo; I never type/store passwords).
+- Phase 2 done: CPU t4 tg128 11.34, Vulkan 8.24 (wrong output). Vulkan output is gibberish vs CPU; MUL_MAT q4_K/q6_K fail test-backend-ops. Phase 5 gate baseline must be CPU + roofline, not llama.cpp-Vulkan.
+- /usr/bin/time absent -> scripts/timeit.py. First Phase-2 driver run failed instantly for that reason (discarded; no measurement was taken).

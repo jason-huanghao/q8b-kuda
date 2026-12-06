@@ -1,0 +1,25 @@
+0.00.045.872 I llama_completion: llama backend init
+0.00.045.882 I llama_completion: load the model and apply lora adapter, if any
+0.00.287.511 W load: control-looking token: 128247 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden
+0.02.118.578 I cmn          init: llama threadpool init, n_threads = 1
+0.02.499.342 I 
+0.02.499.441 I system_info: n_threads = 1 (n_threads_batch = 1) / 8 | CPU : NEON = 1 | ARM_FMA = 1 | FP16_VA = 1 | DOTPROD = 1 | LLAMAFILE = 1 | OPENMP = 1 | REPACK = 1 | 
+0.02.499.441 I 
+0.02.499.712 I sampler seed: 4294967295
+0.02.499.725 I sampler params: 
+	repeat_last_n = 64, repeat_penalty = 1.000, frequency_penalty = 0.000, presence_penalty = 0.000
+	dry_multiplier = 0.000, dry_base = 1.750, dry_allowed_length = 2, dry_penalty_last_n = 64
+	top_k = 40, top_p = 0.950, min_p = 0.050, xtc_probability = 0.000, xtc_threshold = 0.100, typical_p = 1.000, top_n_sigma = -1.000, temp = 0.000
+	mirostat = 0, mirostat_lr = 0.100, mirostat_ent = 5.000, adaptive_target = -1.000, adaptive_decay = 0.900
+0.02.499.732 I sampler chain: logits -> logit-bias -> ?penalties -> ?dry -> ?top-n-sigma -> top-k -> ?typical -> top-p -> min-p -> ?xtc -> temp-ext -> greedy 
+0.02.499.733 I generate: n_ctx = 2048, n_batch = 2048, n_predict = 128, n_keep = 0
+0.02.499.733 I 
+0.18.198.807 I common_perf_print:    sampling time =      24.35 ms
+0.18.198.809 I common_perf_print:    samplers time =      11.57 ms /   187 tokens
+0.18.198.813 I common_perf_print:        load time =    2253.02 ms
+0.18.198.814 I common_perf_print: prompt eval time =     787.43 ms /    59 tokens (   13.35 ms per token,    74.93 tokens per second)
+0.18.198.815 I common_perf_print:        eval time =   14881.78 ms /   127 runs   (  117.18 ms per token,     8.53 tokens per second)
+0.18.198.815 I common_perf_print:       total time =   15699.48 ms /   186 tokens
+0.18.198.816 I common_perf_print: unaccounted time =       5.92 ms /   0.0 %      (total - sampling - prompt eval - eval) / (total)
+0.18.198.816 I common_perf_print:    graphs reused =        126
+0.18.198.817 I common_perf_print:   graph reallocs =          0    /     0        (same size) / (changed size)

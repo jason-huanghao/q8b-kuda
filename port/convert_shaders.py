@@ -92,6 +92,10 @@ for r in recs:
     if os.path.exists(nat) and os.environ.get('USE_NATIVE', '1') == '1':   # hand-written native Vulkan kernel replaces the converted text
         open(f"{out_dir}/{r['name']}.comp", 'w').write(open(nat).read())
         meta[r['name']]['native'] = True
+        nt = open(nat).read()
+        r['local'] = [int(re.search(r'local_size_x\s*=\s*(\d+)', nt).group(1)), 1, 1]
+        m_sh = re.search(r'//\s*q8b_shared\s+(\d+)', nt)
+        if m_sh: r['shared'] = int(m_sh.group(1))
     subprocess.run(['glslc', '--target-env=vulkan1.2', '-O', f"{out_dir}/{r['name']}.comp", '-o', spv], check=True)
     subprocess.run(['spirv-val', '--target-env', 'vulkan1.2', spv], check=True)
 

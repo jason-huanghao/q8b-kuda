@@ -52,5 +52,23 @@ t = t.replace(old5, "(K <= 2560 && nr >= 4096 && f_q4k_r8s1 ?\n                 
 old6 = "    for (unsigned i = 0; i < sizeof(opt) / sizeof(opt[0]); i++)"
 assert t.count(old6) == 1
 t = t.replace(old6, "    {   /* optional Turnip kernel */\n        if (kuModuleGetFunction(&f_q4k_gemv_long, mod, \"q4k_gemv_long\") != KUDA_SUCCESS) f_q4k_gemv_long = NULL;\n    }\n" + old6)
+# P6 (optimization): optional "attention_decode_gqa_t" (Turnip-native, one workgroup per KV head, online softmax) for G==4, hd==128
+t = t.replace("f_q6k_row, f_q4k_gemv_long,", "f_q6k_row, f_q4k_gemv_long, f_gqa_t, f_gqa_c,", 1)
+t = t.replace("static CUdeviceptr dK, dV;", "static CUdeviceptr gqa_scr;\nstatic CUdeviceptr dK, dV;", 1)
+old7 = "        if (f_gqa3 && (G == 1 || G == 2 || G == 4) && hd <= 128 &&"
+assert t.count(old7) == 1
+new7 = ("        if (f_gqa_t && f_gqa_c && G == 4 && hd == 128 && kv <= 8) {\n"
+        "            /* split-K flash decoding: 8 splits per KV head -> scratch, then merge */\n"
+        "            if (!gqa_scr) CHECK(kuMemAlloc(&gqa_scr, (size_t)8 * 8 * 130 * 16));\n"
+        "            void *p1[10] = { &q, &Kc, &Vc, &gqa_scr, &heads, &kv, &hd, &plen, &ctx_max, &scale };\n"
+        "            launch1d(f_gqa_t, kv * 8 * 256, 256, p1);\n"
+        "            void *p2[10] = { &gqa_scr, &Kc, &Vc, &out, &heads, &kv, &hd, &plen, &ctx_max, &scale };\n"
+        "            launch1d(f_gqa_c, kv * 128, 128, p2);\n"
+        "        } else\n")
+t = t.replace(old7, new7 + old7)
+old8 = "    {   /* optional Turnip kernel */\n"
+assert t.count(old8) == 1
+t = t.replace(old8, old8 + "        if (kuModuleGetFunction(&f_gqa_t, mod, \"attention_decode_gqa_t\") != KUDA_SUCCESS) f_gqa_t = NULL;\n"
+        "        if (kuModuleGetFunction(&f_gqa_c, mod, \"attention_decode_gqa_c\") != KUDA_SUCCESS) f_gqa_c = NULL;\n")
 open(dst, 'w').write(t)
 print(f'guarded {n} array refs, {k} loop tests, {k2} tok_is_spm(NULL) sites')

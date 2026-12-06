@@ -1,0 +1,131 @@
+#version 450
+// Turnip-tuned decode attention (hand-written, native Vulkan; same push-constant ABI as the converted attention_decode_gqa):
+//   pointers q,k,v,out ; p4=n_head p5=n_kv_head p6=head_dim p7=plen p8=ctx_max(unused) p9=scale.
+// Split-K flash-decoding: workgroup = (KV head, split of 8); writes partial (m,l,acc) to scratch (P3), attention_decode_gqa_c merges.
+// One workgroup per (KV head, split) (the G=4 query heads of the group share every K/V row: read once), 256 threads, tiles of 64
+// positions, online softmax (no 2048-position limit).  Specialised for head_dim == 128 and n_head == 4 * n_kv_head;
+// the engine only selects it for that shape.
+#extension GL_EXT_buffer_reference : require
+#extension GL_EXT_buffer_reference2 : require
+#extension GL_KHR_shader_subgroup_basic : require
+#extension GL_KHR_shader_subgroup_shuffle : require
+layout(buffer_reference, std430, buffer_reference_align = 16) readonly buffer KB0 { vec4 q4[]; };
+layout(buffer_reference, std430, buffer_reference_align = 16) readonly buffer KB1 { vec4 k4[]; };
+layout(buffer_reference, std430, buffer_reference_align = 16) readonly buffer KB2 { vec4 v4[]; };
+layout(buffer_reference, std430, buffer_reference_align = 16)  buffer KB3 { vec4 o4[]; };
+layout(push_constant) uniform PC {
+    KB0 P0;
+    KB1 P1;
+    KB2 P2;
+    KB3 P3;
+    int p4;
+    int p5;
+    int p6;
+    int p7;
+    int p8;
+    float p9;
+} pc;
+layout(local_size_x = 256) in;
+// q8b_shared 11296
+
+const uint TP = 64u;                 // positions per tile
+shared vec4  sq[4 * 32];             // q of the 4 heads, 128 floats each as 32 vec4
+shared float sS[4 * 64];             // scores / probabilities of the tile, [g][p]
+shared float sM[4];
+shared float sL[4];
+shared vec4  sAcc[4 * 4 * 32];       // tree-merge scratch for the 8 position groups [pp%4][g][d4]
+
+float xmax64(float v) { for (uint o = 1u; o < 64u; o <<= 1) v = max(v, subgroupShuffleXor(v, o)); return v; }
+float xsum64(float v) { for (uint o = 1u; o < 64u; o <<= 1) v += subgroupShuffleXor(v, o); return v; }
+
+void main() {
+    uint t = gl_LocalInvocationID.x;
+    int kvh = int(gl_WorkGroupID.x >> 3), split = int(gl_WorkGroupID.x & 7u);
+    if (kvh >= pc.p5) return;                               // uniform per workgroup: no barrier divergence
+    int plen = pc.p7;
+    int chunk = (((plen + 7) >> 3) + 63) & ~63;             // positions per split, multiple of the 64-tile
+    int lo = split * chunk, hi = min(plen, lo + chunk);
+    uint kvs = uint(pc.p5) * 32u;                           // vec4 stride between positions
+    uint kvbase = uint(kvh) * 32u;
+    // q for the group's 4 heads
+    if (t < 128u) sq[t] = pc.P0.q4[uint(kvh) * 4u * 32u + t];
+    barrier();
+
+    uint ql = t & 3u, p = t >> 2;                           // score phase: quad of threads per position, 32 dims each
+    uint d4 = t & 31u, pp = t >> 5;                         // value phase: 32 vec4 per row x 8 position groups
+    uint gS = t >> 6, pS = t & 63u;                         // softmax phase: (head, position) pair
+    float mrun[4] = float[4](-3.402823466e38, -3.402823466e38, -3.402823466e38, -3.402823466e38);
+    float lrun[4] = float[4](0.0, 0.0, 0.0, 0.0);
+    vec4 acc[4] = vec4[4](vec4(0), vec4(0), vec4(0), vec4(0));
+
+    for (int tile0 = lo; tile0 < hi; tile0 += int(TP)) {
+        // V rows for this tile are fetched first (independent of the softmax) so their latency hides behind scores+softmax
+        vec4 vv[8];
+        for (uint i = 0u; i < 8u; i++) {
+            int ps = tile0 + int(pp + 8u * i);
+            vv[i] = ps < hi ? pc.P2.v4[uint(ps) * kvs + kvbase + d4] : vec4(0);
+        }
+        // ---- scores
+        int pos = tile0 + int(p);
+        float s0 = 0.0, s1 = 0.0, s2 = 0.0, s3 = 0.0;
+        if (pos < hi) {
+            uint kb = uint(pos) * kvs + kvbase + ql;
+            vec4 kk[8];
+            for (uint i = 0u; i < 8u; i++) kk[i] = pc.P1.k4[kb + 4u * i];
+            for (uint i = 0u; i < 8u; i++) {
+                s0 += dot(kk[i], sq[0u * 32u + 4u * i + ql]);
+                s1 += dot(kk[i], sq[1u * 32u + 4u * i + ql]);
+                s2 += dot(kk[i], sq[2u * 32u + 4u * i + ql]);
+                s3 += dot(kk[i], sq[3u * 32u + 4u * i + ql]);
+            }
+        }
+        s0 += subgroupShuffleXor(s0, 1u); s1 += subgroupShuffleXor(s1, 1u); s2 += subgroupShuffleXor(s2, 1u); s3 += subgroupShuffleXor(s3, 1u);
+        s0 += subgroupShuffleXor(s0, 2u); s1 += subgroupShuffleXor(s1, 2u); s2 += subgroupShuffleXor(s2, 2u); s3 += subgroupShuffleXor(s3, 2u);
+        if (ql == 0u) {
+            bool ok = pos < hi;
+            sS[0u * 64u + p] = ok ? s0 * pc.p9 : -3.402823466e38;
+            sS[1u * 64u + p] = ok ? s1 * pc.p9 : -3.402823466e38;
+            sS[2u * 64u + p] = ok ? s2 * pc.p9 : -3.402823466e38;
+            sS[3u * 64u + p] = ok ? s3 * pc.p9 : -3.402823466e38;
+        }
+        barrier();
+        // ---- online softmax: tile max per head (64-lane clusters; each head's 64 positions are one aligned cluster)
+        float sv = sS[gS * 64u + pS];
+        float mt = xmax64(sv);
+        if (pS == 0u) sM[gS] = mt;
+        barrier();
+        float alpha[4];
+        for (uint g = 0u; g < 4u; g++) {
+            float mn = max(mrun[g], sM[g]);
+            alpha[g] = exp(mrun[g] - mn);
+            mrun[g] = mn;
+        }
+        float mg = gS == 0u ? mrun[0] : (gS == 1u ? mrun[1] : (gS == 2u ? mrun[2] : mrun[3]));   // no dynamic private-array indexing
+        float e = (tile0 + int(pS) < hi) ? exp(sv - mg) : 0.0;
+        sS[gS * 64u + pS] = e;
+        float lt = xsum64(e);
+        if (pS == 0u) sL[gS] = lt;
+        barrier();
+        for (uint g = 0u; g < 4u; g++) { lrun[g] = lrun[g] * alpha[g] + sL[g]; acc[g] *= alpha[g]; }
+        for (uint i = 0u; i < 8u; i++) {
+            uint pl = pp + 8u * i;
+            acc[0] += sS[0u * 64u + pl] * vv[i];
+            acc[1] += sS[1u * 64u + pl] * vv[i];
+            acc[2] += sS[2u * 64u + pl] * vv[i];
+            acc[3] += sS[3u * 64u + pl] * vv[i];
+        }
+        barrier();                                           // sS is overwritten by the next tile
+    }
+    // ---- merge the 8 position groups (tree, 8 KB scratch)
+    for (uint hf = 4u; hf >= 1u; hf >>= 1) {
+        if (pp >= hf && pp < 2u * hf)
+            for (uint g = 0u; g < 4u; g++) sAcc[((pp - hf) * 4u + g) * 32u + d4] = acc[g];
+        barrier();
+        if (pp < hf)
+            for (uint g = 0u; g < 4u; g++) acc[g] += sAcc[(pp * 4u + g) * 32u + d4];
+        barrier();
+    }
+    uint sbase = (uint(kvh) * 8u + uint(split)) * 130u;      // scratch: [m(4) | l(4)] header then 4 heads x 32 vec4
+    if (pp == 0u) for (uint g = 0u; g < 4u; g++) pc.P3.o4[sbase + 2u + g * 32u + d4] = acc[g];
+    if (t == 0u) { pc.P3.o4[sbase] = vec4(mrun[0], mrun[1], mrun[2], mrun[3]); pc.P3.o4[sbase + 1u] = vec4(lrun[0], lrun[1], lrun[2], lrun[3]); }
+}

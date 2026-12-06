@@ -1,0 +1,38 @@
+#version 450
+// Merge of the split-K partials of attention_decode_gqa_t: one workgroup per KV head, thread = (head g, vec4 dd).
+//   P0 = scratch (read), P3 = out; p5 = n_kv_head.  P1/P2 unused (must still be valid pointers).
+#extension GL_EXT_buffer_reference : require
+#extension GL_EXT_buffer_reference2 : require
+layout(buffer_reference, std430, buffer_reference_align = 16) readonly buffer KB0 { vec4 s4[]; };
+layout(buffer_reference, std430, buffer_reference_align = 16) readonly buffer KB1 { vec4 k4[]; };
+layout(buffer_reference, std430, buffer_reference_align = 16) readonly buffer KB2 { vec4 v4[]; };
+layout(buffer_reference, std430, buffer_reference_align = 16)  buffer KB3 { vec4 o4[]; };
+layout(push_constant) uniform PC {
+    KB0 P0;
+    KB1 P1;
+    KB2 P2;
+    KB3 P3;
+    int p4;
+    int p5;
+    int p6;
+    int p7;
+    int p8;
+    float p9;
+} pc;
+layout(local_size_x = 128) in;
+// q8b_shared 0
+void main() {
+    uint kvh = gl_WorkGroupID.x, t = gl_LocalInvocationID.x;
+    if (int(kvh) >= pc.p5) return;
+    uint g = t >> 5, dd = t & 31u;
+    float M = -3.402823466e38;
+    for (uint s = 0u; s < 8u; s++) M = max(M, pc.P0.s4[(kvh * 8u + s) * 130u][g]);
+    float L = 0.0; vec4 acc = vec4(0);
+    for (uint s = 0u; s < 8u; s++) {
+        uint b = (kvh * 8u + s) * 130u;
+        float w = exp(pc.P0.s4[b][g] - M);
+        L += w * pc.P0.s4[b + 1u][g];
+        acc += w * pc.P0.s4[b + 2u + t];
+    }
+    pc.P3.o4[kvh * 128u + t] = acc / L;
+}

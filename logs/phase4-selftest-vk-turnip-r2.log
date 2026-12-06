@@ -1,0 +1,601 @@
+llm: synthetic | arch llama | 2 layers | embd 256 | heads 4/2 hd 64 | vocab 256 | ctx 8
+llm: device 0: Turnip Adreno (TM) 690 (KUDA-Vulkan)
+llm: 21 tensors, 0.00 GiB on device
+== llama F32: llama embd=256 L=2 heads=4/2 hd=64 ff=512 vocab=256 ctx=8 ==
+  [PASS] logits pos 0 vs double ref         max_diff=3.982e-07 (tol 2.0e-03)
+  [PASS] logits pos 1 vs double ref         max_diff=4.305e-07 (tol 2.0e-03)
+  [PASS] logits pos 2 vs double ref         max_diff=3.064e-07 (tol 2.0e-03)
+  [PASS] logits pos 3 vs double ref         max_diff=2.854e-07 (tol 2.0e-03)
+  [PASS] token pos 3 vs ref argmax
+  [PASS] logits pos 4 vs double ref         max_diff=2.996e-07 (tol 2.0e-03)
+  [PASS] token pos 4 vs ref argmax
+  [PASS] logits pos 5 vs double ref         max_diff=3.080e-07 (tol 2.0e-03)
+  [PASS] token pos 5 vs ref argmax
+  [PASS] logits pos 6 vs double ref         max_diff=3.191e-07 (tol 2.0e-03)
+  [PASS] token pos 6 vs ref argmax
+  [PASS] logits pos 7 vs double ref         max_diff=3.569e-07 (tol 2.0e-03)
+  [PASS] token pos 7 vs ref argmax
+sequence: 1 5 9 124 124 124 107 107
+  [PASS] batch==incr pos 0                  max_diff=2.980e-07 (tol 1.0e-05)
+  [PASS] batch==incr pos 1                  max_diff=3.278e-07 (tol 1.0e-05)
+  [PASS] batch==incr pos 2                  max_diff=2.980e-07 (tol 1.0e-05)
+  [PASS] batch==incr pos 3                  max_diff=2.086e-07 (tol 1.0e-05)
+  [PASS] batch==incr pos 4                  max_diff=2.980e-07 (tol 1.0e-05)
+  [PASS] batch==incr pos 5                  max_diff=2.384e-07 (tol 1.0e-05)
+  [PASS] batch==incr pos 6                  max_diff=3.278e-07 (tol 1.0e-05)
+  [PASS] batch==incr pos 7                  max_diff=3.576e-07 (tol 1.0e-05)
+  [PASS] pair==incr pos 0 col 0             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 0 col 1             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 1 col 0             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 1 col 1             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 2 col 0             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 2 col 1             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 3 col 0             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 3 col 1             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 4 col 0             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 4 col 1             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 5 col 0             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 5 col 1             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 6 col 0             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 6 col 1             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] greedy generate~=logits argmax
+llm: synthetic | arch llama | 2 layers | embd 256 | heads 4/2 hd 64 | vocab 256 | ctx 8
+llm: device 0: Turnip Adreno (TM) 690 (KUDA-Vulkan)
+llm: 21 tensors, 0.00 GiB on device
+== llama quantized (Q4_K/Q6_K/F32): llama embd=256 L=2 heads=4/2 hd=64 ff=512 vocab=256 ctx=8 ==
+  [PASS] logits pos 0 vs double ref         max_diff=8.486e-06 (tol 2.0e-03)
+  [PASS] logits pos 1 vs double ref         max_diff=4.016e-06 (tol 2.0e-03)
+  [PASS] logits pos 2 vs double ref         max_diff=5.951e-06 (tol 2.0e-03)
+  [PASS] logits pos 3 vs double ref         max_diff=5.677e-06 (tol 2.0e-03)
+  [PASS] token pos 3 vs ref argmax
+  [PASS] logits pos 4 vs double ref         max_diff=6.472e-06 (tol 2.0e-03)
+  [PASS] token pos 4 vs ref argmax
+  [PASS] logits pos 5 vs double ref         max_diff=5.677e-06 (tol 2.0e-03)
+  [PASS] token pos 5 vs ref argmax
+  [PASS] logits pos 6 vs double ref         max_diff=5.994e-06 (tol 2.0e-03)
+  [PASS] token pos 6 vs ref argmax
+  [PASS] logits pos 7 vs double ref         max_diff=5.677e-06 (tol 2.0e-03)
+  [PASS] token pos 7 vs ref argmax
+sequence: 1 5 9 177 106 177 106 177
+  [PASS] batch==incr pos 0                  max_diff=1.907e-06 (tol 1.0e-05)
+  [PASS] batch==incr pos 1                  max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] batch==incr pos 2                  max_diff=3.815e-06 (tol 1.0e-05)
+  [PASS] batch==incr pos 3                  max_diff=5.722e-06 (tol 1.0e-05)
+  [PASS] batch==incr pos 4                  max_diff=3.815e-06 (tol 1.0e-05)
+  [PASS] batch==incr pos 5                  max_diff=5.722e-06 (tol 1.0e-05)
+  [PASS] batch==incr pos 6                  max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] batch==incr pos 7                  max_diff=5.722e-06 (tol 1.0e-05)
+  [PASS] pair==incr pos 0 col 0             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 0 col 1             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 1 col 0             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 1 col 1             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 2 col 0             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 2 col 1             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 3 col 0             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 3 col 1             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 4 col 0             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 4 col 1             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 5 col 0             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 5 col 1             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 6 col 0             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 6 col 1             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] greedy generate~=logits argmax
+llm: synthetic | arch mistral | 2 layers | embd 256 | heads 4/2 hd 64 | vocab 256 | ctx 8
+llm: device 0: Turnip Adreno (TM) 690 (KUDA-Vulkan)
+llm: 20 tensors, 0.00 GiB on device
+== mistral F32: mistral embd=256 L=2 heads=4/2 hd=64 ff=512 vocab=256 ctx=8 ==
+  [PASS] logits pos 0 vs double ref         max_diff=3.982e-07 (tol 2.0e-03)
+  [PASS] logits pos 1 vs double ref         max_diff=4.833e-07 (tol 2.0e-03)
+  [PASS] logits pos 2 vs double ref         max_diff=4.635e-07 (tol 2.0e-03)
+  [PASS] logits pos 3 vs double ref         max_diff=2.712e-07 (tol 2.0e-03)
+  [PASS] token pos 3 vs ref argmax
+  [PASS] logits pos 4 vs double ref         max_diff=2.948e-07 (tol 2.0e-03)
+  [PASS] token pos 4 vs ref argmax
+  [PASS] logits pos 5 vs double ref         max_diff=2.598e-07 (tol 2.0e-03)
+  [PASS] token pos 5 vs ref argmax
+  [PASS] logits pos 6 vs double ref         max_diff=3.144e-07 (tol 2.0e-03)
+  [PASS] token pos 6 vs ref argmax
+  [PASS] logits pos 7 vs double ref         max_diff=3.122e-07 (tol 2.0e-03)
+  [PASS] token pos 7 vs ref argmax
+sequence: 1 5 9 124 124 124 107 107
+  [PASS] batch==incr pos 0                  max_diff=2.980e-07 (tol 1.0e-05)
+  [PASS] batch==incr pos 1                  max_diff=2.980e-07 (tol 1.0e-05)
+  [PASS] batch==incr pos 2                  max_diff=4.172e-07 (tol 1.0e-05)
+  [PASS] batch==incr pos 3                  max_diff=3.576e-07 (tol 1.0e-05)
+  [PASS] batch==incr pos 4                  max_diff=2.682e-07 (tol 1.0e-05)
+  [PASS] batch==incr pos 5                  max_diff=3.576e-07 (tol 1.0e-05)
+  [PASS] batch==incr pos 6                  max_diff=2.384e-07 (tol 1.0e-05)
+  [PASS] batch==incr pos 7                  max_diff=2.384e-07 (tol 1.0e-05)
+  [PASS] pair==incr pos 0 col 0             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 0 col 1             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 1 col 0             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 1 col 1             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 2 col 0             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 2 col 1             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 3 col 0             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 3 col 1             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 4 col 0             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 4 col 1             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 5 col 0             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 5 col 1             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 6 col 0             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 6 col 1             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] greedy generate~=logits argmax
+llm: synthetic | arch mistral | 2 layers | embd 256 | heads 4/2 hd 64 | vocab 256 | ctx 8
+llm: device 0: Turnip Adreno (TM) 690 (KUDA-Vulkan)
+llm: 20 tensors, 0.00 GiB on device
+== mistral quantized (Q4_K/Q6_K/F32): mistral embd=256 L=2 heads=4/2 hd=64 ff=512 vocab=256 ctx=8 ==
+  [PASS] logits pos 0 vs double ref         max_diff=1.227e-05 (tol 2.0e-03)
+  [PASS] logits pos 1 vs double ref         max_diff=5.115e-06 (tol 2.0e-03)
+  [PASS] logits pos 2 vs double ref         max_diff=3.084e-06 (tol 2.0e-03)
+  [PASS] logits pos 3 vs double ref         max_diff=5.914e-06 (tol 2.0e-03)
+  [PASS] token pos 3 vs ref argmax
+  [PASS] logits pos 4 vs double ref         max_diff=7.007e-06 (tol 2.0e-03)
+  [PASS] token pos 4 vs ref argmax
+  [PASS] logits pos 5 vs double ref         max_diff=7.404e-06 (tol 2.0e-03)
+  [PASS] token pos 5 vs ref argmax
+  [PASS] logits pos 6 vs double ref         max_diff=4.804e-06 (tol 2.0e-03)
+  [PASS] token pos 6 vs ref argmax
+  [PASS] logits pos 7 vs double ref         max_diff=6.814e-06 (tol 2.0e-03)
+  [PASS] token pos 7 vs ref argmax
+sequence: 1 5 9 177 177 177 177 177
+  [FAIL] batch==incr pos 0                  max_diff=1.526e-05 (tol 1.0e-05)
+  [PASS] batch==incr pos 1                  max_diff=7.629e-06 (tol 1.0e-05)
+  [PASS] batch==incr pos 2                  max_diff=3.815e-06 (tol 1.0e-05)
+  [PASS] batch==incr pos 3                  max_diff=7.629e-06 (tol 1.0e-05)
+  [PASS] batch==incr pos 4                  max_diff=7.629e-06 (tol 1.0e-05)
+  [PASS] batch==incr pos 5                  max_diff=3.815e-06 (tol 1.0e-05)
+  [PASS] batch==incr pos 6                  max_diff=3.815e-06 (tol 1.0e-05)
+  [PASS] batch==incr pos 7                  max_diff=7.629e-06 (tol 1.0e-05)
+  [PASS] pair==incr pos 0 col 0             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 0 col 1             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 1 col 0             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 1 col 1             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 2 col 0             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 2 col 1             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 3 col 0             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 3 col 1             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 4 col 0             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 4 col 1             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 5 col 0             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 5 col 1             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 6 col 0             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 6 col 1             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] greedy generate~=logits argmax
+llm: synthetic | arch qwen2 | 2 layers | embd 256 | heads 4/2 hd 64 | vocab 256 | ctx 8
+llm: device 0: Turnip Adreno (TM) 690 (KUDA-Vulkan)
+llm: 27 tensors, 0.00 GiB on device
+== qwen2 F32: qwen2 embd=256 L=2 heads=4/2 hd=64 ff=512 vocab=256 ctx=8 ==
+  [PASS] logits pos 0 vs double ref         max_diff=2.786e-07 (tol 2.0e-03)
+  [PASS] logits pos 1 vs double ref         max_diff=3.912e-07 (tol 2.0e-03)
+  [PASS] logits pos 2 vs double ref         max_diff=4.188e-07 (tol 2.0e-03)
+  [PASS] logits pos 3 vs double ref         max_diff=2.969e-07 (tol 2.0e-03)
+  [PASS] token pos 3 vs ref argmax
+  [PASS] logits pos 4 vs double ref         max_diff=3.401e-07 (tol 2.0e-03)
+  [PASS] token pos 4 vs ref argmax
+  [PASS] logits pos 5 vs double ref         max_diff=3.305e-07 (tol 2.0e-03)
+  [PASS] token pos 5 vs ref argmax
+  [PASS] logits pos 6 vs double ref         max_diff=2.908e-07 (tol 2.0e-03)
+  [PASS] token pos 6 vs ref argmax
+  [PASS] logits pos 7 vs double ref         max_diff=2.809e-07 (tol 2.0e-03)
+  [PASS] token pos 7 vs ref argmax
+sequence: 1 5 9 161 161 161 161 161
+  [PASS] batch==incr pos 0                  max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] batch==incr pos 1                  max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] batch==incr pos 2                  max_diff=2.980e-07 (tol 1.0e-05)
+  [PASS] batch==incr pos 3                  max_diff=2.682e-07 (tol 1.0e-05)
+  [PASS] batch==incr pos 4                  max_diff=3.427e-07 (tol 1.0e-05)
+  [PASS] batch==incr pos 5                  max_diff=2.980e-07 (tol 1.0e-05)
+  [PASS] batch==incr pos 6                  max_diff=2.384e-07 (tol 1.0e-05)
+  [PASS] batch==incr pos 7                  max_diff=2.384e-07 (tol 1.0e-05)
+  [PASS] pair==incr pos 0 col 0             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 0 col 1             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 1 col 0             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 1 col 1             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 2 col 0             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 2 col 1             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 3 col 0             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 3 col 1             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 4 col 0             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 4 col 1             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 5 col 0             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 5 col 1             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 6 col 0             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 6 col 1             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] greedy generate~=logits argmax
+llm: synthetic | arch qwen2 | 2 layers | embd 256 | heads 4/2 hd 64 | vocab 256 | ctx 8
+llm: device 0: Turnip Adreno (TM) 690 (KUDA-Vulkan)
+llm: 27 tensors, 0.00 GiB on device
+== qwen2 quantized (Q4_K/Q6_K/F32): qwen2 embd=256 L=2 heads=4/2 hd=64 ff=512 vocab=256 ctx=8 ==
+  [PASS] logits pos 0 vs double ref         max_diff=1.045e-04 (tol 2.0e-03)
+  [PASS] logits pos 1 vs double ref         max_diff=9.739e-05 (tol 2.0e-03)
+  [PASS] logits pos 2 vs double ref         max_diff=8.482e-05 (tol 2.0e-03)
+  [PASS] logits pos 3 vs double ref         max_diff=3.991e-05 (tol 2.0e-03)
+  [PASS] token pos 3 vs ref argmax
+  [PASS] logits pos 4 vs double ref         max_diff=1.138e-04 (tol 2.0e-03)
+  [PASS] token pos 4 vs ref argmax
+  [PASS] logits pos 5 vs double ref         max_diff=1.445e-04 (tol 2.0e-03)
+  [PASS] token pos 5 vs ref argmax
+  [PASS] logits pos 6 vs double ref         max_diff=1.279e-04 (tol 2.0e-03)
+  [PASS] token pos 6 vs ref argmax
+  [PASS] logits pos 7 vs double ref         max_diff=1.336e-04 (tol 2.0e-03)
+  [PASS] token pos 7 vs ref argmax
+sequence: 1 5 9 233 233 233 233 233
+  [FAIL] batch==incr pos 0                  max_diff=1.183e-04 (tol 1.0e-05)
+  [FAIL] batch==incr pos 1                  max_diff=6.104e-05 (tol 1.0e-05)
+  [FAIL] batch==incr pos 2                  max_diff=1.221e-04 (tol 1.0e-05)
+  [FAIL] batch==incr pos 3                  max_diff=6.104e-05 (tol 1.0e-05)
+  [FAIL] batch==incr pos 4                  max_diff=1.526e-04 (tol 1.0e-05)
+  [FAIL] batch==incr pos 5                  max_diff=1.831e-04 (tol 1.0e-05)
+  [FAIL] batch==incr pos 6                  max_diff=1.221e-04 (tol 1.0e-05)
+  [FAIL] batch==incr pos 7                  max_diff=1.221e-04 (tol 1.0e-05)
+  [PASS] pair==incr pos 0 col 0             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 0 col 1             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 1 col 0             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 1 col 1             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 2 col 0             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 2 col 1             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 3 col 0             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 3 col 1             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 4 col 0             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 4 col 1             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 5 col 0             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 5 col 1             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 6 col 0             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 6 col 1             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] greedy generate~=logits argmax
+llm: synthetic | arch qwen3 | 2 layers | embd 256 | heads 4/2 hd 64 | vocab 256 | ctx 8
+llm: device 0: Turnip Adreno (TM) 690 (KUDA-Vulkan)
+llm: 24 tensors, 0.00 GiB on device
+== qwen3 F32: qwen3 embd=256 L=2 heads=4/2 hd=64 ff=512 vocab=256 ctx=8 ==
+  [PASS] logits pos 0 vs double ref         max_diff=3.931e-07 (tol 2.0e-03)
+  [PASS] logits pos 1 vs double ref         max_diff=2.470e-07 (tol 2.0e-03)
+  [PASS] logits pos 2 vs double ref         max_diff=4.263e-07 (tol 2.0e-03)
+  [PASS] logits pos 3 vs double ref         max_diff=4.849e-07 (tol 2.0e-03)
+  [PASS] token pos 3 vs ref argmax
+  [PASS] logits pos 4 vs double ref         max_diff=5.891e-07 (tol 2.0e-03)
+  [PASS] token pos 4 vs ref argmax
+  [PASS] logits pos 5 vs double ref         max_diff=4.760e-07 (tol 2.0e-03)
+  [PASS] token pos 5 vs ref argmax
+  [PASS] logits pos 6 vs double ref         max_diff=5.153e-07 (tol 2.0e-03)
+  [PASS] token pos 6 vs ref argmax
+  [PASS] logits pos 7 vs double ref         max_diff=5.028e-07 (tol 2.0e-03)
+  [PASS] token pos 7 vs ref argmax
+sequence: 1 5 9 205 205 205 205 205
+  [PASS] batch==incr pos 0                  max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] batch==incr pos 1                  max_diff=2.384e-07 (tol 1.0e-05)
+  [PASS] batch==incr pos 2                  max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] batch==incr pos 3                  max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] batch==incr pos 4                  max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] batch==incr pos 5                  max_diff=4.768e-07 (tol 1.0e-05)
+  [PASS] batch==incr pos 6                  max_diff=4.172e-07 (tol 1.0e-05)
+  [PASS] batch==incr pos 7                  max_diff=3.278e-07 (tol 1.0e-05)
+  [PASS] pair==incr pos 0 col 0             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 0 col 1             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 1 col 0             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 1 col 1             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 2 col 0             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 2 col 1             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 3 col 0             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 3 col 1             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 4 col 0             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 4 col 1             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 5 col 0             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 5 col 1             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 6 col 0             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 6 col 1             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] greedy generate~=logits argmax
+llm: synthetic | arch qwen3 | 2 layers | embd 256 | heads 4/2 hd 64 | vocab 256 | ctx 8
+llm: device 0: Turnip Adreno (TM) 690 (KUDA-Vulkan)
+llm: 24 tensors, 0.00 GiB on device
+== qwen3 quantized (Q4_K/Q6_K/F32): qwen3 embd=256 L=2 heads=4/2 hd=64 ff=512 vocab=256 ctx=8 ==
+  [PASS] logits pos 0 vs double ref         max_diff=7.089e-06 (tol 2.0e-03)
+  [PASS] logits pos 1 vs double ref         max_diff=5.510e-06 (tol 2.0e-03)
+  [PASS] logits pos 2 vs double ref         max_diff=5.486e-06 (tol 2.0e-03)
+  [PASS] logits pos 3 vs double ref         max_diff=6.662e-06 (tol 2.0e-03)
+  [PASS] token pos 3 vs ref argmax
+  [PASS] logits pos 4 vs double ref         max_diff=7.779e-06 (tol 2.0e-03)
+  [PASS] token pos 4 vs ref argmax
+  [PASS] logits pos 5 vs double ref         max_diff=8.823e-06 (tol 2.0e-03)
+  [PASS] token pos 5 vs ref argmax
+  [PASS] logits pos 6 vs double ref         max_diff=4.786e-06 (tol 2.0e-03)
+  [PASS] token pos 6 vs ref argmax
+  [PASS] logits pos 7 vs double ref         max_diff=5.177e-06 (tol 2.0e-03)
+  [PASS] token pos 7 vs ref argmax
+sequence: 1 5 9 106 106 106 106 106
+  [PASS] batch==incr pos 0                  max_diff=7.629e-06 (tol 1.0e-05)
+  [PASS] batch==incr pos 1                  max_diff=7.629e-06 (tol 1.0e-05)
+  [PASS] batch==incr pos 2                  max_diff=7.629e-06 (tol 1.0e-05)
+  [PASS] batch==incr pos 3                  max_diff=7.629e-06 (tol 1.0e-05)
+  [PASS] batch==incr pos 4                  max_diff=7.629e-06 (tol 1.0e-05)
+  [FAIL] batch==incr pos 5                  max_diff=1.526e-05 (tol 1.0e-05)
+  [PASS] batch==incr pos 6                  max_diff=7.629e-06 (tol 1.0e-05)
+  [PASS] batch==incr pos 7                  max_diff=7.629e-06 (tol 1.0e-05)
+  [PASS] pair==incr pos 0 col 0             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 0 col 1             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 1 col 0             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 1 col 1             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 2 col 0             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 2 col 1             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 3 col 0             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 3 col 1             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 4 col 0             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 4 col 1             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 5 col 0             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 5 col 1             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 6 col 0             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 6 col 1             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] greedy generate~=logits argmax
+llm: synthetic | arch gemma | 2 layers | embd 256 | heads 4/2 hd 64 | vocab 256 | ctx 8
+llm: device 0: Turnip Adreno (TM) 690 (KUDA-Vulkan)
+llm: 20 tensors, 0.00 GiB on device
+== gemma F32: gemma embd=256 L=2 heads=4/2 hd=64 ff=512 vocab=256 ctx=8 ==
+  [PASS] logits pos 0 vs double ref         max_diff=2.424e-07 (tol 2.0e-03)
+  [PASS] logits pos 1 vs double ref         max_diff=1.682e-07 (tol 2.0e-03)
+  [PASS] logits pos 2 vs double ref         max_diff=2.029e-07 (tol 2.0e-03)
+  [PASS] logits pos 3 vs double ref         max_diff=4.123e-07 (tol 2.0e-03)
+  [PASS] token pos 3 vs ref argmax
+  [PASS] logits pos 4 vs double ref         max_diff=2.473e-07 (tol 2.0e-03)
+  [PASS] token pos 4 vs ref argmax
+  [PASS] logits pos 5 vs double ref         max_diff=1.947e-07 (tol 2.0e-03)
+  [PASS] token pos 5 vs ref argmax
+  [PASS] logits pos 6 vs double ref         max_diff=9.656e-07 (tol 2.0e-03)
+  [PASS] token pos 6 vs ref argmax
+  [PASS] logits pos 7 vs double ref         max_diff=5.452e-07 (tol 2.0e-03)
+  [PASS] token pos 7 vs ref argmax
+sequence: 1 5 9 9 9 9 9 9
+  [PASS] batch==incr pos 0                  max_diff=2.384e-07 (tol 1.0e-05)
+  [PASS] batch==incr pos 1                  max_diff=1.788e-07 (tol 1.0e-05)
+  [PASS] batch==incr pos 2                  max_diff=1.825e-07 (tol 1.0e-05)
+  [PASS] batch==incr pos 3                  max_diff=9.537e-07 (tol 1.0e-05)
+  [PASS] batch==incr pos 4                  max_diff=9.537e-07 (tol 1.0e-05)
+  [PASS] batch==incr pos 5                  max_diff=3.576e-07 (tol 1.0e-05)
+  [PASS] batch==incr pos 6                  max_diff=1.431e-06 (tol 1.0e-05)
+  [PASS] batch==incr pos 7                  max_diff=1.788e-07 (tol 1.0e-05)
+  [PASS] pair==incr pos 0 col 0             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 0 col 1             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 1 col 0             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 1 col 1             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 2 col 0             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 2 col 1             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 3 col 0             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 3 col 1             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 4 col 0             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 4 col 1             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 5 col 0             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 5 col 1             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 6 col 0             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 6 col 1             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] greedy generate~=logits argmax
+llm: synthetic | arch gemma | 2 layers | embd 256 | heads 4/2 hd 64 | vocab 256 | ctx 8
+llm: device 0: Turnip Adreno (TM) 690 (KUDA-Vulkan)
+llm: 20 tensors, 0.00 GiB on device
+== gemma quantized (Q4_K/Q6_K/F32): gemma embd=256 L=2 heads=4/2 hd=64 ff=512 vocab=256 ctx=8 ==
+  [PASS] logits pos 0 vs double ref         max_diff=6.634e-06 (tol 2.0e-03)
+  [PASS] logits pos 1 vs double ref         max_diff=2.233e-06 (tol 2.0e-03)
+  [PASS] logits pos 2 vs double ref         max_diff=2.656e-06 (tol 2.0e-03)
+  [PASS] logits pos 3 vs double ref         max_diff=2.723e-06 (tol 2.0e-03)
+  [PASS] token pos 3 vs ref argmax
+  [PASS] logits pos 4 vs double ref         max_diff=3.843e-06 (tol 2.0e-03)
+  [PASS] token pos 4 vs ref argmax
+  [PASS] logits pos 5 vs double ref         max_diff=3.843e-06 (tol 2.0e-03)
+  [PASS] token pos 5 vs ref argmax
+  [PASS] logits pos 6 vs double ref         max_diff=3.110e-06 (tol 2.0e-03)
+  [PASS] token pos 6 vs ref argmax
+  [PASS] logits pos 7 vs double ref         max_diff=2.461e-06 (tol 2.0e-03)
+  [PASS] token pos 7 vs ref argmax
+sequence: 1 5 9 177 177 177 177 177
+  [PASS] batch==incr pos 0                  max_diff=9.537e-07 (tol 1.0e-05)
+  [PASS] batch==incr pos 1                  max_diff=3.815e-06 (tol 1.0e-05)
+  [PASS] batch==incr pos 2                  max_diff=3.815e-06 (tol 1.0e-05)
+  [PASS] batch==incr pos 3                  max_diff=3.815e-06 (tol 1.0e-05)
+  [PASS] batch==incr pos 4                  max_diff=3.815e-06 (tol 1.0e-05)
+  [PASS] batch==incr pos 5                  max_diff=3.815e-06 (tol 1.0e-05)
+  [PASS] batch==incr pos 6                  max_diff=4.768e-06 (tol 1.0e-05)
+  [PASS] batch==incr pos 7                  max_diff=3.815e-06 (tol 1.0e-05)
+  [PASS] pair==incr pos 0 col 0             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 0 col 1             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 1 col 0             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 1 col 1             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 2 col 0             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 2 col 1             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 3 col 0             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 3 col 1             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 4 col 0             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 4 col 1             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 5 col 0             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 5 col 1             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 6 col 0             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 6 col 1             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] greedy generate~=logits argmax
+llm: synthetic | arch gemma2 | 2 layers | embd 256 | heads 4/2 hd 64 | vocab 256 | ctx 8
+llm: device 0: Turnip Adreno (TM) 690 (KUDA-Vulkan)
+llm: 24 tensors, 0.00 GiB on device
+== gemma2 F32: gemma2 embd=256 L=2 heads=4/2 hd=64 ff=512 vocab=256 ctx=8 ==
+  [PASS] logits pos 0 vs double ref         max_diff=3.473e-07 (tol 2.0e-03)
+  [PASS] logits pos 1 vs double ref         max_diff=1.602e-06 (tol 2.0e-03)
+  [PASS] logits pos 2 vs double ref         max_diff=1.956e-06 (tol 2.0e-03)
+  [PASS] logits pos 3 vs double ref         max_diff=2.470e-06 (tol 2.0e-03)
+  [PASS] token pos 3 vs ref argmax
+  [PASS] logits pos 4 vs double ref         max_diff=1.082e-06 (tol 2.0e-03)
+  [PASS] token pos 4 vs ref argmax
+  [PASS] logits pos 5 vs double ref         max_diff=9.613e-07 (tol 2.0e-03)
+  [PASS] token pos 5 vs ref argmax
+  [PASS] logits pos 6 vs double ref         max_diff=1.124e-06 (tol 2.0e-03)
+  [PASS] token pos 6 vs ref argmax
+  [PASS] logits pos 7 vs double ref         max_diff=1.166e-06 (tol 2.0e-03)
+  [PASS] token pos 7 vs ref argmax
+sequence: 1 5 9 9 9 9 9 9
+  [PASS] batch==incr pos 0                  max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] batch==incr pos 1                  max_diff=2.980e-07 (tol 1.0e-05)
+  [PASS] batch==incr pos 2                  max_diff=3.576e-07 (tol 1.0e-05)
+  [PASS] batch==incr pos 3                  max_diff=4.172e-07 (tol 1.0e-05)
+  [PASS] batch==incr pos 4                  max_diff=4.470e-07 (tol 1.0e-05)
+  [PASS] batch==incr pos 5                  max_diff=3.576e-07 (tol 1.0e-05)
+  [PASS] batch==incr pos 6                  max_diff=3.278e-07 (tol 1.0e-05)
+  [PASS] batch==incr pos 7                  max_diff=2.980e-07 (tol 1.0e-05)
+  [PASS] pair==incr pos 0 col 0             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 0 col 1             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 1 col 0             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 1 col 1             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 2 col 0             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 2 col 1             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 3 col 0             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 3 col 1             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 4 col 0             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 4 col 1             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 5 col 0             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 5 col 1             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 6 col 0             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 6 col 1             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] greedy generate~=logits argmax
+llm: synthetic | arch gemma2 | 2 layers | embd 256 | heads 4/2 hd 64 | vocab 256 | ctx 8
+llm: device 0: Turnip Adreno (TM) 690 (KUDA-Vulkan)
+llm: 24 tensors, 0.00 GiB on device
+== gemma2 quantized (Q4_K/Q6_K/F32): gemma2 embd=256 L=2 heads=4/2 hd=64 ff=512 vocab=256 ctx=8 ==
+  [PASS] logits pos 0 vs double ref         max_diff=3.446e-06 (tol 2.0e-03)
+  [PASS] logits pos 1 vs double ref         max_diff=2.796e-06 (tol 2.0e-03)
+  [PASS] logits pos 2 vs double ref         max_diff=3.159e-06 (tol 2.0e-03)
+  [PASS] logits pos 3 vs double ref         max_diff=3.339e-06 (tol 2.0e-03)
+  [PASS] token pos 3 vs ref argmax
+  [PASS] logits pos 4 vs double ref         max_diff=2.561e-06 (tol 2.0e-03)
+  [PASS] token pos 4 vs ref argmax
+  [PASS] logits pos 5 vs double ref         max_diff=2.710e-06 (tol 2.0e-03)
+  [PASS] token pos 5 vs ref argmax
+  [PASS] logits pos 6 vs double ref         max_diff=2.699e-06 (tol 2.0e-03)
+  [PASS] token pos 6 vs ref argmax
+  [PASS] logits pos 7 vs double ref         max_diff=2.934e-06 (tol 2.0e-03)
+  [PASS] token pos 7 vs ref argmax
+sequence: 1 5 9 106 106 106 106 106
+  [PASS] batch==incr pos 0                  max_diff=3.815e-06 (tol 1.0e-05)
+  [PASS] batch==incr pos 1                  max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] batch==incr pos 2                  max_diff=3.815e-06 (tol 1.0e-05)
+  [PASS] batch==incr pos 3                  max_diff=2.861e-06 (tol 1.0e-05)
+  [PASS] batch==incr pos 4                  max_diff=2.861e-06 (tol 1.0e-05)
+  [PASS] batch==incr pos 5                  max_diff=1.907e-06 (tol 1.0e-05)
+  [PASS] batch==incr pos 6                  max_diff=2.861e-06 (tol 1.0e-05)
+  [PASS] batch==incr pos 7                  max_diff=3.815e-06 (tol 1.0e-05)
+  [PASS] pair==incr pos 0 col 0             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 0 col 1             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 1 col 0             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 1 col 1             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 2 col 0             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 2 col 1             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 3 col 0             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 3 col 1             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 4 col 0             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 4 col 1             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 5 col 0             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 5 col 1             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 6 col 0             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 6 col 1             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] greedy generate~=logits argmax
+llm: synthetic | arch phi3 | 2 layers | embd 256 | heads 4/2 hd 64 | vocab 256 | ctx 8
+llm: device 0: Turnip Adreno (TM) 690 (KUDA-Vulkan)
+llm: 14 tensors, 0.00 GiB on device
+== phi3 F32: phi3 embd=256 L=2 heads=4/2 hd=64 ff=512 vocab=256 ctx=8 ==
+  [PASS] logits pos 0 vs double ref         max_diff=3.982e-07 (tol 2.0e-03)
+  [PASS] logits pos 1 vs double ref         max_diff=3.570e-07 (tol 2.0e-03)
+  [PASS] logits pos 2 vs double ref         max_diff=4.836e-07 (tol 2.0e-03)
+  [PASS] logits pos 3 vs double ref         max_diff=3.475e-07 (tol 2.0e-03)
+  [PASS] token pos 3 vs ref argmax
+  [PASS] logits pos 4 vs double ref         max_diff=3.100e-07 (tol 2.0e-03)
+  [PASS] token pos 4 vs ref argmax
+  [PASS] logits pos 5 vs double ref         max_diff=3.219e-07 (tol 2.0e-03)
+  [PASS] token pos 5 vs ref argmax
+  [PASS] logits pos 6 vs double ref         max_diff=3.181e-07 (tol 2.0e-03)
+  [PASS] token pos 6 vs ref argmax
+  [PASS] logits pos 7 vs double ref         max_diff=3.765e-07 (tol 2.0e-03)
+  [PASS] token pos 7 vs ref argmax
+sequence: 1 5 9 102 102 102 102 102
+  [PASS] batch==incr pos 0                  max_diff=2.980e-07 (tol 1.0e-05)
+  [PASS] batch==incr pos 1                  max_diff=2.682e-07 (tol 1.0e-05)
+  [PASS] batch==incr pos 2                  max_diff=2.682e-07 (tol 1.0e-05)
+  [PASS] batch==incr pos 3                  max_diff=2.086e-07 (tol 1.0e-05)
+  [PASS] batch==incr pos 4                  max_diff=2.384e-07 (tol 1.0e-05)
+  [PASS] batch==incr pos 5                  max_diff=2.384e-07 (tol 1.0e-05)
+  [PASS] batch==incr pos 6                  max_diff=2.719e-07 (tol 1.0e-05)
+  [PASS] batch==incr pos 7                  max_diff=2.384e-07 (tol 1.0e-05)
+  [PASS] pair==incr pos 0 col 0             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 0 col 1             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 1 col 0             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 1 col 1             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 2 col 0             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 2 col 1             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 3 col 0             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 3 col 1             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 4 col 0             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 4 col 1             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 5 col 0             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 5 col 1             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 6 col 0             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 6 col 1             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] greedy generate~=logits argmax
+llm: synthetic | arch phi3 | 2 layers | embd 256 | heads 4/2 hd 64 | vocab 256 | ctx 8
+llm: device 0: Turnip Adreno (TM) 690 (KUDA-Vulkan)
+llm: 14 tensors, 0.00 GiB on device
+== phi3 quantized (Q4_K/Q6_K/F32): phi3 embd=256 L=2 heads=4/2 hd=64 ff=512 vocab=256 ctx=8 ==
+  [PASS] logits pos 0 vs double ref         max_diff=5.022e-06 (tol 2.0e-03)
+  [PASS] logits pos 1 vs double ref         max_diff=4.452e-06 (tol 2.0e-03)
+  [PASS] logits pos 2 vs double ref         max_diff=4.156e-06 (tol 2.0e-03)
+  [PASS] logits pos 3 vs double ref         max_diff=6.511e-06 (tol 2.0e-03)
+  [PASS] token pos 3 vs ref argmax
+  [PASS] logits pos 4 vs double ref         max_diff=1.321e-05 (tol 2.0e-03)
+  [PASS] token pos 4 vs ref argmax
+  [PASS] logits pos 5 vs double ref         max_diff=1.321e-05 (tol 2.0e-03)
+  [PASS] token pos 5 vs ref argmax
+  [PASS] logits pos 6 vs double ref         max_diff=1.321e-05 (tol 2.0e-03)
+  [PASS] token pos 6 vs ref argmax
+  [PASS] logits pos 7 vs double ref         max_diff=1.321e-05 (tol 2.0e-03)
+  [PASS] token pos 7 vs ref argmax
+sequence: 1 5 9 177 177 177 177 177
+  [PASS] batch==incr pos 0                  max_diff=7.629e-06 (tol 1.0e-05)
+  [PASS] batch==incr pos 1                  max_diff=3.815e-06 (tol 1.0e-05)
+  [PASS] batch==incr pos 2                  max_diff=7.629e-06 (tol 1.0e-05)
+  [PASS] batch==incr pos 3                  max_diff=7.629e-06 (tol 1.0e-05)
+  [FAIL] batch==incr pos 4                  max_diff=1.526e-05 (tol 1.0e-05)
+  [FAIL] batch==incr pos 5                  max_diff=1.526e-05 (tol 1.0e-05)
+  [FAIL] batch==incr pos 6                  max_diff=1.526e-05 (tol 1.0e-05)
+  [FAIL] batch==incr pos 7                  max_diff=1.526e-05 (tol 1.0e-05)
+  [PASS] pair==incr pos 0 col 0             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 0 col 1             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 1 col 0             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 1 col 1             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 2 col 0             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 2 col 1             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 3 col 0             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 3 col 1             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 4 col 0             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 4 col 1             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 5 col 0             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 5 col 1             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 6 col 0             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] pair==incr pos 6 col 1             max_diff=0.000e+00 (tol 1.0e-05)
+  [PASS] greedy generate~=logits argmax
+llm: synthetic | arch llama | 2 layers | embd 256 | heads 8/2 hd 64 | vocab 256 | ctx 100
+llm: device 0: Turnip Adreno (TM) 690 (KUDA-Vulkan)
+llm: 21 tensors, 0.01 GiB on device
+== llama F32: long sequence heads=8/2 ctx=100 ==
+  [PASS] long logits pos 30 vs double ref   max_diff=3.500e-07 (tol 2.0e-03)
+  [PASS] long logits pos 31 vs double ref   max_diff=3.170e-07 (tol 2.0e-03)
+  [PASS] long logits pos 32 vs double ref   max_diff=2.940e-07 (tol 2.0e-03)
+  [PASS] long logits pos 33 vs double ref   max_diff=3.363e-07 (tol 2.0e-03)
+  [PASS] long logits pos 62 vs double ref   max_diff=3.194e-07 (tol 2.0e-03)
+  [PASS] long logits pos 63 vs double ref   max_diff=3.949e-07 (tol 2.0e-03)
+  [PASS] long logits pos 64 vs double ref   max_diff=4.977e-07 (tol 2.0e-03)
+  [PASS] long logits pos 65 vs double ref   max_diff=4.481e-07 (tol 2.0e-03)
+  [PASS] long logits pos 99 vs double ref   max_diff=5.058e-07 (tol 2.0e-03)
+llm: synthetic | arch llama | 2 layers | embd 256 | heads 8/2 hd 64 | vocab 256 | ctx 100
+llm: device 0: Turnip Adreno (TM) 690 (KUDA-Vulkan)
+llm: 21 tensors, 0.00 GiB on device
+== llama quantized: long sequence heads=8/2 ctx=100 ==
+  [PASS] long logits pos 30 vs double ref   max_diff=5.351e-06 (tol 2.0e-03)
+  [PASS] long logits pos 31 vs double ref   max_diff=8.614e-06 (tol 2.0e-03)
+  [PASS] long logits pos 32 vs double ref   max_diff=5.240e-06 (tol 2.0e-03)
+  [PASS] long logits pos 33 vs double ref   max_diff=2.946e-06 (tol 2.0e-03)
+  [PASS] long logits pos 62 vs double ref   max_diff=5.890e-06 (tol 2.0e-03)
+  [PASS] long logits pos 63 vs double ref   max_diff=4.094e-06 (tol 2.0e-03)
+  [PASS] long logits pos 64 vs double ref   max_diff=3.231e-06 (tol 2.0e-03)
+  [PASS] long logits pos 65 vs double ref   max_diff=5.732e-06 (tol 2.0e-03)
+  [PASS] long logits pos 99 vs double ref   max_diff=3.868e-06 (tol 2.0e-03)
+selftest: 508 passed, 14 failed

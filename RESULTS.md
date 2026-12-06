@@ -203,3 +203,13 @@ Fix: repack once at weight-load time (`port/q8_0_repack.h`, in-place permutation
 | 512 x 2048 / 2048 x 512 (shared expert, one routed expert; ~1 MB) | 16 6 128 1 / 16 4 64 1 | 33-36 us / 30 us | 30-37 (launch-floor bound: batch the 8 experts of a token into one dispatch) |
 Rows-per-thread R is the dominant knob (R=1: 24 GB/s -> R=6: 50 GB/s) because it multiplies loads in flight, as with Q4_K in round 1. The unit-planar Q8_0 GEMV is faster than the shipped Q4_K kernels (41-47 GB/s).
 Engine impact: none yet (Qwen3-4B decode 17.30 tok/s, text md5 72bb5b4d unchanged with the 43-kernel image). Needed in the loader: repack Q8_0 tensors on upload (and a 16-byte alignment guarantee for weight and x pointers).
+
+### MoE preparation, step 2: expert-indexed Q4_K GEMV (`q4k_moe_gemv`, port/native/gen_q4k_moe.py) — synthetic, measured
+Batches the 8 selected experts of a token into ONE dispatch (ids read from a device int array; expert tensor [E][rows][K] addressed by id*stride; shared x for gate/up, per-slot x for down). GGML Q4_K blocks are used as stored (144 B = 9 aligned 16 B chunks, no repack). Harness `port/test/q4kmoe_test.c` (random blocks, double reference, 8 slots of 32 experts), sweep `scripts/q4m-sweep.sh`. All PASS (rel error ~1.8e-7), 0 GPU events.
+| shape (per expert) | R | time per 8-expert dispatch | bytes | GB/s |
+|---|---|---|---|---|
+| gate/up 512 x 2048, shared x | 1 / 2 / 4 / 8 | 307 / 178 / 127 / 127 us | 4.72 MB | 15 / 26 / 37 / 37 |
+| down 2048 x 512, per-slot x | 1 / 2 / 4 / 8 | 434 / 248 / 158-161 / 151 us | 4.72 MB | 11 / 19 / 30 / 31 |
+Default R=4, TH=128 (TH 64/256 within 3%). Per token and layer: gate + up + down ~ 127+127+158 = 412 us -> 41 layers = 16.9 ms/token for the 0.667 GB of routed-expert weights (~39 GB/s overall), i.e. an expert pass is ~17 ms of a ~58-65 ms token. Next: fuse gate+up (same x) into one dispatch, then Q5_K (down in 30 layers, gate/up in 10: block 176 B = 11 x 16 B, aligned) and Q6_K (210 B blocks: needs repack) variants, router + top-8 kernel, 1 layer of Q8_0 experts.
+Image is now 44 kernels (limit KUDA_MAX_KERNELS = 64 — budget it: Q5_K, Q6_K, Q8_0-indexed, router, topk, GatedDeltaNet, HC, QSA, PLE need ~15-20 more, so raise the limit in libkuda internal.h or split the image).
+Qwen3-4B text md5 72bb5b4d unchanged with the 44-kernel image.

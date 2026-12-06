@@ -35,6 +35,8 @@ Speculation: MTP head / prompt-lookup n-gram drafting amortize the 2.6 GB dense 
  3. Dense-only milestone: run layers with shared expert only -> compare per-layer hidden states against llama.cpp (cb() tensor dumps), bit-level tolerances like round 2.
  4. MoE with all experts resident in a mmap'd region on a reduced layer count (first N layers) to validate routing; then the tiered cache + SSD streaming; then MTP speculation.
  5. Tune: Q8_0 GEMV ksplit/TH sweep with the round-1/2 methodology (`scripts/vk-gen.sh`, KUDA_VK_PROF), expert GEMV for tiny matrices (512x2048).
+## 5b. Progress
+See notes/q8b-handoff.md "MoE progress log" and the last two sections of RESULTS.md: Q8_0 GEMV (50-54 GB/s) and expert-indexed Q4_K GEMV (37/30 GB/s) are done on synthetic data.
 ## 6. Risks / unknowns
 - HC/QSA/GatedDeltaNet are ~1500 lines of reference graph; every op needs a kernel + a numeric check. Budget: multi-session.
 - Heap 22.79 GiB budget is shared with KV, scratch, the desktop's GPU use; expert cache must be sized at runtime from vkGetPhysicalDeviceMemoryProperties2 budget.

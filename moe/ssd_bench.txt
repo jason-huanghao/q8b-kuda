@@ -1,0 +1,10 @@
+size GiB 6.0
+seq  chunk  4096 KiB threads  4:   3.14 GB/s        748 IO/s
+seq  chunk  4096 KiB threads  1:   2.36 GB/s        562 IO/s
+rand chunk     4 KiB threads 32:   0.66 GB/s     160358 IO/s
+rand chunk   768 KiB threads  1:   1.06 GB/s       1343 IO/s
+rand chunk   768 KiB threads  4:   3.11 GB/s       3958 IO/s
+rand chunk   768 KiB threads  8:   3.19 GB/s       4061 IO/s
+rand chunk   768 KiB threads 16:   3.19 GB/s       4058 IO/s
+rand chunk   768 KiB threads 32:   3.20 GB/s       4074 IO/s
+rand chunk  2048 KiB threads  8:   3.21 GB/s       1533 IO/s

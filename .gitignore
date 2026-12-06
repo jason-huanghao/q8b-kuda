@@ -6,3 +6,5 @@ logs/raw-big/
 run/
 logs/correct/*.lg
 logs/correct/*.bin
+moe/header32M.bin
+moe/*.json

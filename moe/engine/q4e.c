@@ -300,11 +300,24 @@ static void run_kld(const char*path,int maxchunks){
   double ppl=exp(K_nll/K_n),pplb=exp(K_nllb/K_n);
   printf("KLD RESULT: positions %ld | mean KLD %.6f | max KLD %.4f (pos %d) | same top-1 %.3f%% | PPL ours %.4f llama.cpp %.4f (ratio %.5f) | RMS dp %.4f%% max |dp| %.4f\n",K_n,K_kld/K_n,K_kldmax,K_kldmax_pos,100.0*K_same/K_n,ppl,pplb,ppl/pplb,100*sqrt(K_pd2/K_n),K_maxpd);
   fclose(f); free(base); free(toks); }
+/* --bbench: cost of one batched pass of B tokens (with logits at every position, as an MTP verify step needs) against B=1 decode steps.
+ * Positions keep advancing from the end of the prompt; only the time matters, the generated state is thrown away. */
+static int cmpd(const void*a,const void*b){ double d=*(const double*)a-*(const double*)b; return d<0?-1:d>0; }
+static void run_bbench(int pos){
+  const int Bs[]={1,2,3,4,8}; static float*lg; if(!lg) lg=malloc(248320*4); HCW hh={w_head_norm,w_head_dn,w_head_up}; double dec[7];
+  for(int r=0;r<7;r++){ TOKS[pos]=TOKS[pos%NPROMPT]; float*l; double s=now(); step(pos,1,pos,&l); dec[r]=now()-s; pos++; }
+  qsort(dec+2,5,sizeof(double),cmpd); double d1=dec[4]; printf("bbench: decode step (median of 5) %.1f ms\n",d1*1e3);
+  for(unsigned i=0;i<sizeof Bs/sizeof Bs[0];i++){ int B=Bs[i]; double tb[4],tl[4];
+    for(int r=0;r<4;r++){ for(int b=0;b<B;b++) TOKS[pos+b]=TOKS[(pos+b)%NPROMPT];
+      double s=now(); step_batch(pos,B,0,0); CHECK(kuCtxSynchronize()); double m=now(); for(int b=0;b<B;b++){ bind(b); hc_mix(&hh,1); gemv_q8(w_lm,dMIX,dLOG,248320,E); CHECK(kuCtxSynchronize()); CHECK(kuMemcpyDtoH(lg,dLOG,248320*4)); }
+      tb[r]=m-s; tl[r]=now()-m; pos+=B; }
+    qsort(tb+1,3,sizeof(double),cmpd); qsort(tl+1,3,sizeof(double),cmpd);
+    printf("bbench: B=%d batched layers %.1f ms + %d lm_head %.1f ms = %.1f ms (%.2f decode steps for %d tokens)\n",B,tb[2]*1e3,B,tl[2]*1e3,(tb[2]+tl[2])*1e3,(tb[2]+tl[2])/d1,B); fflush(stdout); } }
 static void*rdfile(const char*dir,const char*name,size_t*n){ char p[512]; snprintf(p,sizeof p,"%s/%s",dir,name); FILE*f=fopen(p,"rb"); if(!f) return 0; fseek(f,0,SEEK_END); long sz=ftell(f); fseek(f,0,SEEK_SET); void*b=malloc(sz); if(fread(b,1,sz,f)!=(size_t)sz) exit(3); fclose(f); if(n)*n=sz; return b; }
 int main(int argc,char**argv){
   if(argc<4){ fprintf(stderr,"usage: q4e MODEL IMAGE --ids a,b,c [--gen N] [--layers NL] [--check DIR] [--stream-from L] [--cap-gb G]\n"); return 2; }
-  int ntok=0,gen=0; const char*KLDFILE=0; int KLDCH=0; for(int i=3;i<argc;i++){ if(!strcmp(argv[i],"--ids")){ char*s=strdup(argv[++i]); for(char*t=strtok(s,",");t;t=strtok(0,",")) TOKS[ntok++]=atoi(t); } else if(!strcmp(argv[i],"--gen")) gen=atoi(argv[++i]); else if(!strcmp(argv[i],"--layers")) NLAYERS=atoi(argv[++i]);
-    else if(!strcmp(argv[i],"--check")) CHECKDIR=argv[++i]; else if(!strcmp(argv[i],"--stream-from")) STREAM_FROM=atoi(argv[++i]); else if(!strcmp(argv[i],"--nobatch")) NOBATCH=1; else if(!strcmp(argv[i],"--nogroup")) NOGROUP=1; else if(!strcmp(argv[i],"--cmp")) CMPL=atoi(argv[++i]); else if(!strcmp(argv[i],"--kld")) KLDFILE=argv[++i]; else if(!strcmp(argv[i],"--kld-chunks")) KLDCH=atoi(argv[++i]); else if(!strcmp(argv[i],"--cap-gb")) CAPBYTES=(size_t)(atof(argv[++i])*1024*1024*1024); }
+  int ntok=0,gen=0; const char*KLDFILE=0; int KLDCH=0,BBENCH=0; for(int i=3;i<argc;i++){ if(!strcmp(argv[i],"--ids")){ char*s=strdup(argv[++i]); for(char*t=strtok(s,",");t;t=strtok(0,",")) TOKS[ntok++]=atoi(t); } else if(!strcmp(argv[i],"--gen")) gen=atoi(argv[++i]); else if(!strcmp(argv[i],"--layers")) NLAYERS=atoi(argv[++i]);
+    else if(!strcmp(argv[i],"--check")) CHECKDIR=argv[++i]; else if(!strcmp(argv[i],"--stream-from")) STREAM_FROM=atoi(argv[++i]); else if(!strcmp(argv[i],"--nobatch")) NOBATCH=1; else if(!strcmp(argv[i],"--nogroup")) NOGROUP=1; else if(!strcmp(argv[i],"--cmp")) CMPL=atoi(argv[++i]); else if(!strcmp(argv[i],"--bbench")) BBENCH=1; else if(!strcmp(argv[i],"--kld")) KLDFILE=argv[++i]; else if(!strcmp(argv[i],"--kld-chunks")) KLDCH=atoi(argv[++i]); else if(!strcmp(argv[i],"--cap-gb")) CAPBYTES=(size_t)(atof(argv[++i])*1024*1024*1024); }
   double t0=now(); gguf_open(argv[1]);
   { char*e=getenv("Q4E_MEMFLOOR_GB"); if(e) MEMFLOOR_KB=(long)(atof(e)*1048576); double need=CAPBYTES/1073741824.0; if(need>21.8) need=21.8; mem_guard_start(need,3.0); } TEMB=tget("token_embd.weight"); PLE_TBL=tget("per_layer_token_embd.weight");
   CHECK(kuInit(0)); CUdevice dev; CHECK(kuDeviceGet(&dev,0)); CUcontext ctx; CHECK(kuCtxCreate(&ctx,0,dev)); CHECK(kuModuleLoad(&MOD,argv[2]));
@@ -344,6 +357,7 @@ int main(int argc,char**argv){
   { double tp=now()-tp0; printf("prefill %d tokens %.3f s = %.2f tok/s (expert streaming %.3f s)\n",nprompt,tp,nprompt/tp,T_STREAM); }
   printf("prompt done, next token %d\n",cur); int pos=nprompt; T_STREAM=0;
   for(int g=0;g<gen;g++){ TOKS[pos]=cur; double s=now(); cur=step(pos,1,pos,&lg); tg+=now()-s; printf("gen %d: id %d\n",g,cur); fflush(stdout); pos++; }
+  if(BBENCH) run_bbench(pos);
   printf("mem guard: lowest MemAvailable during run %.2f GiB\n",MEM_MIN_KB/1048576.0);
   if(gen) printf("decode %.2f tok/s (%d tokens, %.3f s; expert streaming %.3f s)\n",gen/tg,gen,tg,T_STREAM);
   CHECK(kuCtxDestroy(ctx)); return 0; }

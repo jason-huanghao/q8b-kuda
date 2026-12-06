@@ -1,0 +1,42 @@
+```python
+import csv
+from collections import defaultdict
+from datetime import datetime
+from pathlib import Path
+from typing import Dict, Tuple
+
+
+def spending_by_category_month(
+    path: str | Path,
+    date_format: str = "%Y-%m-%d",
+) -> Dict[Tuple[int, int], Dict[str, float]]:
+    """Parse a CSV of transactions (date, amount, category) and total the
+    spending per category for each month.
+
+    Args:
+        path: Path to the CSV file.
+        date_format: strftime format used for the `date` column.
+
+    Returns:
+        Mapping of (year, month) -> {category: total_amount}.
+    """
+    totals: Dict[Tuple[int, int], Dict[str, float]] = defaultdict(
+        lambda: defaultdict(float)
+    )
+
+    with open(path, newline="", encoding="utf-8") as f:
+        reader = csv.DictReader(f)
+        for row in reader:
+            month_key = datetime.strptime(row["date"].strip(), date_format)
+            category = row["category"].strip()
+            amount = float(row["amount"])
+            totals[(month_key.year, month_key.month)][category] += amount
+
+    return {month: dict(cats) for month, cats in sorted(totals.items())}
+```
+
+**Notes**
+
+- `csv.DictReader` keys off the header row, so column order in the file doesn't matter.
+- The nested `defaultdict` avoids `KeyError` checks; the outer one is converted to a plain `dict` on the way out, and sorted chronologically
+

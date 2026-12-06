@@ -1,0 +1,26 @@
+## Step 1: Get the big picture — how full is the disk?
+
+```bash
+df -h ~
+```
+
+`df` reports filesystem-level usage. The `-h` flag gives human-readable units (GB/MB). Pointing it at `~` tells me which filesystem holds the home directory and how much of it is consumed. If the home directory is on its own partition, this immediately tells me whether we're dealing with a 90% full 500 GB disk or a 90% full 20 GB one — which changes how aggressive the cleanup needs to be.
+
+## Step 2: Find the top-level space hogs in the home directory
+
+```bash
+du -h --max-depth=1 ~ | sort -rh | head -20
+```
+
+`du` estimates file space usage. `--max-depth=1` limits it to immediate children of `~` so it doesn't recurse into every subdirectory (which would be slow and noisy). `sort -rh` sorts by human-readable size, descending. `head -20` keeps the output manageable.
+
+This answers: "Is it `.cache`? `Documents`? `Downloads`? A hidden `.local` directory?" I now know where to drill down.
+
+## Step 3: Drill into the biggest offender
+
+```bash
+du -h --max-depth=1 ~/THE_BIGGEST_DIR | sort -rh | head -20
+```
+
+Same logic, one level deeper. If `.cache` was the biggest, I'd now see which application's cache is eating the most. If `Documents` was, I'd see which project or subfolder dominates
+

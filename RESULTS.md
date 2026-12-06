@@ -309,3 +309,15 @@ Caveat: since the reboot dmesg is restricted again, so the gpu_events=0 printed 
 ### MoE step 15: expert-indexed Q8_0 GEMV (for the MTP block's experts)
 `q8_0p_moe_gemv` (port/native/gen_q8_0p_moe.py, config `16 8 128 4`, 16 rows/workgroup, same ABI as `q4k_moe_gemv`, unit-planar weights). Synthetic test port/test/q8moe_test.c vs a double CPU reference: fused gate+up with shared x (8 and 1 slots, 32 and 256 experts), unfused shared x, and down with per-slot x (8 and 3 slots): all PASS, relative error <= 1.4e-7. Speed NOT recorded (llama.cpp was generating the reference replies at the same time). Not used by the engine yet.
 First attempt failed all cases (outputs zero): the generator emitted a `q8b_rows_per_group` tag, and the Vulkan backend then derives the group count from a rows parameter this record does not have, dispatching 1 group.
+
+### MoE step 16: quality baseline - the engine FAILS the pre-registered gate; batched verify is too slow for MTP as designed
+Full 40 layers, base = llama.cpp CPU (Q4 model, --no-repack), 3 chunks x n_ctx 512, 765 positions, chat-style corpus moe/quality/corpus.txt (logs/moe/quality/q4e-full-kld.log). The corpus is tokenized without special-token parsing (llama-perplexity), so chat markers are plain text.
+| engine path | mean KLD (gate <= 0.005) | same top-1 (gate >= 98 %) | PPL ratio (gate 0.99..1.01) | max KLD |
+|---|---|---|---|---|
+| batched prefill (int8 GEMM) | 0.0166 FAIL | 95.43 % FAIL | 1.0063 pass | 0.61 |
+| decode (fp32-activation GEMV) | 0.0206 FAIL | 94.51 % FAIL | 1.0033 pass | 2.52 |
+Per PROTOCOL.md no further speed change is made until the cause is known. Cause not yet known: llama.cpp rounds activations to int8, our decode path does not; an exact-arithmetic reference is being built to decide.
+Decode on the full model with the step-14 GEMVs: 12.0 tok/s (32 tokens), median step 82.2 ms.
+Batched pass of B tokens incl. lm_head at every position (`q4e --bbench`): B=1 155.8 ms (1.90 decode steps), B=2 196.9 (2.40), B=3 229.1 (2.79), B=4 265.8 (3.24), B=8 396.6 (4.83). So verifying 2 tokens costs more than 2 decode steps: MTP on top of the current batched path would be SLOWER than plain decode. It needs dedicated 2-3 vector kernels first (target: verify(2) <= 1.4 decode steps).
+Leak: after this run about 15 GiB of shmem stayed allocated (was 8 GiB after the step-13 run).
+Bug in this run: --kld overwrote the --ids tokens, so the 32 generated tokens and --bbench ran on corpus text (fixed afterwards; timings unaffected).

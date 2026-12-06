@@ -329,3 +329,17 @@ Reference: the same Q4 weights expanded to F16 (llama-quantize --allow-requantiz
 | exact (F16 expansion) | 2.2660 | - | - |
 | llama.cpp CPU Q4 | 2.2793 | 0.0183 | 95.16 % |
 (logs/moe/quality/llama-q4-vs-exact.log.) The gate's limits (KLD <= 0.005, top-1 >= 98 %) are tighter than llama.cpp's own distance from exact arithmetic, so "differs from llama.cpp by 0.017-0.021" (step 16) does not show an engine fault. PPL of our paths: decode 2.2869, prefill 2.2938. Our engine's KLD against the exact reference is NOT measured yet (needs a reboot: leaked GPU memory).
+
+### MoE step 18: engine vs the exact-arithmetic reference
+Full 40 layers after a reboot, same corpus and positions as steps 16-17 (765 positions), engine at commit aa615ba (logs/moe/quality/q4e-vs-exact.log).
+| model / path | vs exact: mean KLD | same top-1 | PPL / PPL exact | max KLD |
+|---|---|---|---|---|
+| KUDA decode (fp32-activation GEMV) | 0.0073 | 98.04 % | 1.0092 | 0.20 |
+| KUDA batched prefill (int8 GEMM) | 0.0180 | 95.29 % | 1.0122 | 1.29 |
+| llama.cpp CPU Q4 (step 17) | 0.0183 | 95.16 % | 1.0059 | - |
+- Decode is closer to exact than llama.cpp Q4 on KLD and top-1. Prefill matches llama.cpp Q4 on KLD and top-1 (no error bars computed), with a higher PPL ratio.
+- The int8-activation path is the larger error source in our engine. A multi-vector MTP verify kernel should therefore keep fp32 activations, as decode does.
+- Against exact, with the PROTOCOL.md limits unchanged: decode fails only KLD (0.0073 > 0.005); prefill fails KLD, top-1 and PPL ratio. The gate itself (base = llama.cpp) is unchanged.
+- The llama.cpp-based rows reproduce step 16 exactly (0.0166 / 0.0206).
+- Same run: decode 12.23 tok/s (32 tokens); prefill of the 12-token prompt 29.2 tok/s (after the KLD passes, so warm); lowest MemAvailable 4.14 GiB. Generated ids are the expected counting sequence.
+- After exit MemAvailable was 24.0 GiB (26.45 before the run), Shmem 3.3 GiB: the large leak of steps 13 and 16 did not recur this time. Cause of the difference unknown.

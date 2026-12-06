@@ -1,0 +1,44 @@
+memguard: start, MemAvailable 14.17 GiB, floor 2.5 GiB
+0.00.362.238 W common_fit_params: failed to fit params to free device memory: was unable to fit model into system memory by reducing context, abort
+0.00.612.831 W model has unused tensor blk.40.hc_attn_norm.weight (size = 32768 bytes) -- ignoring
+0.00.612.841 W model has unused tensor blk.40.hc_attn_up.weight (size = 4194304 bytes) -- ignoring
+0.00.612.859 W model has unused tensor blk.40.hc_attn_down_inject.weight (size = 4259840 bytes) -- ignoring
+0.00.612.910 W model has unused tensor blk.40.hc_ffn_norm.weight (size = 32768 bytes) -- ignoring
+0.00.612.914 W model has unused tensor blk.40.hc_ffn_up.weight (size = 4194304 bytes) -- ignoring
+0.00.612.932 W model has unused tensor blk.40.hc_ffn_down_inject.weight (size = 4259840 bytes) -- ignoring
+0.00.613.001 W model has unused tensor blk.40.attn_q.weight (size = 33554432 bytes) -- ignoring
+0.00.613.019 W model has unused tensor blk.40.attn_k.weight (size = 2097152 bytes) -- ignoring
+0.00.613.037 W model has unused tensor blk.40.attn_v.weight (size = 2097152 bytes) -- ignoring
+0.00.613.062 W model has unused tensor blk.40.attn_output.weight (size = 16777216 bytes) -- ignoring
+0.00.613.080 W model has unused tensor blk.40.attn_q_norm.weight (size = 1024 bytes) -- ignoring
+0.00.613.085 W model has unused tensor blk.40.attn_k_norm.weight (size = 1024 bytes) -- ignoring
+0.00.613.089 W model has unused tensor blk.40.indexer.q_proj.weight (size = 2097152 bytes) -- ignoring
+0.00.613.107 W model has unused tensor blk.40.indexer.k_proj.weight (size = 524288 bytes) -- ignoring
+0.00.613.125 W model has unused tensor blk.40.indexer.q_norm.weight (size = 512 bytes) -- ignoring
+0.00.613.130 W model has unused tensor blk.40.indexer.k_norm.weight (size = 512 bytes) -- ignoring
+0.00.613.133 W model has unused tensor blk.40.ffn_gate_inp.weight (size = 2097152 bytes) -- ignoring
+0.00.613.151 W model has unused tensor blk.40.ffn_down_exps.weight (size = 536870912 bytes) -- ignoring
+0.00.613.187 W model has unused tensor blk.40.ffn_gate_exps.weight (size = 536870912 bytes) -- ignoring
+0.00.613.205 W model has unused tensor blk.40.ffn_up_exps.weight (size = 536870912 bytes) -- ignoring
+0.00.613.223 W model has unused tensor blk.40.ffn_gate_inp_shexp.weight (size = 8192 bytes) -- ignoring
+0.00.613.242 W model has unused tensor blk.40.ffn_gate_shexp.weight (size = 2097152 bytes) -- ignoring
+0.00.613.260 W model has unused tensor blk.40.ffn_up_shexp.weight (size = 2097152 bytes) -- ignoring
+0.00.613.278 W model has unused tensor blk.40.ffn_down_shexp.weight (size = 2097152 bytes) -- ignoring
+0.00.613.297 W model has unused tensor blk.40.nextn.eh_proj.weight (size = 16777216 bytes) -- ignoring
+0.00.613.316 W model has unused tensor blk.40.nextn.enorm.weight (size = 8192 bytes) -- ignoring
+0.00.613.321 W model has unused tensor blk.40.nextn.hnorm.weight (size = 32768 bytes) -- ignoring
+0.00.613.326 W model has unused tensor blk.40.nextn.hc_head_norm.weight (size = 32768 bytes) -- ignoring
+0.00.613.330 W model has unused tensor blk.40.nextn.hc_head_down.weight (size = 4194304 bytes) -- ignoring
+0.00.613.348 W model has unused tensor blk.40.nextn.hc_head_up.weight (size = 4194304 bytes) -- ignoring
+0.00.654.704 I cmn          init: llama threadpool init, n_threads = 8
+0.10.182.881 I 
+0.10.187.777 I system_info: n_threads = 8 (n_threads_batch = 8) / 8 | CPU : NEON = 1 | ARM_FMA = 1 | FP16_VA = 1 | DOTPROD = 1 | LLAMAFILE = 1 | OPENMP = 1 | REPACK = 1 | 
+0.10.187.967 I perplexity: saving all logits to logs/moe/quality/kld-exact-512.bin
+0.10.187.988 I perplexity: tokenizing the input ..
+0.10.190.617 I perplexity: tokenization took 2.625 ms
+0.10.190.632 I perplexity: calculating perplexity over 3 chunks, n_ctx=512, batch_size=512, n_seq=1
+1.46.286.300 I perplexity: 95.78 seconds per pass - ETA 4.78 minutes
+[1]1.8929,[2]1.9536,[3]2.2660,
+4.40.475.585 I Final estimate: PPL = 2.2660 +/- 0.16527
+
+memguard: done rc=0, lowest MemAvailable 12.57 GiB

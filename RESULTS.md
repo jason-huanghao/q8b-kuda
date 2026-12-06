@@ -321,3 +321,11 @@ Decode on the full model with the step-14 GEMVs: 12.0 tok/s (32 tokens), median 
 Batched pass of B tokens incl. lm_head at every position (`q4e --bbench`): B=1 155.8 ms (1.90 decode steps), B=2 196.9 (2.40), B=3 229.1 (2.79), B=4 265.8 (3.24), B=8 396.6 (4.83). So verifying 2 tokens costs more than 2 decode steps: MTP on top of the current batched path would be SLOWER than plain decode. It needs dedicated 2-3 vector kernels first (target: verify(2) <= 1.4 decode steps).
 Leak: after this run about 15 GiB of shmem stayed allocated (was 8 GiB after the step-13 run).
 Bug in this run: --kld overwrote the --ids tokens, so the 32 generated tokens and --bbench ran on corpus text (fixed afterwards; timings unaffected).
+
+### MoE step 17: exact-arithmetic reference - llama.cpp Q4 itself fails the gate against it
+Reference: the same Q4 weights expanded to F16 (llama-quantize --allow-requantize F16, 107 GB temporary file, deleted afterwards) run by llama.cpp CPU, so activations are not rounded to int8. Same corpus, n_ctx 512, 3 chunks; saved logits logs/moe/quality/kld-exact-512.bin (380 MB, not in git). F16 itself rounds weights/activations at ~5e-4 relative, so "exact" is approximate at that level.
+| model | PPL | vs exact: mean KLD | same top-1 |
+|---|---|---|---|
+| exact (F16 expansion) | 2.2660 | - | - |
+| llama.cpp CPU Q4 | 2.2793 | 0.0183 | 95.16 % |
+(logs/moe/quality/llama-q4-vs-exact.log.) The gate's limits (KLD <= 0.005, top-1 >= 98 %) are tighter than llama.cpp's own distance from exact arithmetic, so "differs from llama.cpp by 0.017-0.021" (step 16) does not show an engine fault. PPL of our paths: decode 2.2869, prefill 2.2938. Our engine's KLD against the exact reference is NOT measured yet (needs a reboot: leaked GPU memory).

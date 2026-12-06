@@ -1,0 +1,8 @@
+mem guard: MemAvailable 19.03 GiB, need 15.50 + margin 3.00 GiB, floor 1.50 GiB
+loaded layer 7, device 4.87 GiB, 4.7 s
+loaded layer 15, device 8.89 GiB, 8.6 s
+loaded layer 23, device 12.91 GiB, 12.5 s
+loaded layer 27, device 14.91 GiB, 14.5 s
+kuda-vk: submit/wait failed rc=-4 (batch of 567 launches; last kernels: router_topk q4k_moe_gemv q8_0p_gemv moe_act q5k_moe_gemv q8_0p_gemv_s2 moe_combine hc_combine)
+/home/radxa/q8b-kuda/moe/engine/q4e.c:254 unspecified launch failure (719)
+streamed expert layers: 0 of 28; device bytes 14.91 GiB; load 14.5 s

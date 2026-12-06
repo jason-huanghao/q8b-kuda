@@ -60,10 +60,11 @@ struct vk_ctx {
     struct vk_alloc dummy;     /* target for NULL pointer params (mirrors q8b's uniform canvas) */
     const char *pending_names[MAX_BATCH];
     uint32_t pending_g[MAX_BATCH];
+    uint32_t pending_s[MAX_BATCH];   /* last scalar param (K for the GEMV family): separates shapes in KUDA_VK_PROF */
     /* KUDA_VK_PROF=1: per-kernel GPU time from timestamp queries + host/GPU time split */
     VkQueryPool qp;
     uint32_t nq;
-    struct { const char *name; uint32_t g; double ns; uint64_t n; } ks[160];
+    struct { const char *name; uint32_t g, s; double ns; uint64_t n; } ks[160];
     int nks;
     double gpu_span_ns, wait_s, gap_s, last_end;
     uint64_t nflush, nlaunch;
@@ -277,8 +278,8 @@ static CUresult flush(struct vk_ctx *c)
             c->gpu_span_ns += (double)(ts[c->nq - 1] - ts[0]) * G.ts_period_ns;
             for (uint32_t i = 0; i < n && 2 * i + 1 < c->nq; i++) {
                 const char *nm = c->pending_names[i]; int k;
-                for (k = 0; k < c->nks && !(c->ks[k].name == nm && c->ks[k].g == c->pending_g[i]); k++) ;
-                if (k == c->nks && c->nks < 160) { c->ks[k].name = nm; c->ks[k].g = c->pending_g[i]; c->nks++; }
+                for (k = 0; k < c->nks && !(c->ks[k].name == nm && c->ks[k].g == c->pending_g[i] && c->ks[k].s == c->pending_s[i]); k++) ;
+                if (k == c->nks && c->nks < 160) { c->ks[k].name = nm; c->ks[k].g = c->pending_g[i]; c->ks[k].s = c->pending_s[i]; c->nks++; }
                 if (k < 160) { c->ks[k].ns += (double)(ts[2 * i + 1] - ts[2 * i]) * G.ts_period_ns; c->ks[k].n++; }
             }
         }
@@ -327,7 +328,7 @@ static CUresult vk_ctx_destroy(CUcontext ctx)
         for (int pass = 0; pass < c->nks; pass++) {   /* selection sort by total ns */
             int b = pass; for (int k = pass + 1; k < c->nks; k++) if (c->ks[k].ns > c->ks[b].ns) b = k;
             typeof(c->ks[0]) t = c->ks[pass]; c->ks[pass] = c->ks[b]; c->ks[b] = t;
-            fprintf(stderr, "kuda-vk PROF kernel %-30s g=%-6u n=%-6llu total=%9.2f ms  avg=%8.2f us  %5.1f%%\n", c->ks[pass].name, c->ks[pass].g,
+            fprintf(stderr, "kuda-vk PROF kernel %-30s g=%-6u s=%-6u n=%-6llu total=%9.2f ms  avg=%8.2f us  %5.1f%%\n", c->ks[pass].name, c->ks[pass].g, c->ks[pass].s,
                     (unsigned long long)c->ks[pass].n, c->ks[pass].ns * 1e-6, c->ks[pass].ns / c->ks[pass].n * 1e-3, 100.0 * c->ks[pass].ns / sum);
         }
     }
@@ -557,6 +558,7 @@ static CUresult vk_launch(CUcontext ctx, CUfunction f, const struct kuda_launch_
     VkMemoryBarrier mb = { VK_STRUCTURE_TYPE_MEMORY_BARRIER, 0, VK_ACCESS_SHADER_WRITE_BIT, VK_ACCESS_SHADER_READ_BIT | VK_ACCESS_SHADER_WRITE_BIT };
     vkCmdPipelineBarrier(c->cb, VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT, VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT, 0, 1, &mb, 0, 0, 0, 0);
     c->pending_g[c->npending] = groups[0];
+    c->pending_s[c->npending] = r->scalar_count ? read32(push, r->scalars[r->scalar_count - 1].push_off) : 0;
     c->pending_names[c->npending++] = f->kernel->name;
     if (G.sync_each || c->npending >= MAX_BATCH) {
         CUresult fr = flush(c);

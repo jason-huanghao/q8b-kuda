@@ -153,3 +153,16 @@ Negative/neutral results (kept for the record): buffer_reference_align 16 on wei
 | decode 16 tok | 13.34 tok/s | **16.70 tok/s** (16.63-16.79) | 15.85 |
 | decode 96 tok | 13.18 tok/s | **16.46 tok/s** (16.45-16.48) | 15.59 |
 Correctness after changes: teacher-forced top-1 identical to pre-optimization KUDA at 128/128 positions on all 3 prompts; max|dlogit| vs pre-opt 3.7e-5; vs fp64 reference 2.4e-5/3.0e-5/8.6e-6 (prompt2 k=0/7/15); llm --selftest 508 pass / 14 fail with the IDENTICAL failing set as the untuned Turnip run (logs/phase4-selftest-vk-turnip-tuned.log); greedy ids with batched prefill identical to unbatched on 3 prompts x 128 tokens. GPU events during all tuned-image runs: 0.
+
+### Optimization round 1 — remaining profile (tuned image, KUDA_VK_PROF with K as shape key; logs/compare/prof-tuned.err)
+| kernel / shape | time per call | effective GB/s |
+|---|---|---|
+| q4k_gemv3 gate+up (K=2560, 28 MB) | 601 us | ~46.7 |
+| q4k_gemv3 qkv / q+k | 200 / 169 us | ~44 / ~43.6 |
+| q4k_gemv o_proj (K=4096, 5.9 MB) | 128 us | ~46 |
+| **q4k_gemv down (K=9728, 14.0 MB)** | **472 us** | **~29.6 (outlier)** |
+| q6k_gemv down (K=9728, 20.4 MB) | 438 us | ~46.6 |
+| q6k_gemv lm_head | 6.10 ms | ~52 |
+Q4_K down at K=9728 stays at 472-505 us for every R/ksplit tried (R=4/8/16, ksplit=1/2); o_proj reacts to ksplit (187 -> 128 us). So the long-K Q4_K kernel is the one remaining outlier (~3 ms/step, ~5% decode); hypothesis (NOT tested): x (K floats, 38 KB at K=9728) no longer fits the per-SP cache and is re-read from L2 for every block; a fix would stage x chunks in shared memory (kernel rewrite, not a generator parameter).
+Long context: 1900-token greedy decode averaged 12.13 tok/s tuned vs 10.25 untuned (same token sequence, hash ea3578483d68 identical); the attention kernel grows with context and is the next lever for long outputs.
+Tuned-image soak: 4 x 1900 tokens, 0 GPU events, ids hash identical to the pre-optimization soak (logs/phase6-soak-tuned.log).

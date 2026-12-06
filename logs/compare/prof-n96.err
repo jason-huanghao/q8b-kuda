@@ -1,0 +1,11 @@
+kuda-vk PROF: flushes=115 launches=48032 | sum(kernel)=8449.0 ms  gpu_span=8487.2 ms  submit+wait=8770.5 ms  host_gap=35.6 ms
+kuda-vk PROF kernel q4k_gemv3                          n=8280     total=  4927.51 ms  avg=  595.11 us   58.3%
+kuda-vk PROF kernel q6k_gemv                           n=4236     total=  1659.15 ms  avg=  391.68 us   19.6%
+kuda-vk PROF kernel q4k_gemv                           n=6210     total=  1508.42 ms  avg=  242.90 us   17.9%
+kuda-vk PROF kernel attention_decode_gqa               n=4140     total=   187.52 ms  avg=   45.29 us    2.2%
+kuda-vk PROF kernel add_rmsnorm                        n=8280     total=    93.41 ms  avg=   11.28 us    1.1%
+kuda-vk PROF kernel rmsnorm                            n=8395     total=    32.84 ms  avg=    3.91 us    0.4%
+kuda-vk PROF kernel silu_mul                           n=4140     total=    15.67 ms  avg=    3.78 us    0.2%
+kuda-vk PROF kernel rope_qk                            n=4140     total=    15.37 ms  avg=    3.71 us    0.2%
+kuda-vk PROF kernel argmax_f32                         n=96       total=     7.89 ms  avg=   82.18 us    0.1%
+kuda-vk PROF kernel q6k_row                            n=115      total=     1.24 ms  avg=   10.76 us    0.0%

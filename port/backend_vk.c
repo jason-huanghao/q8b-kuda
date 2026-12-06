@@ -19,6 +19,8 @@
 #include <string.h>
 #include <time.h>
 
+static double now_s(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return t.tv_sec + t.tv_nsec * 1e-9; }
+
 #define MAX_BATCH 4096u
 #define ALLOC_ALIGN 256u
 
@@ -40,7 +42,8 @@ struct vk_global {
     VkPhysicalDeviceMemoryProperties mp;
     char name[256];
     uint64_t heap_bytes;
-    int nocheck, sync_each, validate;
+    int nocheck, sync_each, validate, prof;
+    double ts_period_ns;
     PFN_vkGetBufferDeviceAddress get_addr;
 } G;
 
@@ -56,6 +59,14 @@ struct vk_ctx {
     VkPipeline bound;
     struct vk_alloc dummy;     /* target for NULL pointer params (mirrors q8b's uniform canvas) */
     const char *pending_names[MAX_BATCH];
+    uint32_t pending_g[MAX_BATCH];
+    /* KUDA_VK_PROF=1: per-kernel GPU time from timestamp queries + host/GPU time split */
+    VkQueryPool qp;
+    uint32_t nq;
+    struct { const char *name; uint32_t g; double ns; uint64_t n; } ks[160];
+    int nks;
+    double gpu_span_ns, wait_s, gap_s, last_end;
+    uint64_t nflush, nlaunch;
 };
 
 struct vk_mod {
@@ -79,6 +90,7 @@ static int vk_probe(void)
     G.validate = env("KUDA_VK_VALIDATE") != NULL;
     G.nocheck = env("KUDA_VK_NOCHECK") != NULL;
     G.sync_each = env("KUDA_VK_SYNC") != NULL;
+    G.prof = env("KUDA_VK_PROF") != NULL;
     const char *layers[1] = { "VK_LAYER_KHRONOS_validation" };
     VkApplicationInfo ai = { VK_STRUCTURE_TYPE_APPLICATION_INFO, 0, "kuda-vk", 1, "kuda", 1, VK_API_VERSION_1_2 };
     VkInstanceCreateInfo ici = { VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO, 0, 0, &ai, G.validate ? 1u : 0u, layers };
@@ -252,9 +264,25 @@ static CUresult flush(struct vk_ctx *c)
     c->bound = VK_NULL_HANDLE;
     VK_OK(vkEndCommandBuffer(c->cb));
     VkSubmitInfo si = { VK_STRUCTURE_TYPE_SUBMIT_INFO, 0, 0, 0, 0, 1, &c->cb };
+    double t0 = G.prof ? now_s() : 0;
     VkResult r = vkQueueSubmit(G.q, 1, &si, c->fence);
     if (r == VK_SUCCESS)
         r = vkWaitForFences(G.dev, 1, &c->fence, VK_TRUE, ~0ull);
+    if (G.prof && r == VK_SUCCESS) {
+        double t1 = now_s();
+        if (c->last_end > 0) c->gap_s += t0 - c->last_end;
+        c->wait_s += t1 - t0; c->last_end = t1; c->nflush++; c->nlaunch += n;
+        static uint64_t ts[2 * MAX_BATCH];
+        if (c->nq && vkGetQueryPoolResults(G.dev, c->qp, 0, c->nq, sizeof ts, ts, 8, VK_QUERY_RESULT_64_BIT | VK_QUERY_RESULT_WAIT_BIT) == VK_SUCCESS) {
+            c->gpu_span_ns += (double)(ts[c->nq - 1] - ts[0]) * G.ts_period_ns;
+            for (uint32_t i = 0; i < n && 2 * i + 1 < c->nq; i++) {
+                const char *nm = c->pending_names[i]; int k;
+                for (k = 0; k < c->nks && !(c->ks[k].name == nm && c->ks[k].g == c->pending_g[i]); k++) ;
+                if (k == c->nks && c->nks < 160) { c->ks[k].name = nm; c->ks[k].g = c->pending_g[i]; c->nks++; }
+                if (k < 160) { c->ks[k].ns += (double)(ts[2 * i + 1] - ts[2 * i]) * G.ts_period_ns; c->ks[k].n++; }
+            }
+        }
+    }
     if (r != VK_SUCCESS) {
         fprintf(stderr, "kuda-vk: submit/wait failed rc=%d (batch of %u launches; last kernels:", (int)r, n);
         for (uint32_t i = n > 8 ? n - 8 : 0; i < n; i++) fprintf(stderr, " %s", c->pending_names[i]);
@@ -278,6 +306,12 @@ static CUresult vk_ctx_create(CUcontext ctx)
         vkDestroyCommandPool(G.dev, c->pool, 0); free(c); return KUDA_ERROR_UNKNOWN;
     }
     if (raw_alloc(&c->dummy, 256) != KUDA_SUCCESS) { vkDestroyCommandPool(G.dev, c->pool, 0); free(c); return KUDA_ERROR_OUT_OF_MEMORY; }
+    if (G.prof) {
+        VkPhysicalDeviceProperties pp; vkGetPhysicalDeviceProperties(G.pd, &pp);
+        G.ts_period_ns = pp.limits.timestampPeriod;
+        VkQueryPoolCreateInfo qi = { VK_STRUCTURE_TYPE_QUERY_POOL_CREATE_INFO, 0, 0, VK_QUERY_TYPE_TIMESTAMP, 2 * MAX_BATCH };
+        if (vkCreateQueryPool(G.dev, &qi, 0, &c->qp) != VK_SUCCESS) { G.prof = 0; fprintf(stderr, "kuda-vk: prof query pool failed\n"); }
+    }
     ctx->be_priv = c;
     return KUDA_SUCCESS;
 }
@@ -286,6 +320,17 @@ static CUresult vk_ctx_destroy(CUcontext ctx)
 {
     struct vk_ctx *c = ctx->be_priv;
     flush(c);
+    if (G.prof) {
+        double sum = 0; for (int k = 0; k < c->nks; k++) sum += c->ks[k].ns;
+        fprintf(stderr, "kuda-vk PROF: flushes=%llu launches=%llu | sum(kernel)=%.1f ms  gpu_span=%.1f ms  submit+wait=%.1f ms  host_gap=%.1f ms\n",
+                (unsigned long long)c->nflush, (unsigned long long)c->nlaunch, sum * 1e-6, c->gpu_span_ns * 1e-6, c->wait_s * 1e3, c->gap_s * 1e3);
+        for (int pass = 0; pass < c->nks; pass++) {   /* selection sort by total ns */
+            int b = pass; for (int k = pass + 1; k < c->nks; k++) if (c->ks[k].ns > c->ks[b].ns) b = k;
+            typeof(c->ks[0]) t = c->ks[pass]; c->ks[pass] = c->ks[b]; c->ks[b] = t;
+            fprintf(stderr, "kuda-vk PROF kernel %-30s g=%-6u n=%-6llu total=%9.2f ms  avg=%8.2f us  %5.1f%%\n", c->ks[pass].name, c->ks[pass].g,
+                    (unsigned long long)c->ks[pass].n, c->ks[pass].ns * 1e-6, c->ks[pass].ns / c->ks[pass].n * 1e-3, 100.0 * c->ks[pass].ns / sum);
+        }
+    }
     for (size_t i = 0; i < c->nallocs; i++) raw_free(&c->allocs[i]);
     raw_free(&c->dummy);
     vkDestroyFence(G.dev, c->fence, 0);
@@ -502,12 +547,16 @@ static CUresult vk_launch(CUcontext ctx, CUfunction f, const struct kuda_launch_
         VkCommandBufferBeginInfo bi = { VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO, 0, VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT };
         VK_OK(vkBeginCommandBuffer(c->cb, &bi));
         c->recording = 1;
+        if (G.prof) { vkCmdResetQueryPool(c->cb, c->qp, 0, 2 * MAX_BATCH); c->nq = 0; }
     }
     if (c->bound != vm->pipe[idx]) { vkCmdBindPipeline(c->cb, VK_PIPELINE_BIND_POINT_COMPUTE, vm->pipe[idx]); c->bound = vm->pipe[idx]; }
     if (r->push_bytes) vkCmdPushConstants(c->cb, vm->pl[idx], VK_SHADER_STAGE_COMPUTE_BIT, 0, r->push_bytes, push);
+    if (G.prof) vkCmdWriteTimestamp(c->cb, VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT, c->qp, c->nq++);
     vkCmdDispatch(c->cb, groups[0], groups[1], groups[2]);
+    if (G.prof) vkCmdWriteTimestamp(c->cb, VK_PIPELINE_STAGE_BOTTOM_OF_PIPE_BIT, c->qp, c->nq++);
     VkMemoryBarrier mb = { VK_STRUCTURE_TYPE_MEMORY_BARRIER, 0, VK_ACCESS_SHADER_WRITE_BIT, VK_ACCESS_SHADER_READ_BIT | VK_ACCESS_SHADER_WRITE_BIT };
     vkCmdPipelineBarrier(c->cb, VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT, VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT, 0, 1, &mb, 0, 0, 0, 0);
+    c->pending_g[c->npending] = groups[0];
     c->pending_names[c->npending++] = f->kernel->name;
     if (G.sync_each || c->npending >= MAX_BATCH) {
         CUresult fr = flush(c);

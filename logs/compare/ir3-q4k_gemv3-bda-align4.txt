@@ -1,0 +1,3341 @@
+MESA: info: ----------------------
+MESA: info: shader: MESA_SHADER_VERTEX
+MESA: info: name: blit vs
+MESA: info: internal: true
+MESA: info: max_subgroup_size: 128
+MESA: info: min_subgroup_size: 1
+MESA: info: outputs: 2
+MESA: info: decl_var shader_out INTERP_MODE_SMOOTH none vec4 VARYING_SLOT_POS (VARYING_SLOT_POS.xyzw, 0, 0)
+MESA: info: decl_var shader_out INTERP_MODE_SMOOTH none vec3 VARYING_SLOT_VAR0 (VARYING_SLOT_VAR0.xyz, 1, 0)
+MESA: info: decl_function main () (entrypoint)
+MESA: info: 
+MESA: info: impl main {
+MESA: info:     block b0:   // preds:
+MESA: info:     32     %0 = load_const (0x00000000)
+MESA: info:     32x2   %1 = @load_const_ir3 (%0 (0x0)) (base=0)
+MESA: info:     32     %2 = load_const (0x00000000)
+MESA: info:     32x2   %3 = @load_const_ir3 (%2 (0x0)) (base=4)
+MESA: info:     32     %4 = @load_vertex_id
+MESA: info:     32     %5 = load_const (0x00000000)
+MESA: info:     1      %6 = ine %4, %5 (0x0)
+MESA: info:     32x2   %7 = bcsel %6.xx, %3, %1
+MESA: info:     32     %8 = mov %7.x
+MESA: info:     32     %9 = mov %7.y
+MESA: info:     32    %10 = load_const (0x00000000 = 0.000000)
+MESA: info:     32    %11 = load_const (0x3f800000 = 1.000000)
+MESA: info:     32x4  %12 = vec4 %8, %9, %10 (0x0), %11 (0x3f800000)
+MESA: info:     32    %13 = deref_var &VARYING_SLOT_POS (shader_out vec4)
+MESA: info:                 @store_deref (%13, %12) (wrmask=xyzw, access=none)
+MESA: info:     32    %14 = load_const (0x00000000)
+MESA: info:     32x2  %15 = @load_const_ir3 (%14 (0x0)) (base=2)
+MESA: info:     32    %16 = load_const (0x00000000)
+MESA: info:     32x2  %17 = @load_const_ir3 (%16 (0x0)) (base=6)
+MESA: info:     32    %18 = load_const (0x00000000)
+MESA: info:     32    %19 = @load_const_ir3 (%18 (0x0)) (base=16)
+MESA: info:     32    %20 = load_const (0x00000000)
+MESA: info:     1     %21 = ine %4, %20 (0x0)
+MESA: info:     32x2  %22 = bcsel %21.xx, %17, %15
+MESA: info:     32    %23 = mov %22.x
+MESA: info:     32    %24 = mov %22.y
+MESA: info:     32x3  %25 = vec3 %23, %24, %19
+MESA: info:     32    %26 = deref_var &VARYING_SLOT_VAR0 (shader_out vec3)
+MESA: info:                 @store_deref (%26, %25) (wrmask=xyz, access=none)
+MESA: info:                 // succs: b1
+MESA: info:     block b1:
+MESA: info: }
+MESA: info: 
+MESA: info: ----------------------
+MESA: info: ----------------------
+MESA: info: shader: MESA_SHADER_VERTEX
+MESA: info: name: blit vs
+MESA: info: internal: true
+MESA: info: max_subgroup_size: 128
+MESA: info: min_subgroup_size: 1
+MESA: info: flrp_lowered: true
+MESA: info: outputs: 2
+MESA: info: decl_var shader_out INTERP_MODE_SMOOTH none vec4 VARYING_SLOT_POS (VARYING_SLOT_POS.xyzw, 0, 0)
+MESA: info: decl_var shader_out INTERP_MODE_SMOOTH none vec3 VARYING_SLOT_VAR0 (VARYING_SLOT_VAR0.xyz, 1, 0)
+MESA: info: decl_function main () (entrypoint)
+MESA: info: 
+MESA: info: impl main {
+MESA: info:     block b0:   // preds:
+MESA: info:     32     %0 = load_const (0x00000000 = 0.000000)
+MESA: info:     32x4   %1 = @load_const_ir3 (%0 (0x0)) (base=0)
+MESA: info:     32x4   %3 = @load_const_ir3 (%0 (0x0)) (base=4)
+MESA: info:     32     %4 = @load_vertex_id
+MESA: info:     1      %6 = ine %4, %0 (0x0)
+MESA: info:     32    %27 = bcsel %6, %3.x, %1.x
+MESA: info:     32    %28 = bcsel %6, %3.y, %1.y
+MESA: info:     32    %11 = load_const (0x3f800000 = 1.000000)
+MESA: info:     32x4  %12 = vec4 %27, %28, %0 (0x0), %11 (0x3f800000)
+MESA: info:     32    %13 = deref_var &VARYING_SLOT_POS (shader_out vec4)
+MESA: info:                 @store_deref (%13, %12) (wrmask=xyzw, access=none)
+MESA: info:     32    %19 = @load_const_ir3 (%0 (0x0)) (base=16)
+MESA: info:     32    %30 = bcsel %6, %3.z, %1.z
+MESA: info:     32    %31 = bcsel %6, %3.w, %1.w
+MESA: info:     32x3  %25 = vec3 %30, %31, %19
+MESA: info:     32    %26 = deref_var &VARYING_SLOT_VAR0 (shader_out vec3)
+MESA: info:                 @store_deref (%26, %25) (wrmask=xyz, access=none)
+MESA: info:                 // succs: b1
+MESA: info:     block b1:
+MESA: info: }
+MESA: info: 
+MESA: info: ----------------------
+MESA: info: dump nir1: type=0
+MESA: info: shader: MESA_SHADER_VERTEX
+MESA: info: name: blit vs
+MESA: info: internal: true
+MESA: info: max_subgroup_size: 128
+MESA: info: min_subgroup_size: 1
+MESA: info: flrp_lowered: true
+MESA: info: io_lowered: true
+MESA: info: outputs: 2
+MESA: info: decl_function main () (entrypoint)
+MESA: info: 
+MESA: info: impl main {
+MESA: info:     block b0:   // preds:
+MESA: info:     32     %0 = load_const (0x00000000 = 0.000000)
+MESA: info:     32x4   %1 = @load_const_ir3 (%0 (0x0)) (base=0)
+MESA: info:     32x4   %3 = @load_const_ir3 (%0 (0x0)) (base=4)
+MESA: info:     32     %4 = @load_vertex_id
+MESA: info:     1      %6 = ine %4, %0 (0x0)
+MESA: info:     32    %27 = bcsel %6, %3.x, %1.x
+MESA: info:     32    %28 = bcsel %6, %3.y, %1.y
+MESA: info:     32    %11 = load_const (0x3f800000 = 1.000000)
+MESA: info:     32x4  %12 = vec4 %27, %28, %0 (0x0), %11 (0x3f800000)
+MESA: info:                 @store_output (%12, %0 (0x0)) (base=0, range=1, wrmask=xyzw, component=0, src_type=float32, io location=VARYING_SLOT_POS slots=1, xfb())  // VARYING_SLOT_POS
+MESA: info:     32    %19 = @load_const_ir3 (%0 (0x0)) (base=16)
+MESA: info:     32    %30 = bcsel %6, %3.z, %1.z
+MESA: info:     32    %31 = bcsel %6, %3.w, %1.w
+MESA: info:     32x3  %25 = vec3 %30, %31, %19
+MESA: info:                 @store_output (%25, %0 (0x0)) (base=1, range=1, wrmask=xyz, component=0, src_type=float32, io location=VARYING_SLOT_VAR0 slots=1, xfb())  // VARYING_SLOT_VAR0
+MESA: info:                 // succs: b1
+MESA: info:     block b1:
+MESA: info: }
+MESA: info: 
+MESA: info: ----------------------
+MESA: info: shader: MESA_SHADER_VERTEX
+MESA: info: name: blit vs
+MESA: info: internal: true
+MESA: info: max_subgroup_size: 128
+MESA: info: min_subgroup_size: 1
+MESA: info: flrp_lowered: true
+MESA: info: io_lowered: true
+MESA: info: outputs: 2
+MESA: info: decl_function main () (entrypoint)
+MESA: info: 
+MESA: info: impl main {
+MESA: info:     block b0:   // preds:
+MESA: info:     32     %0 = load_const (0x00000000 = 0.000000)
+MESA: info:     32x4   %1 = @load_const_ir3 (%0 (0x0)) (base=0)
+MESA: info:     32x4   %2 = @load_const_ir3 (%0 (0x0)) (base=4)
+MESA: info:     32     %3 = @load_vertex_id
+MESA: info:     1      %4 = ine %3, %0 (0x0)
+MESA: info:     32     %5 = bcsel %4, %2.x, %1.x
+MESA: info:     32     %6 = bcsel %4, %2.y, %1.y
+MESA: info:     32     %7 = load_const (0x3f800000 = 1.000000)
+MESA: info:     32x4   %8 = vec4 %5, %6, %0 (0x0), %7 (0x3f800000)
+MESA: info:                 @store_output (%8, %0 (0x0)) (base=0, range=1, wrmask=xyzw, component=0, src_type=float32, io location=VARYING_SLOT_POS slots=1, xfb())  // VARYING_SLOT_POS
+MESA: info:     32     %9 = @load_const_ir3 (%0 (0x0)) (base=16)
+MESA: info:     32    %10 = bcsel %4, %2.z, %1.z
+MESA: info:     32    %11 = bcsel %4, %2.w, %1.w
+MESA: info:     32x3  %12 = vec3 %10, %11, %9
+MESA: info:                 @store_output (%12, %0 (0x0)) (base=1, range=1, wrmask=xyz, component=0, src_type=float32, io location=VARYING_SLOT_VAR0 slots=1, xfb())  // VARYING_SLOT_VAR0
+MESA: info:                 // succs: b1
+MESA: info:     block b1:
+MESA: info: }
+MESA: info: 
+MESA: info: ----------------------
+MESA: info: ----------------------
+MESA: info: shader: MESA_SHADER_VERTEX
+MESA: info: name: blit vs
+MESA: info: internal: true
+MESA: info: max_subgroup_size: 128
+MESA: info: min_subgroup_size: 1
+MESA: info: flrp_lowered: true
+MESA: info: io_lowered: true
+MESA: info: outputs: 2
+MESA: info: decl_function main () (entrypoint)
+MESA: info: 
+MESA: info: impl main {
+MESA: info:     block b0:   // preds:
+MESA: info:     32     %0 = load_const (0x00000000 = 0.000000)
+MESA: info:     32x4   %1 = @load_const_ir3 (%0 (0x0)) (base=0)
+MESA: info:     32x4   %2 = @load_const_ir3 (%0 (0x0)) (base=4)
+MESA: info:     32     %3 = @load_vertex_id
+MESA: info:     32    %16 = icsel_eqz %3, %1.x, %2.x
+MESA: info:     32    %15 = icsel_eqz %3, %1.y, %2.y
+MESA: info:     32     %7 = load_const (0x3f800000 = 1.000000 = 1065353216)
+MESA: info:     32x4   %8 = vec4 %16, %15, %0 (0x0), %7 (0x3f800000)
+MESA: info:                 @store_output (%8, %0 (0x0)) (base=0, range=1, wrmask=xyzw, component=0, src_type=float32, io location=VARYING_SLOT_POS slots=1, xfb())  // VARYING_SLOT_POS
+MESA: info:     32     %9 = @load_const_ir3 (%0 (0x0)) (base=16)
+MESA: info:     32    %14 = icsel_eqz %3, %1.z, %2.z
+MESA: info:     32    %13 = icsel_eqz %3, %1.w, %2.w
+MESA: info:     32x3  %12 = vec3 %14, %13, %9
+MESA: info:                 @store_output (%12, %0 (0x0)) (base=1, range=1, wrmask=xyz, component=0, src_type=float32, io location=VARYING_SLOT_VAR0 slots=1, xfb())  // VARYING_SLOT_VAR0
+MESA: info:                 // succs: b1
+MESA: info:     block b1:
+MESA: info: }
+MESA: info: 
+MESA: info: ----------------------
+MESA: info: ----------------------
+MESA: info: shader: MESA_SHADER_VERTEX
+MESA: info: name: blit vs
+MESA: info: internal: true
+MESA: info: max_subgroup_size: 128
+MESA: info: min_subgroup_size: 1
+MESA: info: flrp_lowered: true
+MESA: info: io_lowered: true
+MESA: info: outputs: 2
+MESA: info: decl_function main () (entrypoint)
+MESA: info: 
+MESA: info: impl main {
+MESA: info:     block b0:   // preds:
+MESA: info:     32     %0 = load_const (0x00000000 = 0.000000)
+MESA: info:     32x4   %1 = @load_const_ir3 (%0 (0x0)) (base=0)
+MESA: info:     32x4   %2 = @load_const_ir3 (%0 (0x0)) (base=4)
+MESA: info:     32     %3 = @load_vertex_id
+MESA: info:     1      %4 = ine %3, %0 (0x0)
+MESA: info:     32     %5 = bcsel %4, %2.x, %1.x
+MESA: info:     32     %6 = bcsel %4, %2.y, %1.y
+MESA: info:     32     %7 = load_const (0x3f800000 = 1.000000)
+MESA: info:     32x4   %8 = vec4 %5, %6, %0 (0x0), %7 (0x3f800000)
+MESA: info:                 @store_output (%8, %0 (0x0)) (base=0, range=1, wrmask=xyzw, component=0, src_type=float32, io location=VARYING_SLOT_POS slots=1, xfb())  // VARYING_SLOT_POS
+MESA: info:     32     %9 = @load_const_ir3 (%0 (0x0)) (base=16)
+MESA: info:     32    %10 = bcsel %4, %2.z, %1.z
+MESA: info:     32    %11 = bcsel %4, %2.w, %1.w
+MESA: info:     32x3  %12 = vec3 %10, %11, %9
+MESA: info:                 @store_output (%12, %0 (0x0)) (base=1, range=1, wrmask=xyz, component=0, src_type=float32, io location=VARYING_SLOT_VAR0 slots=1, xfb())  // VARYING_SLOT_VAR0
+MESA: info:                 // succs: b1
+MESA: info:     block b1:
+MESA: info: }
+MESA: info: 
+MESA: info: ----------------------
+MESA: info: ----------------------
+MESA: info: shader: MESA_SHADER_VERTEX
+MESA: info: name: blit vs
+MESA: info: internal: true
+MESA: info: outputs_written: 0
+MESA: info: system_values_read: 0x00000000'00000000'00000000'00000200
+MESA: info: max_subgroup_size: 128
+MESA: info: min_subgroup_size: 1
+MESA: info: bit_sizes_int: 0x21
+MESA: info: flrp_lowered: true
+MESA: info: io_lowered: true
+MESA: info: outputs: 2
+MESA: info: decl_function main () (entrypoint)
+MESA: info: 
+MESA: info: impl main {
+MESA: info:     block b0:   // preds:
+MESA: info:     32     %0 = load_const (0x00000000 = 0.000000)
+MESA: info:     32x4   %1 = @load_const_ir3 (%0 (0x0)) (base=0)
+MESA: info:     32x4   %2 = @load_const_ir3 (%0 (0x0)) (base=4)
+MESA: info:     32     %3 = @load_vertex_id
+MESA: info:     32    %14 = icsel_eqz %3, %1.x, %2.x
+MESA: info:     32    %13 = icsel_eqz %3, %1.y, %2.y
+MESA: info:     32     %7 = load_const (0x3f800000 = 1.000000 = 1065353216)
+MESA: info:     32x4   %8 = vec4 %14, %13, %0 (0x0), %7 (0x3f800000)
+MESA: info:                 @store_output (%8, %0 (0x0)) (base=0, range=1, wrmask=xyzw, component=0, src_type=float32, io location=VARYING_SLOT_POS slots=1, xfb())  // VARYING_SLOT_POS
+MESA: info:                 // succs: b1
+MESA: info:     block b1:
+MESA: info: }
+MESA: info: 
+MESA: info: ----------------------
+MESA: info: ----------------------
+MESA: info: shader: MESA_SHADER_VERTEX
+MESA: info: name: multi blit vs
+MESA: info: internal: true
+MESA: info: num_ubos: 1
+MESA: info: max_subgroup_size: 128
+MESA: info: min_subgroup_size: 1
+MESA: info: outputs: 2
+MESA: info: decl_var shader_out INTERP_MODE_SMOOTH none vec4 VARYING_SLOT_POS (VARYING_SLOT_POS.xyzw, 0, 0)
+MESA: info: decl_var shader_out INTERP_MODE_SMOOTH none vec3 VARYING_SLOT_VAR0 (VARYING_SLOT_VAR0.xyz, 1, 0)
+MESA: info: decl_function main () (entrypoint)
+MESA: info: 
+MESA: info: impl main {
+MESA: info:     block b0:   // preds:
+MESA: info:     32     %0 = @load_vertex_id
+MESA: info:     32     %1 = load_const (0x00000000 = 0.000000)
+MESA: info:     32     %2 = load_const (0x00000004)
+MESA: info:     32     %3 = ishl %0, %2 (0x4)
+MESA: info:     32x4   %4 = @load_ubo (%1 (0x0), %3) (access=none, align_mul=16, align_offset=0, range_base=0, range=65536)
+MESA: info:     32x2   %5 = mov %4.xy
+MESA: info:     32x2   %6 = mov %4.zw
+MESA: info:     32     %7 = mov %5.x
+MESA: info:     32     %8 = mov %5.y
+MESA: info:     32     %9 = load_const (0x00000000 = 0.000000)
+MESA: info:     32    %10 = load_const (0x3f800000 = 1.000000)
+MESA: info:     32x4  %11 = vec4 %7, %8, %9 (0x0), %10 (0x3f800000)
+MESA: info:     32    %12 = deref_var &VARYING_SLOT_POS (shader_out vec4)
+MESA: info:                 @store_deref (%12, %11) (wrmask=xyzw, access=none)
+MESA: info:     32    %13 = mov %6.x
+MESA: info:     32    %14 = mov %6.y
+MESA: info:     32    %15 = load_const (0x00000000 = 0.000000)
+MESA: info:     32x3  %16 = vec3 %13, %14, %15 (0x0)
+MESA: info:     32    %17 = deref_var &VARYING_SLOT_VAR0 (shader_out vec3)
+MESA: info:                 @store_deref (%17, %16) (wrmask=xyz, access=none)
+MESA: info:                 // succs: b1
+MESA: info:     block b1:
+MESA: info: }
+MESA: info: 
+MESA: info: ----------------------
+MESA: info: ----------------------
+MESA: info: shader: MESA_SHADER_VERTEX
+MESA: info: name: multi blit vs
+MESA: info: internal: true
+MESA: info: num_ubos: 1
+MESA: info: max_subgroup_size: 128
+MESA: info: min_subgroup_size: 1
+MESA: info: flrp_lowered: true
+MESA: info: outputs: 2
+MESA: info: decl_var shader_out INTERP_MODE_SMOOTH none vec4 VARYING_SLOT_POS (VARYING_SLOT_POS.xyzw, 0, 0)
+MESA: info: decl_var shader_out INTERP_MODE_SMOOTH none vec3 VARYING_SLOT_VAR0 (VARYING_SLOT_VAR0.xyz, 1, 0)
+MESA: info: decl_function main () (entrypoint)
+MESA: info: 
+MESA: info: impl main {
+MESA: info:     block b0:   // preds:
+MESA: info:     32     %0 = @load_vertex_id
+MESA: info:     32     %1 = load_const (0x00000000 = 0.000000)
+MESA: info:     32     %2 = load_const (0x00000004)
+MESA: info:     32     %3 = ishl %0, %2 (0x4)
+MESA: info:     32x4   %4 = @load_ubo (%1 (0.000000), %3) (access=none, align_mul=16, align_offset=0, range_base=0, range=65536)
+MESA: info:     32    %10 = load_const (0x3f800000 = 1.000000)
+MESA: info:     32x4  %11 = vec4 %4.x, %4.y, %1 (0x0), %10 (0x3f800000)
+MESA: info:     32    %12 = deref_var &VARYING_SLOT_POS (shader_out vec4)
+MESA: info:                 @store_deref (%12, %11) (wrmask=xyzw, access=none)
+MESA: info:     32x3  %16 = vec3 %4.z, %4.w, %1 (0x0)
+MESA: info:     32    %17 = deref_var &VARYING_SLOT_VAR0 (shader_out vec3)
+MESA: info:                 @store_deref (%17, %16) (wrmask=xyz, access=none)
+MESA: info:                 // succs: b1
+MESA: info:     block b1:
+MESA: info: }
+MESA: info: 
+MESA: info: ----------------------
+MESA: info: dump nir2: type=0
+MESA: info: shader: MESA_SHADER_VERTEX
+MESA: info: name: multi blit vs
+MESA: info: internal: true
+MESA: info: num_ubos: 1
+MESA: info: max_subgroup_size: 128
+MESA: info: min_subgroup_size: 1
+MESA: info: flrp_lowered: true
+MESA: info: io_lowered: true
+MESA: info: outputs: 2
+MESA: info: decl_function main () (entrypoint)
+MESA: info: 
+MESA: info: impl main {
+MESA: info:     block b0:   // preds:
+MESA: info:     32     %0 = @load_vertex_id
+MESA: info:     32     %1 = load_const (0x00000000 = 0.000000)
+MESA: info:     32     %2 = load_const (0x00000004)
+MESA: info:     32     %3 = ishl %0, %2 (0x4)
+MESA: info:     32x4   %4 = @load_ubo (%1 (0x0), %3) (access=none, align_mul=16, align_offset=0, range_base=0, range=65536)
+MESA: info:     32    %10 = load_const (0x3f800000 = 1.000000)
+MESA: info:     32x4  %11 = vec4 %4.x, %4.y, %1 (0x0), %10 (0x3f800000)
+MESA: info:                 @store_output (%11, %1 (0x0)) (base=0, range=1, wrmask=xyzw, component=0, src_type=float32, io location=VARYING_SLOT_POS slots=1, xfb())  // VARYING_SLOT_POS
+MESA: info:     32x3  %16 = vec3 %4.z, %4.w, %1 (0x0)
+MESA: info:                 @store_output (%16, %1 (0x0)) (base=1, range=1, wrmask=xyz, component=0, src_type=float32, io location=VARYING_SLOT_VAR0 slots=1, xfb())  // VARYING_SLOT_VAR0
+MESA: info:                 // succs: b1
+MESA: info:     block b1:
+MESA: info: }
+MESA: info: 
+MESA: info: ----------------------
+MESA: info: shader: MESA_SHADER_VERTEX
+MESA: info: name: multi blit vs
+MESA: info: internal: true
+MESA: info: num_ubos: 1
+MESA: info: max_subgroup_size: 128
+MESA: info: min_subgroup_size: 1
+MESA: info: flrp_lowered: true
+MESA: info: io_lowered: true
+MESA: info: outputs: 2
+MESA: info: decl_function main () (entrypoint)
+MESA: info: 
+MESA: info: impl main {
+MESA: info:     block b0:  // preds:
+MESA: info:     32    %0 = @load_vertex_id
+MESA: info:     32    %1 = load_const (0x00000000 = 0.000000)
+MESA: info:     32    %2 = load_const (0x00000004)
+MESA: info:     32    %3 = ishl %0, %2 (0x4)
+MESA: info:     32x4  %4 = @load_ubo (%1 (0x0), %3) (access=none, align_mul=16, align_offset=0, range_base=0, range=65536)
+MESA: info:     32    %5 = load_const (0x3f800000 = 1.000000)
+MESA: info:     32x4  %6 = vec4 %4.x, %4.y, %1 (0x0), %5 (0x3f800000)
+MESA: info:                @store_output (%6, %1 (0x0)) (base=0, range=1, wrmask=xyzw, component=0, src_type=float32, io location=VARYING_SLOT_POS slots=1, xfb())  // VARYING_SLOT_POS
+MESA: info:     32x3  %7 = vec3 %4.z, %4.w, %1 (0x0)
+MESA: info:                @store_output (%7, %1 (0x0)) (base=1, range=1, wrmask=xyz, component=0, src_type=float32, io location=VARYING_SLOT_VAR0 slots=1, xfb())  // VARYING_SLOT_VAR0
+MESA: info:                // succs: b1
+MESA: info:     block b1:
+MESA: info: }
+MESA: info: 
+MESA: info: ----------------------
+MESA: info: ----------------------
+MESA: info: shader: MESA_SHADER_VERTEX
+MESA: info: name: multi blit vs
+MESA: info: internal: true
+MESA: info: num_ubos: 1
+MESA: info: max_subgroup_size: 128
+MESA: info: min_subgroup_size: 1
+MESA: info: flrp_lowered: true
+MESA: info: io_lowered: true
+MESA: info: outputs: 2
+MESA: info: decl_function main () (entrypoint)
+MESA: info: 
+MESA: info: impl main {
+MESA: info:     block b0:   // preds:
+MESA: info:     32     %0 = @load_vertex_id
+MESA: info:     32     %1 = load_const (0x00000000 = 0.000000)
+MESA: info:     32    %12 = load_const (0x0fffffff = 268435455)
+MESA: info:     32    %13 = iand %0, %12 (0xfffffff)
+MESA: info:     32x4  %10 = @load_ubo_vec4 (%1 (0x0), %13) (access=speculatable, base=0, component=0)
+MESA: info:     32     %5 = load_const (0x3f800000 = 1.000000)
+MESA: info:     32x4   %6 = vec4 %10.x, %10.y, %1 (0x0), %5 (0x3f800000)
+MESA: info:                 @store_output (%6, %1 (0x0)) (base=0, range=1, wrmask=xyzw, component=0, src_type=float32, io location=VARYING_SLOT_POS slots=1, xfb())  // VARYING_SLOT_POS
+MESA: info:     32x3   %7 = vec3 %10.z, %10.w, %1 (0x0)
+MESA: info:                 @store_output (%7, %1 (0x0)) (base=1, range=1, wrmask=xyz, component=0, src_type=float32, io location=VARYING_SLOT_VAR0 slots=1, xfb())  // VARYING_SLOT_VAR0
+MESA: info:                 // succs: b1
+MESA: info:     block b1:
+MESA: info: }
+MESA: info: 
+MESA: info: ----------------------
+MESA: info: ----------------------
+MESA: info: shader: MESA_SHADER_VERTEX
+MESA: info: name: multi blit vs
+MESA: info: internal: true
+MESA: info: num_ubos: 1
+MESA: info: max_subgroup_size: 128
+MESA: info: min_subgroup_size: 1
+MESA: info: flrp_lowered: true
+MESA: info: io_lowered: true
+MESA: info: outputs: 2
+MESA: info: decl_function main () (entrypoint)
+MESA: info: 
+MESA: info: impl main {
+MESA: info:     block b0:  // preds:
+MESA: info:     32    %0 = @load_vertex_id
+MESA: info:     32    %1 = load_const (0x00000000 = 0.000000)
+MESA: info:     32    %2 = load_const (0x00000004)
+MESA: info:     32    %3 = ishl %0, %2 (0x4)
+MESA: info:     32x4  %4 = @load_ubo (%1 (0x0), %3) (access=none, align_mul=16, align_offset=0, range_base=0, range=65536)
+MESA: info:     32    %5 = load_const (0x3f800000 = 1.000000)
+MESA: info:     32x4  %6 = vec4 %4.x, %4.y, %1 (0x0), %5 (0x3f800000)
+MESA: info:                @store_output (%6, %1 (0x0)) (base=0, range=1, wrmask=xyzw, component=0, src_type=float32, io location=VARYING_SLOT_POS slots=1, xfb())  // VARYING_SLOT_POS
+MESA: info:     32x3  %7 = vec3 %4.z, %4.w, %1 (0x0)
+MESA: info:                @store_output (%7, %1 (0x0)) (base=1, range=1, wrmask=xyz, component=0, src_type=float32, io location=VARYING_SLOT_VAR0 slots=1, xfb())  // VARYING_SLOT_VAR0
+MESA: info:                // succs: b1
+MESA: info:     block b1:
+MESA: info: }
+MESA: info: 
+MESA: info: ----------------------
+MESA: info: ----------------------
+MESA: info: shader: MESA_SHADER_VERTEX
+MESA: info: name: multi blit vs
+MESA: info: internal: true
+MESA: info: num_ubos: 1
+MESA: info: outputs_written: 0
+MESA: info: system_values_read: 0x00000000'00000000'00000000'00000200
+MESA: info: max_subgroup_size: 128
+MESA: info: min_subgroup_size: 1
+MESA: info: bit_sizes_int: 0x20
+MESA: info: flrp_lowered: true
+MESA: info: io_lowered: true
+MESA: info: outputs: 2
+MESA: info: decl_function main () (entrypoint)
+MESA: info: 
+MESA: info: impl main {
+MESA: info:     block b0:   // preds:
+MESA: info:     32     %0 = @load_vertex_id
+MESA: info:     32     %1 = load_const (0x00000000 = 0.000000)
+MESA: info:     32    %12 = load_const (0x0fffffff = 268435455)
+MESA: info:     32    %13 = iand %0, %12 (0xfffffff)
+MESA: info:     32x4  %10 = @load_ubo_vec4 (%1 (0x0), %13) (access=none, base=0, component=0)
+MESA: info:     32     %5 = load_const (0x3f800000 = 1.000000)
+MESA: info:     32x4   %6 = vec4 %10.x, %10.y, %1 (0x0), %5 (0x3f800000)
+MESA: info:                 @store_output (%6, %1 (0x0)) (base=0, range=1, wrmask=xyzw, component=0, src_type=float32, io location=VARYING_SLOT_POS slots=1, xfb())  // VARYING_SLOT_POS
+MESA: info:                 // succs: b1
+MESA: info:     block b1:
+MESA: info: }
+MESA: info: 
+MESA: info: ----------------------
+MESA: info: ----------------------
+MESA: info: shader: MESA_SHADER_VERTEX
+MESA: info: name: blit vs
+MESA: info: internal: true
+MESA: info: max_subgroup_size: 128
+MESA: info: min_subgroup_size: 1
+MESA: info: outputs: 2
+MESA: info: decl_var shader_out INTERP_MODE_SMOOTH none vec4 VARYING_SLOT_POS (VARYING_SLOT_POS.xyzw, 0, 0)
+MESA: info: decl_var shader_out INTERP_MODE_SMOOTH none uint VARYING_SLOT_LAYER (VARYING_SLOT_LAYER.x, 1, 0)
+MESA: info: decl_function main () (entrypoint)
+MESA: info: 
+MESA: info: impl main {
+MESA: info:     block b0:   // preds:
+MESA: info:     32     %0 = load_const (0x00000000)
+MESA: info:     32x2   %1 = @load_const_ir3 (%0 (0x0)) (base=0)
+MESA: info:     32     %2 = load_const (0x00000000)
+MESA: info:     32x2   %3 = @load_const_ir3 (%2 (0x0)) (base=4)
+MESA: info:     32     %4 = load_const (0x00000000)
+MESA: info:     32     %5 = @load_const_ir3 (%4 (0x0)) (base=2)
+MESA: info:     32     %6 = @load_vertex_id
+MESA: info:     32     %7 = load_const (0x00000000)
+MESA: info:     1      %8 = ine %6, %7 (0x0)
+MESA: info:     32x2   %9 = bcsel %8.xx, %3, %1
+MESA: info:     32    %10 = mov %9.x
+MESA: info:     32    %11 = mov %9.y
+MESA: info:     32    %12 = load_const (0x3f800000 = 1.000000)
+MESA: info:     32x4  %13 = vec4 %10, %11, %5, %12 (0x3f800000)
+MESA: info:     32    %14 = deref_var &VARYING_SLOT_POS (shader_out vec4)
+MESA: info:                 @store_deref (%14, %13) (wrmask=xyzw, access=none)
+MESA: info:     32    %15 = load_const (0x00000000)
+MESA: info:     32    %16 = @load_const_ir3 (%15 (0x0)) (base=3)
+MESA: info:     32    %17 = deref_var &VARYING_SLOT_LAYER (shader_out uint)
+MESA: info:                 @store_deref (%17, %16) (wrmask=x, access=none)
+MESA: info:                 // succs: b1
+MESA: info:     block b1:
+MESA: info: }
+MESA: info: 
+MESA: info: ----------------------
+MESA: info: ----------------------
+MESA: info: shader: MESA_SHADER_VERTEX
+MESA: info: name: blit vs
+MESA: info: internal: true
+MESA: info: max_subgroup_size: 128
+MESA: info: min_subgroup_size: 1
+MESA: info: flrp_lowered: true
+MESA: info: outputs: 2
+MESA: info: decl_var shader_out INTERP_MODE_SMOOTH none vec4 VARYING_SLOT_POS (VARYING_SLOT_POS.xyzw, 0, 0)
+MESA: info: decl_var shader_out INTERP_MODE_SMOOTH none uint VARYING_SLOT_LAYER (VARYING_SLOT_LAYER.x, 1, 0)
+MESA: info: decl_function main () (entrypoint)
+MESA: info: 
+MESA: info: impl main {
+MESA: info:     block b0:   // preds:
+MESA: info:     32     %0 = load_const (0x00000000)
+MESA: info:     32x4   %1 = @load_const_ir3 (%0 (0x0)) (base=0)
+MESA: info:     32    %39 = mov %1.w
+MESA: info:     32x2   %3 = @load_const_ir3 (%0 (0x0)) (base=4)
+MESA: info:     32     %6 = @load_vertex_id
+MESA: info:     1      %8 = ine %6, %0 (0x0)
+MESA: info:     32    %18 = bcsel %8, %3.x, %1.x
+MESA: info:     32    %19 = bcsel %8, %3.y, %1.y
+MESA: info:     32    %12 = load_const (0x3f800000 = 1.000000 = 1065353216)
+MESA: info:     32x4  %13 = vec4 %18, %19, %1.z, %12 (0x3f800000)
+MESA: info:     32    %14 = deref_var &VARYING_SLOT_POS (shader_out vec4)
+MESA: info:                 @store_deref (%14, %13) (wrmask=xyzw, access=none)
+MESA: info:     32    %17 = deref_var &VARYING_SLOT_LAYER (shader_out uint)
+MESA: info:                 @store_deref (%17, %39) (wrmask=x, access=none)
+MESA: info:                 // succs: b1
+MESA: info:     block b1:
+MESA: info: }
+MESA: info: 
+MESA: info: ----------------------
+MESA: info: dump nir3: type=0
+MESA: info: shader: MESA_SHADER_VERTEX
+MESA: info: name: blit vs
+MESA: info: internal: true
+MESA: info: max_subgroup_size: 128
+MESA: info: min_subgroup_size: 1
+MESA: info: flrp_lowered: true
+MESA: info: io_lowered: true
+MESA: info: outputs: 2
+MESA: info: decl_function main () (entrypoint)
+MESA: info: 
+MESA: info: impl main {
+MESA: info:     block b0:   // preds:
+MESA: info:     32     %0 = load_const (0x00000000)
+MESA: info:     32x4   %1 = @load_const_ir3 (%0 (0x0)) (base=0)
+MESA: info:     32    %39 = mov %1.w
+MESA: info:     32x2   %3 = @load_const_ir3 (%0 (0x0)) (base=4)
+MESA: info:     32     %6 = @load_vertex_id
+MESA: info:     1      %8 = ine %6, %0 (0x0)
+MESA: info:     32    %18 = bcsel %8, %3.x, %1.x
+MESA: info:     32    %19 = bcsel %8, %3.y, %1.y
+MESA: info:     32    %12 = load_const (0x3f800000 = 1.000000 = 1065353216)
+MESA: info:     32x4  %13 = vec4 %18, %19, %1.z, %12 (0x3f800000)
+MESA: info:                 @store_output (%13, %0 (0x0)) (base=0, range=1, wrmask=xyzw, component=0, src_type=float32, io location=VARYING_SLOT_POS slots=1, xfb())  // VARYING_SLOT_POS
+MESA: info:                 @store_output (%39, %0 (0x0)) (base=1, range=1, wrmask=x, component=0, src_type=uint32, io location=VARYING_SLOT_LAYER slots=1, xfb())  // VARYING_SLOT_LAYER
+MESA: info:                 // succs: b1
+MESA: info:     block b1:
+MESA: info: }
+MESA: info: 
+MESA: info: ----------------------
+MESA: info: shader: MESA_SHADER_VERTEX
+MESA: info: name: blit vs
+MESA: info: internal: true
+MESA: info: max_subgroup_size: 128
+MESA: info: min_subgroup_size: 1
+MESA: info: flrp_lowered: true
+MESA: info: io_lowered: true
+MESA: info: outputs: 2
+MESA: info: decl_function main () (entrypoint)
+MESA: info: 
+MESA: info: impl main {
+MESA: info:     block b0:   // preds:
+MESA: info:     32     %0 = load_const (0x00000000)
+MESA: info:     32x4   %1 = @load_const_ir3 (%0 (0x0)) (base=0)
+MESA: info:     32     %2 = mov %1.w
+MESA: info:     32x2   %3 = @load_const_ir3 (%0 (0x0)) (base=4)
+MESA: info:     32     %4 = @load_vertex_id
+MESA: info:     1      %5 = ine %4, %0 (0x0)
+MESA: info:     32     %6 = bcsel %5, %3.x, %1.x
+MESA: info:     32     %7 = bcsel %5, %3.y, %1.y
+MESA: info:     32     %8 = load_const (0x3f800000 = 1.000000 = 1065353216)
+MESA: info:     32x4   %9 = vec4 %6, %7, %1.z, %8 (0x3f800000)
+MESA: info:                 @store_output (%9, %0 (0x0)) (base=0, range=1, wrmask=xyzw, component=0, src_type=float32, io location=VARYING_SLOT_POS slots=1, xfb())  // VARYING_SLOT_POS
+MESA: info:                 @store_output (%2, %0 (0x0)) (base=1, range=1, wrmask=x, component=0, src_type=uint32, io location=VARYING_SLOT_LAYER slots=1, xfb())  // VARYING_SLOT_LAYER
+MESA: info:                 // succs: b1
+MESA: info:     block b1:
+MESA: info: }
+MESA: info: 
+MESA: info: ----------------------
+MESA: info: ----------------------
+MESA: info: shader: MESA_SHADER_VERTEX
+MESA: info: name: blit vs
+MESA: info: internal: true
+MESA: info: max_subgroup_size: 128
+MESA: info: min_subgroup_size: 1
+MESA: info: flrp_lowered: true
+MESA: info: io_lowered: true
+MESA: info: outputs: 2
+MESA: info: decl_function main () (entrypoint)
+MESA: info: 
+MESA: info: impl main {
+MESA: info:     block b0:   // preds:
+MESA: info:     32     %0 = load_const (0x00000000)
+MESA: info:     32x4   %1 = @load_const_ir3 (%0 (0x0)) (base=0)
+MESA: info:     32     %2 = mov %1.w
+MESA: info:     32x2   %3 = @load_const_ir3 (%0 (0x0)) (base=4)
+MESA: info:     32     %4 = @load_vertex_id
+MESA: info:     32    %11 = icsel_eqz %4, %1.x, %3.x
+MESA: info:     32    %10 = icsel_eqz %4, %1.y, %3.y
+MESA: info:     32     %8 = load_const (0x3f800000 = 1.000000 = 1065353216)
+MESA: info:     32x4   %9 = vec4 %11, %10, %1.z, %8 (0x3f800000)
+MESA: info:                 @store_output (%9, %0 (0x0)) (base=0, range=1, wrmask=xyzw, component=0, src_type=float32, io location=VARYING_SLOT_POS slots=1, xfb())  // VARYING_SLOT_POS
+MESA: info:                 @store_output (%2, %0 (0x0)) (base=1, range=1, wrmask=x, component=0, src_type=uint32, io location=VARYING_SLOT_LAYER slots=1, xfb())  // VARYING_SLOT_LAYER
+MESA: info:                 // succs: b1
+MESA: info:     block b1:
+MESA: info: }
+MESA: info: 
+MESA: info: ----------------------
+MESA: info: ----------------------
+MESA: info: shader: MESA_SHADER_VERTEX
+MESA: info: name: blit vs
+MESA: info: internal: true
+MESA: info: max_subgroup_size: 128
+MESA: info: min_subgroup_size: 1
+MESA: info: flrp_lowered: true
+MESA: info: io_lowered: true
+MESA: info: outputs: 2
+MESA: info: decl_function main () (entrypoint)
+MESA: info: 
+MESA: info: impl main {
+MESA: info:     block b0:   // preds:
+MESA: info:     32     %0 = load_const (0x00000000)
+MESA: info:     32x4   %1 = @load_const_ir3 (%0 (0x0)) (base=0)
+MESA: info:     32     %2 = mov %1.w
+MESA: info:     32x2   %3 = @load_const_ir3 (%0 (0x0)) (base=4)
+MESA: info:     32     %4 = @load_vertex_id
+MESA: info:     1      %5 = ine %4, %0 (0x0)
+MESA: info:     32     %6 = bcsel %5, %3.x, %1.x
+MESA: info:     32     %7 = bcsel %5, %3.y, %1.y
+MESA: info:     32     %8 = load_const (0x3f800000 = 1.000000 = 1065353216)
+MESA: info:     32x4   %9 = vec4 %6, %7, %1.z, %8 (0x3f800000)
+MESA: info:                 @store_output (%9, %0 (0x0)) (base=0, range=1, wrmask=xyzw, component=0, src_type=float32, io location=VARYING_SLOT_POS slots=1, xfb())  // VARYING_SLOT_POS
+MESA: info:                 @store_output (%2, %0 (0x0)) (base=1, range=1, wrmask=x, component=0, src_type=uint32, io location=VARYING_SLOT_LAYER slots=1, xfb())  // VARYING_SLOT_LAYER
+MESA: info:                 // succs: b1
+MESA: info:     block b1:
+MESA: info: }
+MESA: info: 
+MESA: info: ----------------------
+MESA: info: ----------------------
+MESA: info: shader: MESA_SHADER_VERTEX
+MESA: info: name: blit vs
+MESA: info: internal: true
+MESA: info: max_subgroup_size: 128
+MESA: info: min_subgroup_size: 1
+MESA: info: flrp_lowered: true
+MESA: info: io_lowered: true
+MESA: info: outputs: 2
+MESA: info: decl_function main () (entrypoint)
+MESA: info: 
+MESA: info: impl main {
+MESA: info:     block b0:   // preds:
+MESA: info:     32     %0 = load_const (0x00000000)
+MESA: info:     32x4   %1 = @load_const_ir3 (%0 (0x0)) (base=0)
+MESA: info:     32     %2 = mov %1.w
+MESA: info:     32x2   %3 = @load_const_ir3 (%0 (0x0)) (base=4)
+MESA: info:     32     %4 = @load_vertex_id
+MESA: info:     32    %11 = icsel_eqz %4, %1.x, %3.x
+MESA: info:     32    %10 = icsel_eqz %4, %1.y, %3.y
+MESA: info:     32     %8 = load_const (0x3f800000 = 1.000000 = 1065353216)
+MESA: info:     32x4   %9 = vec4 %11, %10, %1.z, %8 (0x3f800000)
+MESA: info:                 @store_output (%9, %0 (0x0)) (base=0, range=1, wrmask=xyzw, component=0, src_type=float32, io location=VARYING_SLOT_POS slots=1, xfb())  // VARYING_SLOT_POS
+MESA: info:                 @store_output (%2, %0 (0x0)) (base=1, range=1, wrmask=x, component=0, src_type=uint32, io location=VARYING_SLOT_LAYER slots=1, xfb())  // VARYING_SLOT_LAYER
+MESA: info:                 // succs: b1
+MESA: info:     block b1:
+MESA: info: }
+MESA: info: 
+MESA: info: ----------------------
+MESA: info: ----------------------
+MESA: info: shader: MESA_SHADER_FRAGMENT
+MESA: info: name: blit fs
+MESA: info: internal: true
+MESA: info: num_textures: 1
+MESA: info: textures_used: 0x00000000'00000000'00000000'00000001
+MESA: info: max_subgroup_size: 128
+MESA: info: min_subgroup_size: 1
+MESA: info: inputs: 1
+MESA: info: outputs: 1
+MESA: info: decl_var shader_in INTERP_MODE_SMOOTH none vec2 VARYING_SLOT_VAR0 (VARYING_SLOT_VAR0.xy, 0, 0)
+MESA: info: decl_var shader_out INTERP_MODE_NONE none vec4 FRAG_RESULT_DATA0 (FRAG_RESULT_DATA0.xyzw, 0, 0)
+MESA: info: decl_function main () (entrypoint)
+MESA: info: 
+MESA: info: impl main {
+MESA: info:     block b0:  // preds:
+MESA: info:     32    %0 = deref_var &VARYING_SLOT_VAR0 (shader_in vec2)
+MESA: info:     32x2  %1 = @load_deref (%0) (access=none)
+MESA: info:     32x4  %2 = (int32)tex %1 (coord), 0 (texture), 0 (sampler), 2D
+MESA: info:     32    %3 = deref_var &FRAG_RESULT_DATA0 (shader_out vec4)
+MESA: info:                @store_deref (%3, %2) (wrmask=xyzw, access=none)
+MESA: info:                // succs: b1
+MESA: info:     block b1:
+MESA: info: }
+MESA: info: 
+MESA: info: ----------------------
+MESA: info: ----------------------
+MESA: info: shader: MESA_SHADER_FRAGMENT
+MESA: info: name: blit fs
+MESA: info: internal: true
+MESA: info: num_textures: 1
+MESA: info: textures_used: 0x00000000'00000000'00000000'00000001
+MESA: info: max_subgroup_size: 128
+MESA: info: min_subgroup_size: 1
+MESA: info: flrp_lowered: true
+MESA: info: inputs: 1
+MESA: info: outputs: 1
+MESA: info: decl_var shader_in INTERP_MODE_SMOOTH none vec2 VARYING_SLOT_VAR0 (VARYING_SLOT_VAR0.xy, 0, 0)
+MESA: info: decl_var shader_out INTERP_MODE_NONE none vec4 FRAG_RESULT_DATA0 (FRAG_RESULT_DATA0.xyzw, 0, 0)
+MESA: info: decl_function main () (entrypoint)
+MESA: info: 
+MESA: info: impl main {
+MESA: info:     block b0:  // preds:
+MESA: info:     32    %0 = deref_var &VARYING_SLOT_VAR0 (shader_in vec2)
+MESA: info:     32x2  %1 = @load_deref (%0) (access=none)
+MESA: info:     32x4  %2 = (int32)tex %1 (coord), 0 (texture), 0 (sampler), 2D
+MESA: info:     32    %3 = deref_var &FRAG_RESULT_DATA0 (shader_out vec4)
+MESA: info:                @store_deref (%3, %2) (wrmask=xyzw, access=none)
+MESA: info:                // succs: b1
+MESA: info:     block b1:
+MESA: info: }
+MESA: info: 
+MESA: info: ----------------------
+MESA: info: dump nir4: type=4
+MESA: info: shader: MESA_SHADER_FRAGMENT
+MESA: info: name: blit fs
+MESA: info: internal: true
+MESA: info: num_textures: 1
+MESA: info: textures_used: 0x00000000'00000000'00000000'00000001
+MESA: info: max_subgroup_size: 128
+MESA: info: min_subgroup_size: 1
+MESA: info: flrp_lowered: true
+MESA: info: io_lowered: true
+MESA: info: inputs: 1
+MESA: info: outputs: 1
+MESA: info: decl_function main () (entrypoint)
+MESA: info: 
+MESA: info: impl main {
+MESA: info:     block b0:  // preds:
+MESA: info:     32    %4 = load_const (0x00000000)
+MESA: info:     32x2  %5 = @load_barycentric_pixel (interp_mode=INTERP_MODE_SMOOTH)
+MESA: info:     32x2  %6 = @load_interpolated_input (%5, %4 (0x0)) (base=0, component=0, dest_type=float32, io location=VARYING_SLOT_VAR0 slots=1)  // VARYING_SLOT_VAR0
+MESA: info:     32x4  %2 = (int32)tex %6 (coord), 0 (texture), 0 (sampler), 2D
+MESA: info:                @store_output (%2, %4 (0x0)) (base=0, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA0 slots=1, xfb())  // FRAG_RESULT_DATA0
+MESA: info:                // succs: b1
+MESA: info:     block b1:
+MESA: info: }
+MESA: info: 
+MESA: info: ----------------------
+MESA: info: shader: MESA_SHADER_FRAGMENT
+MESA: info: name: blit fs
+MESA: info: internal: true
+MESA: info: num_textures: 1
+MESA: info: textures_used: 0x00000000'00000000'00000000'00000001
+MESA: info: max_subgroup_size: 128
+MESA: info: min_subgroup_size: 1
+MESA: info: flrp_lowered: true
+MESA: info: io_lowered: true
+MESA: info: inputs: 1
+MESA: info: outputs: 1
+MESA: info: decl_function main () (entrypoint)
+MESA: info: 
+MESA: info: impl main {
+MESA: info:     block b0:  // preds:
+MESA: info:     32    %0 = load_const (0x00000000)
+MESA: info:     32x2  %1 = @load_barycentric_pixel (interp_mode=INTERP_MODE_SMOOTH)
+MESA: info:     32x2  %2 = @load_interpolated_input (%1, %0 (0x0)) (base=0, component=0, dest_type=float32, io location=VARYING_SLOT_VAR0 slots=1)  // VARYING_SLOT_VAR0
+MESA: info:     32x4  %3 = (int32)tex %2 (coord), 0 (texture), 0 (sampler), 2D
+MESA: info:                @store_output (%3, %0 (0x0)) (base=0, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA0 slots=1, xfb())  // FRAG_RESULT_DATA0
+MESA: info:                // succs: b1
+MESA: info:     block b1:
+MESA: info: }
+MESA: info: 
+MESA: info: ----------------------
+MESA: info: ----------------------
+MESA: info: shader: MESA_SHADER_FRAGMENT
+MESA: info: name: blit fs
+MESA: info: internal: true
+MESA: info: num_textures: 1
+MESA: info: textures_used: 0x00000000'00000000'00000000'00000001
+MESA: info: max_subgroup_size: 128
+MESA: info: min_subgroup_size: 1
+MESA: info: flrp_lowered: true
+MESA: info: io_lowered: true
+MESA: info: inputs: 1
+MESA: info: outputs: 1
+MESA: info: decl_function main () (entrypoint)
+MESA: info: 
+MESA: info: impl main {
+MESA: info:     block b0:  // preds:
+MESA: info:     32    %0 = load_const (0x00000000)
+MESA: info:     32x2  %1 = @load_barycentric_pixel (interp_mode=INTERP_MODE_SMOOTH)
+MESA: info:     32x2  %2 = @load_interpolated_input (%1, %0 (0x0)) (base=0, component=0, dest_type=float32, io location=VARYING_SLOT_VAR0 slots=1)  // VARYING_SLOT_VAR0
+MESA: info:     32x4  %3 = (int32)tex %2 (coord), 0 (texture), 0 (sampler), 2D
+MESA: info:                @store_output (%3, %0 (0x0)) (base=0, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA0 slots=1, xfb())  // FRAG_RESULT_DATA0
+MESA: info:                // succs: b1
+MESA: info:     block b1:
+MESA: info: }
+MESA: info: 
+MESA: info: ----------------------
+MESA: info: ----------------------
+MESA: info: shader: MESA_SHADER_FRAGMENT
+MESA: info: name: zscale blit fs
+MESA: info: internal: true
+MESA: info: num_textures: 1
+MESA: info: textures_used: 0x00000000'00000000'00000000'00000001
+MESA: info: max_subgroup_size: 128
+MESA: info: min_subgroup_size: 1
+MESA: info: inputs: 1
+MESA: info: outputs: 1
+MESA: info: decl_var shader_in INTERP_MODE_SMOOTH none vec3 VARYING_SLOT_VAR0 (VARYING_SLOT_VAR0.xyz, 0, 0)
+MESA: info: decl_var shader_out INTERP_MODE_NONE none vec4 FRAG_RESULT_DATA0 (FRAG_RESULT_DATA0.xyzw, 0, 0)
+MESA: info: decl_function main () (entrypoint)
+MESA: info: 
+MESA: info: impl main {
+MESA: info:     block b0:  // preds:
+MESA: info:     32    %0 = deref_var &VARYING_SLOT_VAR0 (shader_in vec3)
+MESA: info:     32x3  %1 = @load_deref (%0) (access=none)
+MESA: info:     32x4  %2 = (int32)tex %1 (coord), 0 (texture), 0 (sampler), 3D
+MESA: info:     32    %3 = deref_var &FRAG_RESULT_DATA0 (shader_out vec4)
+MESA: info:                @store_deref (%3, %2) (wrmask=xyzw, access=none)
+MESA: info:                // succs: b1
+MESA: info:     block b1:
+MESA: info: }
+MESA: info: 
+MESA: info: ----------------------
+MESA: info: ----------------------
+MESA: info: shader: MESA_SHADER_FRAGMENT
+MESA: info: name: zscale blit fs
+MESA: info: internal: true
+MESA: info: num_textures: 1
+MESA: info: textures_used: 0x00000000'00000000'00000000'00000001
+MESA: info: max_subgroup_size: 128
+MESA: info: min_subgroup_size: 1
+MESA: info: flrp_lowered: true
+MESA: info: inputs: 1
+MESA: info: outputs: 1
+MESA: info: decl_var shader_in INTERP_MODE_SMOOTH none vec3 VARYING_SLOT_VAR0 (VARYING_SLOT_VAR0.xyz, 0, 0)
+MESA: info: decl_var shader_out INTERP_MODE_NONE none vec4 FRAG_RESULT_DATA0 (FRAG_RESULT_DATA0.xyzw, 0, 0)
+MESA: info: decl_function main () (entrypoint)
+MESA: info: 
+MESA: info: impl main {
+MESA: info:     block b0:  // preds:
+MESA: info:     32    %0 = deref_var &VARYING_SLOT_VAR0 (shader_in vec3)
+MESA: info:     32x3  %1 = @load_deref (%0) (access=none)
+MESA: info:     32x4  %2 = (int32)tex %1 (coord), 0 (texture), 0 (sampler), 3D
+MESA: info:     32    %3 = deref_var &FRAG_RESULT_DATA0 (shader_out vec4)
+MESA: info:                @store_deref (%3, %2) (wrmask=xyzw, access=none)
+MESA: info:                // succs: b1
+MESA: info:     block b1:
+MESA: info: }
+MESA: info: 
+MESA: info: ----------------------
+MESA: info: dump nir5: type=4
+MESA: info: shader: MESA_SHADER_FRAGMENT
+MESA: info: name: zscale blit fs
+MESA: info: internal: true
+MESA: info: num_textures: 1
+MESA: info: textures_used: 0x00000000'00000000'00000000'00000001
+MESA: info: max_subgroup_size: 128
+MESA: info: min_subgroup_size: 1
+MESA: info: flrp_lowered: true
+MESA: info: io_lowered: true
+MESA: info: inputs: 1
+MESA: info: outputs: 1
+MESA: info: decl_function main () (entrypoint)
+MESA: info: 
+MESA: info: impl main {
+MESA: info:     block b0:  // preds:
+MESA: info:     32    %4 = load_const (0x00000000)
+MESA: info:     32x2  %5 = @load_barycentric_pixel (interp_mode=INTERP_MODE_SMOOTH)
+MESA: info:     32x3  %6 = @load_interpolated_input (%5, %4 (0x0)) (base=0, component=0, dest_type=float32, io location=VARYING_SLOT_VAR0 slots=1)  // VARYING_SLOT_VAR0
+MESA: info:     32x4  %2 = (int32)tex %6 (coord), 0 (texture), 0 (sampler), 3D
+MESA: info:                @store_output (%2, %4 (0x0)) (base=0, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA0 slots=1, xfb())  // FRAG_RESULT_DATA0
+MESA: info:                // succs: b1
+MESA: info:     block b1:
+MESA: info: }
+MESA: info: 
+MESA: info: ----------------------
+MESA: info: shader: MESA_SHADER_FRAGMENT
+MESA: info: name: zscale blit fs
+MESA: info: internal: true
+MESA: info: num_textures: 1
+MESA: info: textures_used: 0x00000000'00000000'00000000'00000001
+MESA: info: max_subgroup_size: 128
+MESA: info: min_subgroup_size: 1
+MESA: info: flrp_lowered: true
+MESA: info: io_lowered: true
+MESA: info: inputs: 1
+MESA: info: outputs: 1
+MESA: info: decl_function main () (entrypoint)
+MESA: info: 
+MESA: info: impl main {
+MESA: info:     block b0:  // preds:
+MESA: info:     32    %0 = load_const (0x00000000)
+MESA: info:     32x2  %1 = @load_barycentric_pixel (interp_mode=INTERP_MODE_SMOOTH)
+MESA: info:     32x3  %2 = @load_interpolated_input (%1, %0 (0x0)) (base=0, component=0, dest_type=float32, io location=VARYING_SLOT_VAR0 slots=1)  // VARYING_SLOT_VAR0
+MESA: info:     32x4  %3 = (int32)tex %2 (coord), 0 (texture), 0 (sampler), 3D
+MESA: info:                @store_output (%3, %0 (0x0)) (base=0, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA0 slots=1, xfb())  // FRAG_RESULT_DATA0
+MESA: info:                // succs: b1
+MESA: info:     block b1:
+MESA: info: }
+MESA: info: 
+MESA: info: ----------------------
+MESA: info: ----------------------
+MESA: info: shader: MESA_SHADER_FRAGMENT
+MESA: info: name: zscale blit fs
+MESA: info: internal: true
+MESA: info: num_textures: 1
+MESA: info: textures_used: 0x00000000'00000000'00000000'00000001
+MESA: info: max_subgroup_size: 128
+MESA: info: min_subgroup_size: 1
+MESA: info: flrp_lowered: true
+MESA: info: io_lowered: true
+MESA: info: inputs: 1
+MESA: info: outputs: 1
+MESA: info: decl_function main () (entrypoint)
+MESA: info: 
+MESA: info: impl main {
+MESA: info:     block b0:  // preds:
+MESA: info:     32    %0 = load_const (0x00000000)
+MESA: info:     32x2  %1 = @load_barycentric_pixel (interp_mode=INTERP_MODE_SMOOTH)
+MESA: info:     32x3  %2 = @load_interpolated_input (%1, %0 (0x0)) (base=0, component=0, dest_type=float32, io location=VARYING_SLOT_VAR0 slots=1)  // VARYING_SLOT_VAR0
+MESA: info:     32x4  %3 = (int32)tex %2 (coord), 0 (texture), 0 (sampler), 3D
+MESA: info:                @store_output (%3, %0 (0x0)) (base=0, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA0 slots=1, xfb())  // FRAG_RESULT_DATA0
+MESA: info:                // succs: b1
+MESA: info:     block b1:
+MESA: info: }
+MESA: info: 
+MESA: info: ----------------------
+MESA: info: ----------------------
+MESA: info: shader: MESA_SHADER_FRAGMENT
+MESA: info: name: multisample copy fs
+MESA: info: internal: true
+MESA: info: num_textures: 1
+MESA: info: textures_used: 0x00000000'00000000'00000000'00000001
+MESA: info: textures_used_by_txf: 0x00000000'00000000'00000000'00000001
+MESA: info: max_subgroup_size: 128
+MESA: info: min_subgroup_size: 1
+MESA: info: inputs: 1
+MESA: info: outputs: 1
+MESA: info: decl_var shader_in INTERP_MODE_SMOOTH none vec2 VARYING_SLOT_VAR0 (VARYING_SLOT_VAR0.xy, 0, 0)
+MESA: info: decl_var shader_out INTERP_MODE_NONE none vec4 FRAG_RESULT_DATA0 (FRAG_RESULT_DATA0.xyzw, 0, 0)
+MESA: info: decl_function main () (entrypoint)
+MESA: info: 
+MESA: info: impl main {
+MESA: info:     block b0:  // preds:
+MESA: info:     32    %0 = deref_var &VARYING_SLOT_VAR0 (shader_in vec2)
+MESA: info:     32x2  %1 = @load_deref (%0) (access=none)
+MESA: info:     32x2  %2 = f2i32 %1
+MESA: info:     32    %3 = @load_sample_id
+MESA: info:     32x4  %4 = (int32)txf_ms %2 (coord), %3 (ms_index), 0 (texture), 2D-MSAA
+MESA: info:     32    %5 = deref_var &FRAG_RESULT_DATA0 (shader_out vec4)
+MESA: info:                @store_deref (%5, %4) (wrmask=xyzw, access=none)
+MESA: info:                // succs: b1
+MESA: info:     block b1:
+MESA: info: }
+MESA: info: 
+MESA: info: ----------------------
+MESA: info: ----------------------
+MESA: info: shader: MESA_SHADER_FRAGMENT
+MESA: info: name: multisample copy fs
+MESA: info: internal: true
+MESA: info: num_textures: 1
+MESA: info: textures_used: 0x00000000'00000000'00000000'00000001
+MESA: info: textures_used_by_txf: 0x00000000'00000000'00000000'00000001
+MESA: info: max_subgroup_size: 128
+MESA: info: min_subgroup_size: 1
+MESA: info: flrp_lowered: true
+MESA: info: inputs: 1
+MESA: info: outputs: 1
+MESA: info: decl_var shader_in INTERP_MODE_SMOOTH none vec2 VARYING_SLOT_VAR0 (VARYING_SLOT_VAR0.xy, 0, 0)
+MESA: info: decl_var shader_out INTERP_MODE_NONE none vec4 FRAG_RESULT_DATA0 (FRAG_RESULT_DATA0.xyzw, 0, 0)
+MESA: info: decl_function main () (entrypoint)
+MESA: info: 
+MESA: info: impl main {
+MESA: info:     block b0:  // preds:
+MESA: info:     32    %0 = deref_var &VARYING_SLOT_VAR0 (shader_in vec2)
+MESA: info:     32x2  %1 = @load_deref (%0) (access=none)
+MESA: info:     32    %6 = f2i32 %1.x
+MESA: info:     32    %7 = f2i32 %1.y
+MESA: info:     32x2  %8 = vec2 %6, %7
+MESA: info:     32    %3 = @load_sample_id
+MESA: info:     32x4  %4 = (int32)txf_ms %8 (coord), %3 (ms_index), 0 (texture), 2D-MSAA
+MESA: info:     32    %5 = deref_var &FRAG_RESULT_DATA0 (shader_out vec4)
+MESA: info:                @store_deref (%5, %4) (wrmask=xyzw, access=none)
+MESA: info:                // succs: b1
+MESA: info:     block b1:
+MESA: info: }
+MESA: info: 
+MESA: info: ----------------------
+MESA: info: dump nir6: type=4
+MESA: info: shader: MESA_SHADER_FRAGMENT
+MESA: info: name: multisample copy fs
+MESA: info: internal: true
+MESA: info: num_textures: 1
+MESA: info: textures_used: 0x00000000'00000000'00000000'00000001
+MESA: info: textures_used_by_txf: 0x00000000'00000000'00000000'00000001
+MESA: info: max_subgroup_size: 128
+MESA: info: min_subgroup_size: 1
+MESA: info: flrp_lowered: true
+MESA: info: io_lowered: true
+MESA: info: inputs: 1
+MESA: info: outputs: 1
+MESA: info: decl_function main () (entrypoint)
+MESA: info: 
+MESA: info: impl main {
+MESA: info:     block b0:   // preds:
+MESA: info:     32     %9 = load_const (0x00000000)
+MESA: info:     32x2  %10 = @load_barycentric_pixel (interp_mode=INTERP_MODE_SMOOTH)
+MESA: info:     32x2  %11 = @load_interpolated_input (%10, %9 (0x0)) (base=0, component=0, dest_type=float32, io location=VARYING_SLOT_VAR0 slots=1)  // VARYING_SLOT_VAR0
+MESA: info:     32     %6 = f2i32 %11.x
+MESA: info:     32     %7 = f2i32 %11.y
+MESA: info:     32x2   %8 = vec2 %6, %7
+MESA: info:     32     %3 = @load_sample_id
+MESA: info:     32x4   %4 = (int32)txf_ms %8 (coord), %3 (ms_index), 0 (texture), 2D-MSAA
+MESA: info:                 @store_output (%4, %9 (0x0)) (base=0, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA0 slots=1, xfb())  // FRAG_RESULT_DATA0
+MESA: info:                 // succs: b1
+MESA: info:     block b1:
+MESA: info: }
+MESA: info: 
+MESA: info: ----------------------
+MESA: info: shader: MESA_SHADER_FRAGMENT
+MESA: info: name: multisample copy fs
+MESA: info: internal: true
+MESA: info: num_textures: 1
+MESA: info: textures_used: 0x00000000'00000000'00000000'00000001
+MESA: info: textures_used_by_txf: 0x00000000'00000000'00000000'00000001
+MESA: info: max_subgroup_size: 128
+MESA: info: min_subgroup_size: 1
+MESA: info: flrp_lowered: true
+MESA: info: io_lowered: true
+MESA: info: inputs: 1
+MESA: info: outputs: 1
+MESA: info: decl_function main () (entrypoint)
+MESA: info: 
+MESA: info: impl main {
+MESA: info:     block b0:  // preds:
+MESA: info:     32    %0 = load_const (0x00000000)
+MESA: info:     32x2  %1 = @load_barycentric_pixel (interp_mode=INTERP_MODE_SMOOTH)
+MESA: info:     32x2  %2 = @load_interpolated_input (%1, %0 (0x0)) (base=0, component=0, dest_type=float32, io location=VARYING_SLOT_VAR0 slots=1)  // VARYING_SLOT_VAR0
+MESA: info:     32    %3 = f2i32 %2.x
+MESA: info:     32    %4 = f2i32 %2.y
+MESA: info:     32x2  %5 = vec2 %3, %4
+MESA: info:     32    %6 = @load_sample_id
+MESA: info:     32x4  %7 = (int32)txf_ms %5 (coord), %6 (ms_index), 0 (texture), 2D-MSAA
+MESA: info:                @store_output (%7, %0 (0x0)) (base=0, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA0 slots=1, xfb())  // FRAG_RESULT_DATA0
+MESA: info:                // succs: b1
+MESA: info:     block b1:
+MESA: info: }
+MESA: info: 
+MESA: info: ----------------------
+MESA: info: ----------------------
+MESA: info: shader: MESA_SHADER_FRAGMENT
+MESA: info: name: multisample copy fs
+MESA: info: internal: true
+MESA: info: num_textures: 1
+MESA: info: textures_used: 0x00000000'00000000'00000000'00000001
+MESA: info: textures_used_by_txf: 0x00000000'00000000'00000000'00000001
+MESA: info: max_subgroup_size: 128
+MESA: info: min_subgroup_size: 1
+MESA: info: flrp_lowered: true
+MESA: info: io_lowered: true
+MESA: info: inputs: 1
+MESA: info: outputs: 1
+MESA: info: decl_function main () (entrypoint)
+MESA: info: 
+MESA: info: impl main {
+MESA: info:     block b0:  // preds:
+MESA: info:     32    %0 = load_const (0x00000000)
+MESA: info:     32x2  %1 = @load_barycentric_pixel (interp_mode=INTERP_MODE_SMOOTH)
+MESA: info:     32x2  %2 = @load_interpolated_input (%1, %0 (0x0)) (base=0, component=0, dest_type=float32, io location=VARYING_SLOT_VAR0 slots=1)  // VARYING_SLOT_VAR0
+MESA: info:     32    %3 = f2i32 %2.x
+MESA: info:     32    %4 = f2i32 %2.y
+MESA: info:     32x2  %5 = vec2 %3, %4
+MESA: info:     32    %6 = @load_sample_id
+MESA: info:     32x4  %7 = (int32)txf_ms %5 (coord), %6 (ms_index), 0 (texture), 2D-MSAA
+MESA: info:                @store_output (%7, %0 (0x0)) (base=0, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA0 slots=1, xfb())  // FRAG_RESULT_DATA0
+MESA: info:                // succs: b1
+MESA: info:     block b1:
+MESA: info: }
+MESA: info: 
+MESA: info: ----------------------
+MESA: info: ----------------------
+MESA: info: shader: MESA_SHADER_FRAGMENT
+MESA: info: name: ms2 resolve fs
+MESA: info: internal: true
+MESA: info: num_textures: 1
+MESA: info: textures_used: 0x00000000'00000000'00000000'00000001
+MESA: info: textures_used_by_txf: 0x00000000'00000000'00000000'00000001
+MESA: info: max_subgroup_size: 128
+MESA: info: min_subgroup_size: 1
+MESA: info: inputs: 1
+MESA: info: outputs: 1
+MESA: info: decl_var shader_in INTERP_MODE_SMOOTH none vec2 VARYING_SLOT_VAR0 (VARYING_SLOT_VAR0.xy, 0, 0)
+MESA: info: decl_var shader_out INTERP_MODE_NONE none vec4 FRAG_RESULT_DATA0 (FRAG_RESULT_DATA0.xyzw, 0, 0)
+MESA: info: decl_function main () (entrypoint)
+MESA: info: 
+MESA: info: impl main {
+MESA: info:     block b0:   // preds:
+MESA: info:     32     %0 = deref_var &VARYING_SLOT_VAR0 (shader_in vec2)
+MESA: info:     32x2   %1 = @load_deref (%0) (access=none)
+MESA: info:     32x2   %2 = f2i32 %1
+MESA: info:     32     %3 = load_const (0x00000000)
+MESA: info:     32x4   %4 = (float32)txf_ms %2 (coord), %3 (0x0) (ms_index), 0 (texture), 2D-MSAA
+MESA: info:     32     %5 = load_const (0x00000001)
+MESA: info:     32x4   %6 = (float32)txf_ms %2 (coord), %5 (0x1) (ms_index), 0 (texture), 2D-MSAA
+MESA: info:     32x4   %7 = fadd %4, %6
+MESA: info:     32     %8 = load_const (0x3f000000 = 0.500000)
+MESA: info:     32x4   %9 = fmul %7, %8 (0.500000).xxxx
+MESA: info:     32    %10 = deref_var &FRAG_RESULT_DATA0 (shader_out vec4)
+MESA: info:                 @store_deref (%10, %9) (wrmask=xyzw, access=none)
+MESA: info:                 // succs: b1
+MESA: info:     block b1:
+MESA: info: }
+MESA: info: 
+MESA: info: ----------------------
+MESA: info: ----------------------
+MESA: info: shader: MESA_SHADER_FRAGMENT
+MESA: info: name: ms2 resolve fs
+MESA: info: internal: true
+MESA: info: num_textures: 1
+MESA: info: textures_used: 0x00000000'00000000'00000000'00000001
+MESA: info: textures_used_by_txf: 0x00000000'00000000'00000000'00000001
+MESA: info: max_subgroup_size: 128
+MESA: info: min_subgroup_size: 1
+MESA: info: flrp_lowered: true
+MESA: info: inputs: 1
+MESA: info: outputs: 1
+MESA: info: decl_var shader_in INTERP_MODE_SMOOTH none vec2 VARYING_SLOT_VAR0 (VARYING_SLOT_VAR0.xy, 0, 0)
+MESA: info: decl_var shader_out INTERP_MODE_NONE none vec4 FRAG_RESULT_DATA0 (FRAG_RESULT_DATA0.xyzw, 0, 0)
+MESA: info: decl_function main () (entrypoint)
+MESA: info: 
+MESA: info: impl main {
+MESA: info:     block b0:   // preds:
+MESA: info:     32     %0 = deref_var &VARYING_SLOT_VAR0 (shader_in vec2)
+MESA: info:     32x2   %1 = @load_deref (%0) (access=none)
+MESA: info:     32    %11 = f2i32 %1.x
+MESA: info:     32    %12 = f2i32 %1.y
+MESA: info:     32x2  %13 = vec2 %11, %12
+MESA: info:     32     %3 = load_const (0x00000000)
+MESA: info:     32x4   %4 = (float32)txf_ms %13 (coord), %3 (0x0) (ms_index), 0 (texture), 2D-MSAA
+MESA: info:     32     %5 = load_const (0x00000001)
+MESA: info:     32x4   %6 = (float32)txf_ms %13 (coord), %5 (0x1) (ms_index), 0 (texture), 2D-MSAA
+MESA: info:     32    %14 = fadd %4.x, %6.x
+MESA: info:     32    %15 = fadd %4.y, %6.y
+MESA: info:     32    %16 = fadd %4.z, %6.z
+MESA: info:     32    %17 = fadd %4.w, %6.w
+MESA: info:     32     %8 = load_const (0x3f000000 = 0.500000)
+MESA: info:     32    %19 = fmul %14, %8 (0.500000)
+MESA: info:     32    %20 = fmul %15, %8 (0.500000)
+MESA: info:     32    %21 = fmul %16, %8 (0.500000)
+MESA: info:     32    %22 = fmul %17, %8 (0.500000)
+MESA: info:     32x4  %23 = vec4 %19, %20, %21, %22
+MESA: info:     32    %10 = deref_var &FRAG_RESULT_DATA0 (shader_out vec4)
+MESA: info:                 @store_deref (%10, %23) (wrmask=xyzw, access=none)
+MESA: info:                 // succs: b1
+MESA: info:     block b1:
+MESA: info: }
+MESA: info: 
+MESA: info: ----------------------
+MESA: info: dump nir7: type=4
+MESA: info: shader: MESA_SHADER_FRAGMENT
+MESA: info: name: ms2 resolve fs
+MESA: info: internal: true
+MESA: info: num_textures: 1
+MESA: info: textures_used: 0x00000000'00000000'00000000'00000001
+MESA: info: textures_used_by_txf: 0x00000000'00000000'00000000'00000001
+MESA: info: max_subgroup_size: 128
+MESA: info: min_subgroup_size: 1
+MESA: info: flrp_lowered: true
+MESA: info: io_lowered: true
+MESA: info: inputs: 1
+MESA: info: outputs: 1
+MESA: info: decl_function main () (entrypoint)
+MESA: info: 
+MESA: info: impl main {
+MESA: info:     block b0:   // preds:
+MESA: info:     32    %24 = load_const (0x00000000)
+MESA: info:     32x2  %25 = @load_barycentric_pixel (interp_mode=INTERP_MODE_SMOOTH)
+MESA: info:     32x2  %26 = @load_interpolated_input (%25, %24 (0x0)) (base=0, component=0, dest_type=float32, io location=VARYING_SLOT_VAR0 slots=1)  // VARYING_SLOT_VAR0
+MESA: info:     32    %11 = f2i32 %26.x
+MESA: info:     32    %12 = f2i32 %26.y
+MESA: info:     32x2  %13 = vec2 %11, %12
+MESA: info:     32x4   %4 = (float32)txf_ms %13 (coord), %24 (0x0) (ms_index), 0 (texture), 2D-MSAA
+MESA: info:     32     %5 = load_const (0x00000001)
+MESA: info:     32x4   %6 = (float32)txf_ms %13 (coord), %5 (0x1) (ms_index), 0 (texture), 2D-MSAA
+MESA: info:     32    %14 = fadd %4.x, %6.x
+MESA: info:     32    %15 = fadd %4.y, %6.y
+MESA: info:     32    %16 = fadd %4.z, %6.z
+MESA: info:     32    %17 = fadd %4.w, %6.w
+MESA: info:     32     %8 = load_const (0x3f000000 = 0.500000)
+MESA: info:     32    %19 = fmul %14, %8 (0.500000)
+MESA: info:     32    %20 = fmul %15, %8 (0.500000)
+MESA: info:     32    %21 = fmul %16, %8 (0.500000)
+MESA: info:     32    %22 = fmul %17, %8 (0.500000)
+MESA: info:     32x4  %23 = vec4 %19, %20, %21, %22
+MESA: info:                 @store_output (%23, %24 (0x0)) (base=0, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA0 slots=1, xfb())  // FRAG_RESULT_DATA0
+MESA: info:                 // succs: b1
+MESA: info:     block b1:
+MESA: info: }
+MESA: info: 
+MESA: info: ----------------------
+MESA: info: shader: MESA_SHADER_FRAGMENT
+MESA: info: name: ms2 resolve fs
+MESA: info: internal: true
+MESA: info: num_textures: 1
+MESA: info: textures_used: 0x00000000'00000000'00000000'00000001
+MESA: info: textures_used_by_txf: 0x00000000'00000000'00000000'00000001
+MESA: info: max_subgroup_size: 128
+MESA: info: min_subgroup_size: 1
+MESA: info: flrp_lowered: true
+MESA: info: io_lowered: true
+MESA: info: inputs: 1
+MESA: info: outputs: 1
+MESA: info: decl_function main () (entrypoint)
+MESA: info: 
+MESA: info: impl main {
+MESA: info:     block b0:   // preds:
+MESA: info:     32     %0 = load_const (0x00000000)
+MESA: info:     32x2   %1 = @load_barycentric_pixel (interp_mode=INTERP_MODE_SMOOTH)
+MESA: info:     32x2   %2 = @load_interpolated_input (%1, %0 (0x0)) (base=0, component=0, dest_type=float32, io location=VARYING_SLOT_VAR0 slots=1)  // VARYING_SLOT_VAR0
+MESA: info:     32     %3 = f2i32 %2.x
+MESA: info:     32     %4 = f2i32 %2.y
+MESA: info:     32x2   %5 = vec2 %3, %4
+MESA: info:     32x4   %6 = (float32)txf_ms %5 (coord), %0 (0x0) (ms_index), 0 (texture), 2D-MSAA
+MESA: info:     32     %7 = load_const (0x00000001)
+MESA: info:     32x4   %8 = (float32)txf_ms %5 (coord), %7 (0x1) (ms_index), 0 (texture), 2D-MSAA
+MESA: info:     32     %9 = fadd %6.x, %8.x
+MESA: info:     32    %10 = fadd %6.y, %8.y
+MESA: info:     32    %11 = fadd %6.z, %8.z
+MESA: info:     32    %12 = fadd %6.w, %8.w
+MESA: info:     32    %13 = load_const (0x3f000000 = 0.500000)
+MESA: info:     32    %14 = fmul %9, %13 (0.500000)
+MESA: info:     32    %15 = fmul %10, %13 (0.500000)
+MESA: info:     32    %16 = fmul %11, %13 (0.500000)
+MESA: info:     32    %17 = fmul %12, %13 (0.500000)
+MESA: info:     32x4  %18 = vec4 %14, %15, %16, %17
+MESA: info:                 @store_output (%18, %0 (0x0)) (base=0, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA0 slots=1, xfb())  // FRAG_RESULT_DATA0
+MESA: info:                 // succs: b1
+MESA: info:     block b1:
+MESA: info: }
+MESA: info: 
+MESA: info: ----------------------
+MESA: info: ----------------------
+MESA: info: shader: MESA_SHADER_FRAGMENT
+MESA: info: name: ms2 resolve fs
+MESA: info: internal: true
+MESA: info: num_textures: 1
+MESA: info: textures_used: 0x00000000'00000000'00000000'00000001
+MESA: info: textures_used_by_txf: 0x00000000'00000000'00000000'00000001
+MESA: info: max_subgroup_size: 128
+MESA: info: min_subgroup_size: 1
+MESA: info: flrp_lowered: true
+MESA: info: io_lowered: true
+MESA: info: inputs: 1
+MESA: info: outputs: 1
+MESA: info: decl_function main () (entrypoint)
+MESA: info: 
+MESA: info: impl main {
+MESA: info:     block b0:   // preds:
+MESA: info:     32     %0 = load_const (0x00000000)
+MESA: info:     32x2   %1 = @load_barycentric_pixel (interp_mode=INTERP_MODE_SMOOTH)
+MESA: info:     32x2   %2 = @load_interpolated_input (%1, %0 (0x0)) (base=0, component=0, dest_type=float32, io location=VARYING_SLOT_VAR0 slots=1)  // VARYING_SLOT_VAR0
+MESA: info:     32     %3 = f2i32 %2.x
+MESA: info:     32     %4 = f2i32 %2.y
+MESA: info:     32x2   %5 = vec2 %3, %4
+MESA: info:     32x4   %6 = (float32)txf_ms %5 (coord), %0 (0x0) (ms_index), 0 (texture), 2D-MSAA
+MESA: info:     32     %7 = load_const (0x00000001)
+MESA: info:     32x4   %8 = (float32)txf_ms %5 (coord), %7 (0x1) (ms_index), 0 (texture), 2D-MSAA
+MESA: info:     32     %9 = fadd %6.x, %8.x
+MESA: info:     32    %10 = fadd %6.y, %8.y
+MESA: info:     32    %11 = fadd %6.z, %8.z
+MESA: info:     32    %12 = fadd %6.w, %8.w
+MESA: info:     32    %13 = load_const (0x3f000000 = 0.500000)
+MESA: info:     32    %14 = fmul %9, %13 (0.500000)
+MESA: info:     32    %15 = fmul %10, %13 (0.500000)
+MESA: info:     32    %16 = fmul %11, %13 (0.500000)
+MESA: info:     32    %17 = fmul %12, %13 (0.500000)
+MESA: info:     32x4  %18 = vec4 %14, %15, %16, %17
+MESA: info:                 @store_output (%18, %0 (0x0)) (base=0, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA0 slots=1, xfb())  // FRAG_RESULT_DATA0
+MESA: info:                 // succs: b1
+MESA: info:     block b1:
+MESA: info: }
+MESA: info: 
+MESA: info: ----------------------
+MESA: info: ----------------------
+MESA: info: shader: MESA_SHADER_FRAGMENT
+MESA: info: name: ms4 resolve fs
+MESA: info: internal: true
+MESA: info: num_textures: 1
+MESA: info: textures_used: 0x00000000'00000000'00000000'00000001
+MESA: info: textures_used_by_txf: 0x00000000'00000000'00000000'00000001
+MESA: info: max_subgroup_size: 128
+MESA: info: min_subgroup_size: 1
+MESA: info: inputs: 1
+MESA: info: outputs: 1
+MESA: info: decl_var shader_in INTERP_MODE_SMOOTH none vec2 VARYING_SLOT_VAR0 (VARYING_SLOT_VAR0.xy, 0, 0)
+MESA: info: decl_var shader_out INTERP_MODE_NONE none vec4 FRAG_RESULT_DATA0 (FRAG_RESULT_DATA0.xyzw, 0, 0)
+MESA: info: decl_function main () (entrypoint)
+MESA: info: 
+MESA: info: impl main {
+MESA: info:     block b0:   // preds:
+MESA: info:     32     %0 = deref_var &VARYING_SLOT_VAR0 (shader_in vec2)
+MESA: info:     32x2   %1 = @load_deref (%0) (access=none)
+MESA: info:     32x2   %2 = f2i32 %1
+MESA: info:     32     %3 = load_const (0x00000000)
+MESA: info:     32x4   %4 = (float32)txf_ms %2 (coord), %3 (0x0) (ms_index), 0 (texture), 2D-MSAA
+MESA: info:     32     %5 = load_const (0x00000001)
+MESA: info:     32x4   %6 = (float32)txf_ms %2 (coord), %5 (0x1) (ms_index), 0 (texture), 2D-MSAA
+MESA: info:     32x4   %7 = fadd %4, %6
+MESA: info:     32     %8 = load_const (0x00000002)
+MESA: info:     32x4   %9 = (float32)txf_ms %2 (coord), %8 (0x2) (ms_index), 0 (texture), 2D-MSAA
+MESA: info:     32x4  %10 = fadd %7, %9
+MESA: info:     32    %11 = load_const (0x00000003)
+MESA: info:     32x4  %12 = (float32)txf_ms %2 (coord), %11 (0x3) (ms_index), 0 (texture), 2D-MSAA
+MESA: info:     32x4  %13 = fadd %10, %12
+MESA: info:     32    %14 = load_const (0x3e800000 = 0.250000)
+MESA: info:     32x4  %15 = fmul %13, %14 (0.250000).xxxx
+MESA: info:     32    %16 = deref_var &FRAG_RESULT_DATA0 (shader_out vec4)
+MESA: info:                 @store_deref (%16, %15) (wrmask=xyzw, access=none)
+MESA: info:                 // succs: b1
+MESA: info:     block b1:
+MESA: info: }
+MESA: info: 
+MESA: info: ----------------------
+MESA: info: ----------------------
+MESA: info: shader: MESA_SHADER_FRAGMENT
+MESA: info: name: ms4 resolve fs
+MESA: info: internal: true
+MESA: info: num_textures: 1
+MESA: info: textures_used: 0x00000000'00000000'00000000'00000001
+MESA: info: textures_used_by_txf: 0x00000000'00000000'00000000'00000001
+MESA: info: max_subgroup_size: 128
+MESA: info: min_subgroup_size: 1
+MESA: info: flrp_lowered: true
+MESA: info: inputs: 1
+MESA: info: outputs: 1
+MESA: info: decl_var shader_in INTERP_MODE_SMOOTH none vec2 VARYING_SLOT_VAR0 (VARYING_SLOT_VAR0.xy, 0, 0)
+MESA: info: decl_var shader_out INTERP_MODE_NONE none vec4 FRAG_RESULT_DATA0 (FRAG_RESULT_DATA0.xyzw, 0, 0)
+MESA: info: decl_function main () (entrypoint)
+MESA: info: 
+MESA: info: impl main {
+MESA: info:     block b0:   // preds:
+MESA: info:     32     %0 = deref_var &VARYING_SLOT_VAR0 (shader_in vec2)
+MESA: info:     32x2   %1 = @load_deref (%0) (access=none)
+MESA: info:     32    %17 = f2i32 %1.x
+MESA: info:     32    %18 = f2i32 %1.y
+MESA: info:     32x2  %19 = vec2 %17, %18
+MESA: info:     32     %3 = load_const (0x00000000)
+MESA: info:     32x4   %4 = (float32)txf_ms %19 (coord), %3 (0x0) (ms_index), 0 (texture), 2D-MSAA
+MESA: info:     32     %5 = load_const (0x00000001)
+MESA: info:     32x4   %6 = (float32)txf_ms %19 (coord), %5 (0x1) (ms_index), 0 (texture), 2D-MSAA
+MESA: info:     32    %20 = fadd %4.x, %6.x
+MESA: info:     32    %21 = fadd %4.y, %6.y
+MESA: info:     32    %22 = fadd %4.z, %6.z
+MESA: info:     32    %23 = fadd %4.w, %6.w
+MESA: info:     32     %8 = load_const (0x00000002)
+MESA: info:     32x4   %9 = (float32)txf_ms %19 (coord), %8 (0x2) (ms_index), 0 (texture), 2D-MSAA
+MESA: info:     32    %25 = fadd %20, %9.x
+MESA: info:     32    %26 = fadd %21, %9.y
+MESA: info:     32    %27 = fadd %22, %9.z
+MESA: info:     32    %28 = fadd %23, %9.w
+MESA: info:     32    %11 = load_const (0x00000003)
+MESA: info:     32x4  %12 = (float32)txf_ms %19 (coord), %11 (0x3) (ms_index), 0 (texture), 2D-MSAA
+MESA: info:     32    %30 = fadd %25, %12.x
+MESA: info:     32    %31 = fadd %26, %12.y
+MESA: info:     32    %32 = fadd %27, %12.z
+MESA: info:     32    %33 = fadd %28, %12.w
+MESA: info:     32    %14 = load_const (0x3e800000 = 0.250000)
+MESA: info:     32    %35 = fmul %30, %14 (0.250000)
+MESA: info:     32    %36 = fmul %31, %14 (0.250000)
+MESA: info:     32    %37 = fmul %32, %14 (0.250000)
+MESA: info:     32    %38 = fmul %33, %14 (0.250000)
+MESA: info:     32x4  %39 = vec4 %35, %36, %37, %38
+MESA: info:     32    %16 = deref_var &FRAG_RESULT_DATA0 (shader_out vec4)
+MESA: info:                 @store_deref (%16, %39) (wrmask=xyzw, access=none)
+MESA: info:                 // succs: b1
+MESA: info:     block b1:
+MESA: info: }
+MESA: info: 
+MESA: info: ----------------------
+MESA: info: dump nir8: type=4
+MESA: info: shader: MESA_SHADER_FRAGMENT
+MESA: info: name: ms4 resolve fs
+MESA: info: internal: true
+MESA: info: num_textures: 1
+MESA: info: textures_used: 0x00000000'00000000'00000000'00000001
+MESA: info: textures_used_by_txf: 0x00000000'00000000'00000000'00000001
+MESA: info: max_subgroup_size: 128
+MESA: info: min_subgroup_size: 1
+MESA: info: flrp_lowered: true
+MESA: info: io_lowered: true
+MESA: info: inputs: 1
+MESA: info: outputs: 1
+MESA: info: decl_function main () (entrypoint)
+MESA: info: 
+MESA: info: impl main {
+MESA: info:     block b0:   // preds:
+MESA: info:     32    %40 = load_const (0x00000000)
+MESA: info:     32x2  %41 = @load_barycentric_pixel (interp_mode=INTERP_MODE_SMOOTH)
+MESA: info:     32x2  %42 = @load_interpolated_input (%41, %40 (0x0)) (base=0, component=0, dest_type=float32, io location=VARYING_SLOT_VAR0 slots=1)  // VARYING_SLOT_VAR0
+MESA: info:     32    %17 = f2i32 %42.x
+MESA: info:     32    %18 = f2i32 %42.y
+MESA: info:     32x2  %19 = vec2 %17, %18
+MESA: info:     32x4   %4 = (float32)txf_ms %19 (coord), %40 (0x0) (ms_index), 0 (texture), 2D-MSAA
+MESA: info:     32     %5 = load_const (0x00000001)
+MESA: info:     32x4   %6 = (float32)txf_ms %19 (coord), %5 (0x1) (ms_index), 0 (texture), 2D-MSAA
+MESA: info:     32    %20 = fadd %4.x, %6.x
+MESA: info:     32    %21 = fadd %4.y, %6.y
+MESA: info:     32    %22 = fadd %4.z, %6.z
+MESA: info:     32    %23 = fadd %4.w, %6.w
+MESA: info:     32     %8 = load_const (0x00000002)
+MESA: info:     32x4   %9 = (float32)txf_ms %19 (coord), %8 (0x2) (ms_index), 0 (texture), 2D-MSAA
+MESA: info:     32    %25 = fadd %20, %9.x
+MESA: info:     32    %26 = fadd %21, %9.y
+MESA: info:     32    %27 = fadd %22, %9.z
+MESA: info:     32    %28 = fadd %23, %9.w
+MESA: info:     32    %11 = load_const (0x00000003)
+MESA: info:     32x4  %12 = (float32)txf_ms %19 (coord), %11 (0x3) (ms_index), 0 (texture), 2D-MSAA
+MESA: info:     32    %30 = fadd %25, %12.x
+MESA: info:     32    %31 = fadd %26, %12.y
+MESA: info:     32    %32 = fadd %27, %12.z
+MESA: info:     32    %33 = fadd %28, %12.w
+MESA: info:     32    %14 = load_const (0x3e800000 = 0.250000)
+MESA: info:     32    %35 = fmul %30, %14 (0.250000)
+MESA: info:     32    %36 = fmul %31, %14 (0.250000)
+MESA: info:     32    %37 = fmul %32, %14 (0.250000)
+MESA: info:     32    %38 = fmul %33, %14 (0.250000)
+MESA: info:     32x4  %39 = vec4 %35, %36, %37, %38
+MESA: info:                 @store_output (%39, %40 (0x0)) (base=0, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA0 slots=1, xfb())  // FRAG_RESULT_DATA0
+MESA: info:                 // succs: b1
+MESA: info:     block b1:
+MESA: info: }
+MESA: info: 
+MESA: info: ----------------------
+MESA: info: shader: MESA_SHADER_FRAGMENT
+MESA: info: name: ms4 resolve fs
+MESA: info: internal: true
+MESA: info: num_textures: 1
+MESA: info: textures_used: 0x00000000'00000000'00000000'00000001
+MESA: info: textures_used_by_txf: 0x00000000'00000000'00000000'00000001
+MESA: info: max_subgroup_size: 128
+MESA: info: min_subgroup_size: 1
+MESA: info: flrp_lowered: true
+MESA: info: io_lowered: true
+MESA: info: inputs: 1
+MESA: info: outputs: 1
+MESA: info: decl_function main () (entrypoint)
+MESA: info: 
+MESA: info: impl main {
+MESA: info:     block b0:   // preds:
+MESA: info:     32     %0 = load_const (0x00000000)
+MESA: info:     32x2   %1 = @load_barycentric_pixel (interp_mode=INTERP_MODE_SMOOTH)
+MESA: info:     32x2   %2 = @load_interpolated_input (%1, %0 (0x0)) (base=0, component=0, dest_type=float32, io location=VARYING_SLOT_VAR0 slots=1)  // VARYING_SLOT_VAR0
+MESA: info:     32     %3 = f2i32 %2.x
+MESA: info:     32     %4 = f2i32 %2.y
+MESA: info:     32x2   %5 = vec2 %3, %4
+MESA: info:     32x4   %6 = (float32)txf_ms %5 (coord), %0 (0x0) (ms_index), 0 (texture), 2D-MSAA
+MESA: info:     32     %7 = load_const (0x00000001)
+MESA: info:     32x4   %8 = (float32)txf_ms %5 (coord), %7 (0x1) (ms_index), 0 (texture), 2D-MSAA
+MESA: info:     32     %9 = fadd %6.x, %8.x
+MESA: info:     32    %10 = fadd %6.y, %8.y
+MESA: info:     32    %11 = fadd %6.z, %8.z
+MESA: info:     32    %12 = fadd %6.w, %8.w
+MESA: info:     32    %13 = load_const (0x00000002)
+MESA: info:     32x4  %14 = (float32)txf_ms %5 (coord), %13 (0x2) (ms_index), 0 (texture), 2D-MSAA
+MESA: info:     32    %15 = fadd %9, %14.x
+MESA: info:     32    %16 = fadd %10, %14.y
+MESA: info:     32    %17 = fadd %11, %14.z
+MESA: info:     32    %18 = fadd %12, %14.w
+MESA: info:     32    %19 = load_const (0x00000003)
+MESA: info:     32x4  %20 = (float32)txf_ms %5 (coord), %19 (0x3) (ms_index), 0 (texture), 2D-MSAA
+MESA: info:     32    %21 = fadd %15, %20.x
+MESA: info:     32    %22 = fadd %16, %20.y
+MESA: info:     32    %23 = fadd %17, %20.z
+MESA: info:     32    %24 = fadd %18, %20.w
+MESA: info:     32    %25 = load_const (0x3e800000 = 0.250000)
+MESA: info:     32    %26 = fmul %21, %25 (0.250000)
+MESA: info:     32    %27 = fmul %22, %25 (0.250000)
+MESA: info:     32    %28 = fmul %23, %25 (0.250000)
+MESA: info:     32    %29 = fmul %24, %25 (0.250000)
+MESA: info:     32x4  %30 = vec4 %26, %27, %28, %29
+MESA: info:                 @store_output (%30, %0 (0x0)) (base=0, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA0 slots=1, xfb())  // FRAG_RESULT_DATA0
+MESA: info:                 // succs: b1
+MESA: info:     block b1:
+MESA: info: }
+MESA: info: 
+MESA: info: ----------------------
+MESA: info: ----------------------
+MESA: info: shader: MESA_SHADER_FRAGMENT
+MESA: info: name: ms4 resolve fs
+MESA: info: internal: true
+MESA: info: num_textures: 1
+MESA: info: textures_used: 0x00000000'00000000'00000000'00000001
+MESA: info: textures_used_by_txf: 0x00000000'00000000'00000000'00000001
+MESA: info: max_subgroup_size: 128
+MESA: info: min_subgroup_size: 1
+MESA: info: flrp_lowered: true
+MESA: info: io_lowered: true
+MESA: info: inputs: 1
+MESA: info: outputs: 1
+MESA: info: decl_function main () (entrypoint)
+MESA: info: 
+MESA: info: impl main {
+MESA: info:     block b0:   // preds:
+MESA: info:     32     %0 = load_const (0x00000000)
+MESA: info:     32x2   %1 = @load_barycentric_pixel (interp_mode=INTERP_MODE_SMOOTH)
+MESA: info:     32x2   %2 = @load_interpolated_input (%1, %0 (0x0)) (base=0, component=0, dest_type=float32, io location=VARYING_SLOT_VAR0 slots=1)  // VARYING_SLOT_VAR0
+MESA: info:     32     %3 = f2i32 %2.x
+MESA: info:     32     %4 = f2i32 %2.y
+MESA: info:     32x2   %5 = vec2 %3, %4
+MESA: info:     32x4   %6 = (float32)txf_ms %5 (coord), %0 (0x0) (ms_index), 0 (texture), 2D-MSAA
+MESA: info:     32     %7 = load_const (0x00000001)
+MESA: info:     32x4   %8 = (float32)txf_ms %5 (coord), %7 (0x1) (ms_index), 0 (texture), 2D-MSAA
+MESA: info:     32     %9 = fadd %6.x, %8.x
+MESA: info:     32    %10 = fadd %6.y, %8.y
+MESA: info:     32    %11 = fadd %6.z, %8.z
+MESA: info:     32    %12 = fadd %6.w, %8.w
+MESA: info:     32    %13 = load_const (0x00000002)
+MESA: info:     32x4  %14 = (float32)txf_ms %5 (coord), %13 (0x2) (ms_index), 0 (texture), 2D-MSAA
+MESA: info:     32    %15 = fadd %9, %14.x
+MESA: info:     32    %16 = fadd %10, %14.y
+MESA: info:     32    %17 = fadd %11, %14.z
+MESA: info:     32    %18 = fadd %12, %14.w
+MESA: info:     32    %19 = load_const (0x00000003)
+MESA: info:     32x4  %20 = (float32)txf_ms %5 (coord), %19 (0x3) (ms_index), 0 (texture), 2D-MSAA
+MESA: info:     32    %21 = fadd %15, %20.x
+MESA: info:     32    %22 = fadd %16, %20.y
+MESA: info:     32    %23 = fadd %17, %20.z
+MESA: info:     32    %24 = fadd %18, %20.w
+MESA: info:     32    %25 = load_const (0x3e800000 = 0.250000)
+MESA: info:     32    %26 = fmul %21, %25 (0.250000)
+MESA: info:     32    %27 = fmul %22, %25 (0.250000)
+MESA: info:     32    %28 = fmul %23, %25 (0.250000)
+MESA: info:     32    %29 = fmul %24, %25 (0.250000)
+MESA: info:     32x4  %30 = vec4 %26, %27, %28, %29
+MESA: info:                 @store_output (%30, %0 (0x0)) (base=0, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA0 slots=1, xfb())  // FRAG_RESULT_DATA0
+MESA: info:                 // succs: b1
+MESA: info:     block b1:
+MESA: info: }
+MESA: info: 
+MESA: info: ----------------------
+MESA: info: ----------------------
+MESA: info: shader: MESA_SHADER_FRAGMENT
+MESA: info: name: ms8 resolve fs
+MESA: info: internal: true
+MESA: info: num_textures: 1
+MESA: info: textures_used: 0x00000000'00000000'00000000'00000001
+MESA: info: textures_used_by_txf: 0x00000000'00000000'00000000'00000001
+MESA: info: max_subgroup_size: 128
+MESA: info: min_subgroup_size: 1
+MESA: info: inputs: 1
+MESA: info: outputs: 1
+MESA: info: decl_var shader_in INTERP_MODE_SMOOTH none vec2 VARYING_SLOT_VAR0 (VARYING_SLOT_VAR0.xy, 0, 0)
+MESA: info: decl_var shader_out INTERP_MODE_NONE none vec4 FRAG_RESULT_DATA0 (FRAG_RESULT_DATA0.xyzw, 0, 0)
+MESA: info: decl_function main () (entrypoint)
+MESA: info: 
+MESA: info: impl main {
+MESA: info:     block b0:   // preds:
+MESA: info:     32     %0 = deref_var &VARYING_SLOT_VAR0 (shader_in vec2)
+MESA: info:     32x2   %1 = @load_deref (%0) (access=none)
+MESA: info:     32x2   %2 = f2i32 %1
+MESA: info:     32     %3 = load_const (0x00000000)
+MESA: info:     32x4   %4 = (float32)txf_ms %2 (coord), %3 (0x0) (ms_index), 0 (texture), 2D-MSAA
+MESA: info:     32     %5 = load_const (0x00000001)
+MESA: info:     32x4   %6 = (float32)txf_ms %2 (coord), %5 (0x1) (ms_index), 0 (texture), 2D-MSAA
+MESA: info:     32x4   %7 = fadd %4, %6
+MESA: info:     32     %8 = load_const (0x00000002)
+MESA: info:     32x4   %9 = (float32)txf_ms %2 (coord), %8 (0x2) (ms_index), 0 (texture), 2D-MSAA
+MESA: info:     32x4  %10 = fadd %7, %9
+MESA: info:     32    %11 = load_const (0x00000003)
+MESA: info:     32x4  %12 = (float32)txf_ms %2 (coord), %11 (0x3) (ms_index), 0 (texture), 2D-MSAA
+MESA: info:     32x4  %13 = fadd %10, %12
+MESA: info:     32    %14 = load_const (0x00000004)
+MESA: info:     32x4  %15 = (float32)txf_ms %2 (coord), %14 (0x4) (ms_index), 0 (texture), 2D-MSAA
+MESA: info:     32x4  %16 = fadd %13, %15
+MESA: info:     32    %17 = load_const (0x00000005)
+MESA: info:     32x4  %18 = (float32)txf_ms %2 (coord), %17 (0x5) (ms_index), 0 (texture), 2D-MSAA
+MESA: info:     32x4  %19 = fadd %16, %18
+MESA: info:     32    %20 = load_const (0x00000006)
+MESA: info:     32x4  %21 = (float32)txf_ms %2 (coord), %20 (0x6) (ms_index), 0 (texture), 2D-MSAA
+MESA: info:     32x4  %22 = fadd %19, %21
+MESA: info:     32    %23 = load_const (0x00000007)
+MESA: info:     32x4  %24 = (float32)txf_ms %2 (coord), %23 (0x7) (ms_index), 0 (texture), 2D-MSAA
+MESA: info:     32x4  %25 = fadd %22, %24
+MESA: info:     32    %26 = load_const (0x3e000000 = 0.125000)
+MESA: info:     32x4  %27 = fmul %25, %26 (0.125000).xxxx
+MESA: info:     32    %28 = deref_var &FRAG_RESULT_DATA0 (shader_out vec4)
+MESA: info:                 @store_deref (%28, %27) (wrmask=xyzw, access=none)
+MESA: info:                 // succs: b1
+MESA: info:     block b1:
+MESA: info: }
+MESA: info: 
+MESA: info: ----------------------
+MESA: info: ----------------------
+MESA: info: shader: MESA_SHADER_FRAGMENT
+MESA: info: name: ms8 resolve fs
+MESA: info: internal: true
+MESA: info: num_textures: 1
+MESA: info: textures_used: 0x00000000'00000000'00000000'00000001
+MESA: info: textures_used_by_txf: 0x00000000'00000000'00000000'00000001
+MESA: info: max_subgroup_size: 128
+MESA: info: min_subgroup_size: 1
+MESA: info: flrp_lowered: true
+MESA: info: inputs: 1
+MESA: info: outputs: 1
+MESA: info: decl_var shader_in INTERP_MODE_SMOOTH none vec2 VARYING_SLOT_VAR0 (VARYING_SLOT_VAR0.xy, 0, 0)
+MESA: info: decl_var shader_out INTERP_MODE_NONE none vec4 FRAG_RESULT_DATA0 (FRAG_RESULT_DATA0.xyzw, 0, 0)
+MESA: info: decl_function main () (entrypoint)
+MESA: info: 
+MESA: info: impl main {
+MESA: info:     block b0:   // preds:
+MESA: info:     32     %0 = deref_var &VARYING_SLOT_VAR0 (shader_in vec2)
+MESA: info:     32x2   %1 = @load_deref (%0) (access=none)
+MESA: info:     32    %29 = f2i32 %1.x
+MESA: info:     32    %30 = f2i32 %1.y
+MESA: info:     32x2  %31 = vec2 %29, %30
+MESA: info:     32     %3 = load_const (0x00000000)
+MESA: info:     32x4   %4 = (float32)txf_ms %31 (coord), %3 (0x0) (ms_index), 0 (texture), 2D-MSAA
+MESA: info:     32     %5 = load_const (0x00000001)
+MESA: info:     32x4   %6 = (float32)txf_ms %31 (coord), %5 (0x1) (ms_index), 0 (texture), 2D-MSAA
+MESA: info:     32    %32 = fadd %4.x, %6.x
+MESA: info:     32    %33 = fadd %4.y, %6.y
+MESA: info:     32    %34 = fadd %4.z, %6.z
+MESA: info:     32    %35 = fadd %4.w, %6.w
+MESA: info:     32     %8 = load_const (0x00000002)
+MESA: info:     32x4   %9 = (float32)txf_ms %31 (coord), %8 (0x2) (ms_index), 0 (texture), 2D-MSAA
+MESA: info:     32    %37 = fadd %32, %9.x
+MESA: info:     32    %38 = fadd %33, %9.y
+MESA: info:     32    %39 = fadd %34, %9.z
+MESA: info:     32    %40 = fadd %35, %9.w
+MESA: info:     32    %11 = load_const (0x00000003)
+MESA: info:     32x4  %12 = (float32)txf_ms %31 (coord), %11 (0x3) (ms_index), 0 (texture), 2D-MSAA
+MESA: info:     32    %42 = fadd %37, %12.x
+MESA: info:     32    %43 = fadd %38, %12.y
+MESA: info:     32    %44 = fadd %39, %12.z
+MESA: info:     32    %45 = fadd %40, %12.w
+MESA: info:     32    %14 = load_const (0x00000004)
+MESA: info:     32x4  %15 = (float32)txf_ms %31 (coord), %14 (0x4) (ms_index), 0 (texture), 2D-MSAA
+MESA: info:     32    %47 = fadd %42, %15.x
+MESA: info:     32    %48 = fadd %43, %15.y
+MESA: info:     32    %49 = fadd %44, %15.z
+MESA: info:     32    %50 = fadd %45, %15.w
+MESA: info:     32    %17 = load_const (0x00000005)
+MESA: info:     32x4  %18 = (float32)txf_ms %31 (coord), %17 (0x5) (ms_index), 0 (texture), 2D-MSAA
+MESA: info:     32    %52 = fadd %47, %18.x
+MESA: info:     32    %53 = fadd %48, %18.y
+MESA: info:     32    %54 = fadd %49, %18.z
+MESA: info:     32    %55 = fadd %50, %18.w
+MESA: info:     32    %20 = load_const (0x00000006)
+MESA: info:     32x4  %21 = (float32)txf_ms %31 (coord), %20 (0x6) (ms_index), 0 (texture), 2D-MSAA
+MESA: info:     32    %57 = fadd %52, %21.x
+MESA: info:     32    %58 = fadd %53, %21.y
+MESA: info:     32    %59 = fadd %54, %21.z
+MESA: info:     32    %60 = fadd %55, %21.w
+MESA: info:     32    %23 = load_const (0x00000007)
+MESA: info:     32x4  %24 = (float32)txf_ms %31 (coord), %23 (0x7) (ms_index), 0 (texture), 2D-MSAA
+MESA: info:     32    %62 = fadd %57, %24.x
+MESA: info:     32    %63 = fadd %58, %24.y
+MESA: info:     32    %64 = fadd %59, %24.z
+MESA: info:     32    %65 = fadd %60, %24.w
+MESA: info:     32    %26 = load_const (0x3e000000 = 0.125000)
+MESA: info:     32    %67 = fmul %62, %26 (0.125000)
+MESA: info:     32    %68 = fmul %63, %26 (0.125000)
+MESA: info:     32    %69 = fmul %64, %26 (0.125000)
+MESA: info:     32    %70 = fmul %65, %26 (0.125000)
+MESA: info:     32x4  %71 = vec4 %67, %68, %69, %70
+MESA: info:     32    %28 = deref_var &FRAG_RESULT_DATA0 (shader_out vec4)
+MESA: info:                 @store_deref (%28, %71) (wrmask=xyzw, access=none)
+MESA: info:                 // succs: b1
+MESA: info:     block b1:
+MESA: info: }
+MESA: info: 
+MESA: info: ----------------------
+MESA: info: dump nir9: type=4
+MESA: info: shader: MESA_SHADER_FRAGMENT
+MESA: info: name: ms8 resolve fs
+MESA: info: internal: true
+MESA: info: num_textures: 1
+MESA: info: textures_used: 0x00000000'00000000'00000000'00000001
+MESA: info: textures_used_by_txf: 0x00000000'00000000'00000000'00000001
+MESA: info: max_subgroup_size: 128
+MESA: info: min_subgroup_size: 1
+MESA: info: flrp_lowered: true
+MESA: info: io_lowered: true
+MESA: info: inputs: 1
+MESA: info: outputs: 1
+MESA: info: decl_function main () (entrypoint)
+MESA: info: 
+MESA: info: impl main {
+MESA: info:     block b0:   // preds:
+MESA: info:     32    %72 = load_const (0x00000000)
+MESA: info:     32x2  %73 = @load_barycentric_pixel (interp_mode=INTERP_MODE_SMOOTH)
+MESA: info:     32x2  %74 = @load_interpolated_input (%73, %72 (0x0)) (base=0, component=0, dest_type=float32, io location=VARYING_SLOT_VAR0 slots=1)  // VARYING_SLOT_VAR0
+MESA: info:     32    %29 = f2i32 %74.x
+MESA: info:     32    %30 = f2i32 %74.y
+MESA: info:     32x2  %31 = vec2 %29, %30
+MESA: info:     32x4   %4 = (float32)txf_ms %31 (coord), %72 (0x0) (ms_index), 0 (texture), 2D-MSAA
+MESA: info:     32     %5 = load_const (0x00000001)
+MESA: info:     32x4   %6 = (float32)txf_ms %31 (coord), %5 (0x1) (ms_index), 0 (texture), 2D-MSAA
+MESA: info:     32    %32 = fadd %4.x, %6.x
+MESA: info:     32    %33 = fadd %4.y, %6.y
+MESA: info:     32    %34 = fadd %4.z, %6.z
+MESA: info:     32    %35 = fadd %4.w, %6.w
+MESA: info:     32     %8 = load_const (0x00000002)
+MESA: info:     32x4   %9 = (float32)txf_ms %31 (coord), %8 (0x2) (ms_index), 0 (texture), 2D-MSAA
+MESA: info:     32    %37 = fadd %32, %9.x
+MESA: info:     32    %38 = fadd %33, %9.y
+MESA: info:     32    %39 = fadd %34, %9.z
+MESA: info:     32    %40 = fadd %35, %9.w
+MESA: info:     32    %11 = load_const (0x00000003)
+MESA: info:     32x4  %12 = (float32)txf_ms %31 (coord), %11 (0x3) (ms_index), 0 (texture), 2D-MSAA
+MESA: info:     32    %42 = fadd %37, %12.x
+MESA: info:     32    %43 = fadd %38, %12.y
+MESA: info:     32    %44 = fadd %39, %12.z
+MESA: info:     32    %45 = fadd %40, %12.w
+MESA: info:     32    %14 = load_const (0x00000004)
+MESA: info:     32x4  %15 = (float32)txf_ms %31 (coord), %14 (0x4) (ms_index), 0 (texture), 2D-MSAA
+MESA: info:     32    %47 = fadd %42, %15.x
+MESA: info:     32    %48 = fadd %43, %15.y
+MESA: info:     32    %49 = fadd %44, %15.z
+MESA: info:     32    %50 = fadd %45, %15.w
+MESA: info:     32    %17 = load_const (0x00000005)
+MESA: info:     32x4  %18 = (float32)txf_ms %31 (coord), %17 (0x5) (ms_index), 0 (texture), 2D-MSAA
+MESA: info:     32    %52 = fadd %47, %18.x
+MESA: info:     32    %53 = fadd %48, %18.y
+MESA: info:     32    %54 = fadd %49, %18.z
+MESA: info:     32    %55 = fadd %50, %18.w
+MESA: info:     32    %20 = load_const (0x00000006)
+MESA: info:     32x4  %21 = (float32)txf_ms %31 (coord), %20 (0x6) (ms_index), 0 (texture), 2D-MSAA
+MESA: info:     32    %57 = fadd %52, %21.x
+MESA: info:     32    %58 = fadd %53, %21.y
+MESA: info:     32    %59 = fadd %54, %21.z
+MESA: info:     32    %60 = fadd %55, %21.w
+MESA: info:     32    %23 = load_const (0x00000007)
+MESA: info:     32x4  %24 = (float32)txf_ms %31 (coord), %23 (0x7) (ms_index), 0 (texture), 2D-MSAA
+MESA: info:     32    %62 = fadd %57, %24.x
+MESA: info:     32    %63 = fadd %58, %24.y
+MESA: info:     32    %64 = fadd %59, %24.z
+MESA: info:     32    %65 = fadd %60, %24.w
+MESA: info:     32    %26 = load_const (0x3e000000 = 0.125000)
+MESA: info:     32    %67 = fmul %62, %26 (0.125000)
+MESA: info:     32    %68 = fmul %63, %26 (0.125000)
+MESA: info:     32    %69 = fmul %64, %26 (0.125000)
+MESA: info:     32    %70 = fmul %65, %26 (0.125000)
+MESA: info:     32x4  %71 = vec4 %67, %68, %69, %70
+MESA: info:                 @store_output (%71, %72 (0x0)) (base=0, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA0 slots=1, xfb())  // FRAG_RESULT_DATA0
+MESA: info:                 // succs: b1
+MESA: info:     block b1:
+MESA: info: }
+MESA: info: 
+MESA: info: ----------------------
+MESA: info: shader: MESA_SHADER_FRAGMENT
+MESA: info: name: ms8 resolve fs
+MESA: info: internal: true
+MESA: info: num_textures: 1
+MESA: info: textures_used: 0x00000000'00000000'00000000'00000001
+MESA: info: textures_used_by_txf: 0x00000000'00000000'00000000'00000001
+MESA: info: max_subgroup_size: 128
+MESA: info: min_subgroup_size: 1
+MESA: info: flrp_lowered: true
+MESA: info: io_lowered: true
+MESA: info: inputs: 1
+MESA: info: outputs: 1
+MESA: info: decl_function main () (entrypoint)
+MESA: info: 
+MESA: info: impl main {
+MESA: info:     block b0:   // preds:
+MESA: info:     32     %0 = load_const (0x00000000)
+MESA: info:     32x2   %1 = @load_barycentric_pixel (interp_mode=INTERP_MODE_SMOOTH)
+MESA: info:     32x2   %2 = @load_interpolated_input (%1, %0 (0x0)) (base=0, component=0, dest_type=float32, io location=VARYING_SLOT_VAR0 slots=1)  // VARYING_SLOT_VAR0
+MESA: info:     32     %3 = f2i32 %2.x
+MESA: info:     32     %4 = f2i32 %2.y
+MESA: info:     32x2   %5 = vec2 %3, %4
+MESA: info:     32x4   %6 = (float32)txf_ms %5 (coord), %0 (0x0) (ms_index), 0 (texture), 2D-MSAA
+MESA: info:     32     %7 = load_const (0x00000001)
+MESA: info:     32x4   %8 = (float32)txf_ms %5 (coord), %7 (0x1) (ms_index), 0 (texture), 2D-MSAA
+MESA: info:     32     %9 = fadd %6.x, %8.x
+MESA: info:     32    %10 = fadd %6.y, %8.y
+MESA: info:     32    %11 = fadd %6.z, %8.z
+MESA: info:     32    %12 = fadd %6.w, %8.w
+MESA: info:     32    %13 = load_const (0x00000002)
+MESA: info:     32x4  %14 = (float32)txf_ms %5 (coord), %13 (0x2) (ms_index), 0 (texture), 2D-MSAA
+MESA: info:     32    %15 = fadd %9, %14.x
+MESA: info:     32    %16 = fadd %10, %14.y
+MESA: info:     32    %17 = fadd %11, %14.z
+MESA: info:     32    %18 = fadd %12, %14.w
+MESA: info:     32    %19 = load_const (0x00000003)
+MESA: info:     32x4  %20 = (float32)txf_ms %5 (coord), %19 (0x3) (ms_index), 0 (texture), 2D-MSAA
+MESA: info:     32    %21 = fadd %15, %20.x
+MESA: info:     32    %22 = fadd %16, %20.y
+MESA: info:     32    %23 = fadd %17, %20.z
+MESA: info:     32    %24 = fadd %18, %20.w
+MESA: info:     32    %25 = load_const (0x00000004)
+MESA: info:     32x4  %26 = (float32)txf_ms %5 (coord), %25 (0x4) (ms_index), 0 (texture), 2D-MSAA
+MESA: info:     32    %27 = fadd %21, %26.x
+MESA: info:     32    %28 = fadd %22, %26.y
+MESA: info:     32    %29 = fadd %23, %26.z
+MESA: info:     32    %30 = fadd %24, %26.w
+MESA: info:     32    %31 = load_const (0x00000005)
+MESA: info:     32x4  %32 = (float32)txf_ms %5 (coord), %31 (0x5) (ms_index), 0 (texture), 2D-MSAA
+MESA: info:     32    %33 = fadd %27, %32.x
+MESA: info:     32    %34 = fadd %28, %32.y
+MESA: info:     32    %35 = fadd %29, %32.z
+MESA: info:     32    %36 = fadd %30, %32.w
+MESA: info:     32    %37 = load_const (0x00000006)
+MESA: info:     32x4  %38 = (float32)txf_ms %5 (coord), %37 (0x6) (ms_index), 0 (texture), 2D-MSAA
+MESA: info:     32    %39 = fadd %33, %38.x
+MESA: info:     32    %40 = fadd %34, %38.y
+MESA: info:     32    %41 = fadd %35, %38.z
+MESA: info:     32    %42 = fadd %36, %38.w
+MESA: info:     32    %43 = load_const (0x00000007)
+MESA: info:     32x4  %44 = (float32)txf_ms %5 (coord), %43 (0x7) (ms_index), 0 (texture), 2D-MSAA
+MESA: info:     32    %45 = fadd %39, %44.x
+MESA: info:     32    %46 = fadd %40, %44.y
+MESA: info:     32    %47 = fadd %41, %44.z
+MESA: info:     32    %48 = fadd %42, %44.w
+MESA: info:     32    %49 = load_const (0x3e000000 = 0.125000)
+MESA: info:     32    %50 = fmul %45, %49 (0.125000)
+MESA: info:     32    %51 = fmul %46, %49 (0.125000)
+MESA: info:     32    %52 = fmul %47, %49 (0.125000)
+MESA: info:     32    %53 = fmul %48, %49 (0.125000)
+MESA: info:     32x4  %54 = vec4 %50, %51, %52, %53
+MESA: info:                 @store_output (%54, %0 (0x0)) (base=0, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA0 slots=1, xfb())  // FRAG_RESULT_DATA0
+MESA: info:                 // succs: b1
+MESA: info:     block b1:
+MESA: info: }
+MESA: info: 
+MESA: info: ----------------------
+MESA: info: ----------------------
+MESA: info: shader: MESA_SHADER_FRAGMENT
+MESA: info: name: ms8 resolve fs
+MESA: info: internal: true
+MESA: info: num_textures: 1
+MESA: info: textures_used: 0x00000000'00000000'00000000'00000001
+MESA: info: textures_used_by_txf: 0x00000000'00000000'00000000'00000001
+MESA: info: max_subgroup_size: 128
+MESA: info: min_subgroup_size: 1
+MESA: info: flrp_lowered: true
+MESA: info: io_lowered: true
+MESA: info: inputs: 1
+MESA: info: outputs: 1
+MESA: info: decl_function main () (entrypoint)
+MESA: info: 
+MESA: info: impl main {
+MESA: info:     block b0:   // preds:
+MESA: info:     32     %0 = load_const (0x00000000)
+MESA: info:     32x2   %1 = @load_barycentric_pixel (interp_mode=INTERP_MODE_SMOOTH)
+MESA: info:     32x2   %2 = @load_interpolated_input (%1, %0 (0x0)) (base=0, component=0, dest_type=float32, io location=VARYING_SLOT_VAR0 slots=1)  // VARYING_SLOT_VAR0
+MESA: info:     32     %3 = f2i32 %2.x
+MESA: info:     32     %4 = f2i32 %2.y
+MESA: info:     32x2   %5 = vec2 %3, %4
+MESA: info:     32x4   %6 = (float32)txf_ms %5 (coord), %0 (0x0) (ms_index), 0 (texture), 2D-MSAA
+MESA: info:     32     %7 = load_const (0x00000001)
+MESA: info:     32x4   %8 = (float32)txf_ms %5 (coord), %7 (0x1) (ms_index), 0 (texture), 2D-MSAA
+MESA: info:     32     %9 = fadd %6.x, %8.x
+MESA: info:     32    %10 = fadd %6.y, %8.y
+MESA: info:     32    %11 = fadd %6.z, %8.z
+MESA: info:     32    %12 = fadd %6.w, %8.w
+MESA: info:     32    %13 = load_const (0x00000002)
+MESA: info:     32x4  %14 = (float32)txf_ms %5 (coord), %13 (0x2) (ms_index), 0 (texture), 2D-MSAA
+MESA: info:     32    %15 = fadd %9, %14.x
+MESA: info:     32    %16 = fadd %10, %14.y
+MESA: info:     32    %17 = fadd %11, %14.z
+MESA: info:     32    %18 = fadd %12, %14.w
+MESA: info:     32    %19 = load_const (0x00000003)
+MESA: info:     32x4  %20 = (float32)txf_ms %5 (coord), %19 (0x3) (ms_index), 0 (texture), 2D-MSAA
+MESA: info:     32    %21 = fadd %15, %20.x
+MESA: info:     32    %22 = fadd %16, %20.y
+MESA: info:     32    %23 = fadd %17, %20.z
+MESA: info:     32    %24 = fadd %18, %20.w
+MESA: info:     32    %25 = load_const (0x00000004)
+MESA: info:     32x4  %26 = (float32)txf_ms %5 (coord), %25 (0x4) (ms_index), 0 (texture), 2D-MSAA
+MESA: info:     32    %27 = fadd %21, %26.x
+MESA: info:     32    %28 = fadd %22, %26.y
+MESA: info:     32    %29 = fadd %23, %26.z
+MESA: info:     32    %30 = fadd %24, %26.w
+MESA: info:     32    %31 = load_const (0x00000005)
+MESA: info:     32x4  %32 = (float32)txf_ms %5 (coord), %31 (0x5) (ms_index), 0 (texture), 2D-MSAA
+MESA: info:     32    %33 = fadd %27, %32.x
+MESA: info:     32    %34 = fadd %28, %32.y
+MESA: info:     32    %35 = fadd %29, %32.z
+MESA: info:     32    %36 = fadd %30, %32.w
+MESA: info:     32    %37 = load_const (0x00000006)
+MESA: info:     32x4  %38 = (float32)txf_ms %5 (coord), %37 (0x6) (ms_index), 0 (texture), 2D-MSAA
+MESA: info:     32    %39 = fadd %33, %38.x
+MESA: info:     32    %40 = fadd %34, %38.y
+MESA: info:     32    %41 = fadd %35, %38.z
+MESA: info:     32    %42 = fadd %36, %38.w
+MESA: info:     32    %43 = load_const (0x00000007)
+MESA: info:     32x4  %44 = (float32)txf_ms %5 (coord), %43 (0x7) (ms_index), 0 (texture), 2D-MSAA
+MESA: info:     32    %45 = fadd %39, %44.x
+MESA: info:     32    %46 = fadd %40, %44.y
+MESA: info:     32    %47 = fadd %41, %44.z
+MESA: info:     32    %48 = fadd %42, %44.w
+MESA: info:     32    %49 = load_const (0x3e000000 = 0.125000)
+MESA: info:     32    %50 = fmul %45, %49 (0.125000)
+MESA: info:     32    %51 = fmul %46, %49 (0.125000)
+MESA: info:     32    %52 = fmul %47, %49 (0.125000)
+MESA: info:     32    %53 = fmul %48, %49 (0.125000)
+MESA: info:     32x4  %54 = vec4 %50, %51, %52, %53
+MESA: info:                 @store_output (%54, %0 (0x0)) (base=0, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA0 slots=1, xfb())  // FRAG_RESULT_DATA0
+MESA: info:                 // succs: b1
+MESA: info:     block b1:
+MESA: info: }
+MESA: info: 
+MESA: info: ----------------------
+MESA: info: ----------------------
+MESA: info: shader: MESA_SHADER_FRAGMENT
+MESA: info: name: mrt0 clear fs
+MESA: info: internal: true
+MESA: info: max_subgroup_size: 128
+MESA: info: min_subgroup_size: 1
+MESA: info: decl_function main () (entrypoint)
+MESA: info: 
+MESA: info: impl main {
+MESA: info:     block b0:  // preds:, succs: b1
+MESA: info:     block b1:
+MESA: info: }
+MESA: info: 
+MESA: info: ----------------------
+MESA: info: ----------------------
+MESA: info: shader: MESA_SHADER_FRAGMENT
+MESA: info: name: mrt0 clear fs
+MESA: info: internal: true
+MESA: info: max_subgroup_size: 128
+MESA: info: min_subgroup_size: 1
+MESA: info: flrp_lowered: true
+MESA: info: decl_function main () (entrypoint)
+MESA: info: 
+MESA: info: impl main {
+MESA: info:     block b0:  // preds:, succs: b1
+MESA: info:     block b1:
+MESA: info: }
+MESA: info: 
+MESA: info: ----------------------
+MESA: info: dump nir10: type=4
+MESA: info: shader: MESA_SHADER_FRAGMENT
+MESA: info: name: mrt0 clear fs
+MESA: info: internal: true
+MESA: info: max_subgroup_size: 128
+MESA: info: min_subgroup_size: 1
+MESA: info: flrp_lowered: true
+MESA: info: io_lowered: true
+MESA: info: decl_function main () (entrypoint)
+MESA: info: 
+MESA: info: impl main {
+MESA: info:     block b0:  // preds:, succs: b1
+MESA: info:     block b1:
+MESA: info: }
+MESA: info: 
+MESA: info: ----------------------
+MESA: info: shader: MESA_SHADER_FRAGMENT
+MESA: info: name: mrt0 clear fs
+MESA: info: internal: true
+MESA: info: max_subgroup_size: 128
+MESA: info: min_subgroup_size: 1
+MESA: info: flrp_lowered: true
+MESA: info: io_lowered: true
+MESA: info: decl_function main () (entrypoint)
+MESA: info: 
+MESA: info: impl main {
+MESA: info:     block b0:  // preds:, succs: b1
+MESA: info:     block b1:
+MESA: info: }
+MESA: info: 
+MESA: info: ----------------------
+MESA: info: ----------------------
+MESA: info: shader: MESA_SHADER_FRAGMENT
+MESA: info: name: mrt0 clear fs
+MESA: info: internal: true
+MESA: info: max_subgroup_size: 128
+MESA: info: min_subgroup_size: 1
+MESA: info: flrp_lowered: true
+MESA: info: io_lowered: true
+MESA: info: decl_function main () (entrypoint)
+MESA: info: 
+MESA: info: impl main {
+MESA: info:     block b0:  // preds:, succs: b1
+MESA: info:     block b1:
+MESA: info: }
+MESA: info: 
+MESA: info: ----------------------
+MESA: info: ----------------------
+MESA: info: shader: MESA_SHADER_FRAGMENT
+MESA: info: name: mrt1 clear fs
+MESA: info: internal: true
+MESA: info: max_subgroup_size: 128
+MESA: info: min_subgroup_size: 1
+MESA: info: outputs: 1
+MESA: info: decl_var shader_out INTERP_MODE_NONE none vec4 FRAG_RESULT_DATA0 (FRAG_RESULT_DATA0.xyzw, 0, 0)
+MESA: info: decl_function main () (entrypoint)
+MESA: info: 
+MESA: info: impl main {
+MESA: info:     block b0:  // preds:
+MESA: info:     32    %0 = load_const (0x00000000)
+MESA: info:     32x4  %1 = @load_const_ir3 (%0 (0x0)) (base=0)
+MESA: info:     32    %2 = deref_var &FRAG_RESULT_DATA0 (shader_out vec4)
+MESA: info:                @store_deref (%2, %1) (wrmask=xyzw, access=none)
+MESA: info:                // succs: b1
+MESA: info:     block b1:
+MESA: info: }
+MESA: info: 
+MESA: info: ----------------------
+MESA: info: ----------------------
+MESA: info: shader: MESA_SHADER_FRAGMENT
+MESA: info: name: mrt1 clear fs
+MESA: info: internal: true
+MESA: info: max_subgroup_size: 128
+MESA: info: min_subgroup_size: 1
+MESA: info: flrp_lowered: true
+MESA: info: outputs: 1
+MESA: info: decl_var shader_out INTERP_MODE_NONE none vec4 FRAG_RESULT_DATA0 (FRAG_RESULT_DATA0.xyzw, 0, 0)
+MESA: info: decl_function main () (entrypoint)
+MESA: info: 
+MESA: info: impl main {
+MESA: info:     block b0:  // preds:
+MESA: info:     32    %0 = load_const (0x00000000)
+MESA: info:     32x4  %1 = @load_const_ir3 (%0 (0x0)) (base=0)
+MESA: info:     32    %2 = deref_var &FRAG_RESULT_DATA0 (shader_out vec4)
+MESA: info:                @store_deref (%2, %1) (wrmask=xyzw, access=none)
+MESA: info:                // succs: b1
+MESA: info:     block b1:
+MESA: info: }
+MESA: info: 
+MESA: info: ----------------------
+MESA: info: dump nir11: type=4
+MESA: info: shader: MESA_SHADER_FRAGMENT
+MESA: info: name: mrt1 clear fs
+MESA: info: internal: true
+MESA: info: max_subgroup_size: 128
+MESA: info: min_subgroup_size: 1
+MESA: info: flrp_lowered: true
+MESA: info: io_lowered: true
+MESA: info: outputs: 1
+MESA: info: decl_function main () (entrypoint)
+MESA: info: 
+MESA: info: impl main {
+MESA: info:     block b0:  // preds:
+MESA: info:     32    %0 = load_const (0x00000000)
+MESA: info:     32x4  %1 = @load_const_ir3 (%0 (0x0)) (base=0)
+MESA: info:                @store_output (%1, %0 (0x0)) (base=0, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA0 slots=1, xfb())  // FRAG_RESULT_DATA0
+MESA: info:                // succs: b1
+MESA: info:     block b1:
+MESA: info: }
+MESA: info: 
+MESA: info: ----------------------
+MESA: info: shader: MESA_SHADER_FRAGMENT
+MESA: info: name: mrt1 clear fs
+MESA: info: internal: true
+MESA: info: max_subgroup_size: 128
+MESA: info: min_subgroup_size: 1
+MESA: info: flrp_lowered: true
+MESA: info: io_lowered: true
+MESA: info: outputs: 1
+MESA: info: decl_function main () (entrypoint)
+MESA: info: 
+MESA: info: impl main {
+MESA: info:     block b0:  // preds:
+MESA: info:     32    %0 = load_const (0x00000000)
+MESA: info:     32x4  %1 = @load_const_ir3 (%0 (0x0)) (base=0)
+MESA: info:                @store_output (%1, %0 (0x0)) (base=0, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA0 slots=1, xfb())  // FRAG_RESULT_DATA0
+MESA: info:                // succs: b1
+MESA: info:     block b1:
+MESA: info: }
+MESA: info: 
+MESA: info: ----------------------
+MESA: info: ----------------------
+MESA: info: shader: MESA_SHADER_FRAGMENT
+MESA: info: name: mrt1 clear fs
+MESA: info: internal: true
+MESA: info: max_subgroup_size: 128
+MESA: info: min_subgroup_size: 1
+MESA: info: flrp_lowered: true
+MESA: info: io_lowered: true
+MESA: info: outputs: 1
+MESA: info: decl_function main () (entrypoint)
+MESA: info: 
+MESA: info: impl main {
+MESA: info:     block b0:  // preds:
+MESA: info:     32    %0 = load_const (0x00000000)
+MESA: info:     32x4  %1 = @load_const_ir3 (%0 (0x0)) (base=0)
+MESA: info:                @store_output (%1, %0 (0x0)) (base=0, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA0 slots=1, xfb())  // FRAG_RESULT_DATA0
+MESA: info:                // succs: b1
+MESA: info:     block b1:
+MESA: info: }
+MESA: info: 
+MESA: info: ----------------------
+MESA: info: ----------------------
+MESA: info: shader: MESA_SHADER_FRAGMENT
+MESA: info: name: mrt2 clear fs
+MESA: info: internal: true
+MESA: info: max_subgroup_size: 128
+MESA: info: min_subgroup_size: 1
+MESA: info: outputs: 2
+MESA: info: decl_var shader_out INTERP_MODE_NONE none vec4 FRAG_RESULT_DATA0 (FRAG_RESULT_DATA0.xyzw, 0, 0)
+MESA: info: decl_var shader_out INTERP_MODE_NONE none vec4 FRAG_RESULT_DATA1 (FRAG_RESULT_DATA1.xyzw, 1, 0)
+MESA: info: decl_function main () (entrypoint)
+MESA: info: 
+MESA: info: impl main {
+MESA: info:     block b0:  // preds:
+MESA: info:     32    %0 = load_const (0x00000000)
+MESA: info:     32x4  %1 = @load_const_ir3 (%0 (0x0)) (base=0)
+MESA: info:     32    %2 = deref_var &FRAG_RESULT_DATA0 (shader_out vec4)
+MESA: info:                @store_deref (%2, %1) (wrmask=xyzw, access=none)
+MESA: info:     32    %3 = load_const (0x00000000)
+MESA: info:     32x4  %4 = @load_const_ir3 (%3 (0x0)) (base=4)
+MESA: info:     32    %5 = deref_var &FRAG_RESULT_DATA1 (shader_out vec4)
+MESA: info:                @store_deref (%5, %4) (wrmask=xyzw, access=none)
+MESA: info:                // succs: b1
+MESA: info:     block b1:
+MESA: info: }
+MESA: info: 
+MESA: info: ----------------------
+MESA: info: ----------------------
+MESA: info: shader: MESA_SHADER_FRAGMENT
+MESA: info: name: mrt2 clear fs
+MESA: info: internal: true
+MESA: info: max_subgroup_size: 128
+MESA: info: min_subgroup_size: 1
+MESA: info: flrp_lowered: true
+MESA: info: outputs: 2
+MESA: info: decl_var shader_out INTERP_MODE_NONE none vec4 FRAG_RESULT_DATA0 (FRAG_RESULT_DATA0.xyzw, 0, 0)
+MESA: info: decl_var shader_out INTERP_MODE_NONE none vec4 FRAG_RESULT_DATA1 (FRAG_RESULT_DATA1.xyzw, 1, 0)
+MESA: info: decl_function main () (entrypoint)
+MESA: info: 
+MESA: info: impl main {
+MESA: info:     block b0:  // preds:
+MESA: info:     32    %0 = load_const (0x00000000)
+MESA: info:     32x4  %1 = @load_const_ir3 (%0 (0x0)) (base=0)
+MESA: info:     32    %2 = deref_var &FRAG_RESULT_DATA0 (shader_out vec4)
+MESA: info:                @store_deref (%2, %1) (wrmask=xyzw, access=none)
+MESA: info:     32x4  %4 = @load_const_ir3 (%0 (0x0)) (base=4)
+MESA: info:     32    %5 = deref_var &FRAG_RESULT_DATA1 (shader_out vec4)
+MESA: info:                @store_deref (%5, %4) (wrmask=xyzw, access=none)
+MESA: info:                // succs: b1
+MESA: info:     block b1:
+MESA: info: }
+MESA: info: 
+MESA: info: ----------------------
+MESA: info: dump nir12: type=4
+MESA: info: shader: MESA_SHADER_FRAGMENT
+MESA: info: name: mrt2 clear fs
+MESA: info: internal: true
+MESA: info: max_subgroup_size: 128
+MESA: info: min_subgroup_size: 1
+MESA: info: flrp_lowered: true
+MESA: info: io_lowered: true
+MESA: info: outputs: 2
+MESA: info: decl_function main () (entrypoint)
+MESA: info: 
+MESA: info: impl main {
+MESA: info:     block b0:  // preds:
+MESA: info:     32    %0 = load_const (0x00000000)
+MESA: info:     32x4  %1 = @load_const_ir3 (%0 (0x0)) (base=0)
+MESA: info:                @store_output (%1, %0 (0x0)) (base=0, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA0 slots=1, xfb())  // FRAG_RESULT_DATA0
+MESA: info:     32x4  %4 = @load_const_ir3 (%0 (0x0)) (base=4)
+MESA: info:                @store_output (%4, %0 (0x0)) (base=1, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA1 slots=1, xfb())  // FRAG_RESULT_DATA1
+MESA: info:                // succs: b1
+MESA: info:     block b1:
+MESA: info: }
+MESA: info: 
+MESA: info: ----------------------
+MESA: info: shader: MESA_SHADER_FRAGMENT
+MESA: info: name: mrt2 clear fs
+MESA: info: internal: true
+MESA: info: max_subgroup_size: 128
+MESA: info: min_subgroup_size: 1
+MESA: info: flrp_lowered: true
+MESA: info: io_lowered: true
+MESA: info: outputs: 2
+MESA: info: decl_function main () (entrypoint)
+MESA: info: 
+MESA: info: impl main {
+MESA: info:     block b0:  // preds:
+MESA: info:     32    %0 = load_const (0x00000000)
+MESA: info:     32x4  %1 = @load_const_ir3 (%0 (0x0)) (base=0)
+MESA: info:                @store_output (%1, %0 (0x0)) (base=0, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA0 slots=1, xfb())  // FRAG_RESULT_DATA0
+MESA: info:     32x4  %2 = @load_const_ir3 (%0 (0x0)) (base=4)
+MESA: info:                @store_output (%2, %0 (0x0)) (base=1, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA1 slots=1, xfb())  // FRAG_RESULT_DATA1
+MESA: info:                // succs: b1
+MESA: info:     block b1:
+MESA: info: }
+MESA: info: 
+MESA: info: ----------------------
+MESA: info: ----------------------
+MESA: info: shader: MESA_SHADER_FRAGMENT
+MESA: info: name: mrt2 clear fs
+MESA: info: internal: true
+MESA: info: max_subgroup_size: 128
+MESA: info: min_subgroup_size: 1
+MESA: info: flrp_lowered: true
+MESA: info: io_lowered: true
+MESA: info: outputs: 2
+MESA: info: decl_function main () (entrypoint)
+MESA: info: 
+MESA: info: impl main {
+MESA: info:     block b0:  // preds:
+MESA: info:     32    %0 = load_const (0x00000000)
+MESA: info:     32x4  %1 = @load_const_ir3 (%0 (0x0)) (base=0)
+MESA: info:                @store_output (%1, %0 (0x0)) (base=0, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA0 slots=1, xfb())  // FRAG_RESULT_DATA0
+MESA: info:     32x4  %2 = @load_const_ir3 (%0 (0x0)) (base=4)
+MESA: info:                @store_output (%2, %0 (0x0)) (base=1, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA1 slots=1, xfb())  // FRAG_RESULT_DATA1
+MESA: info:                // succs: b1
+MESA: info:     block b1:
+MESA: info: }
+MESA: info: 
+MESA: info: ----------------------
+MESA: info: ----------------------
+MESA: info: shader: MESA_SHADER_FRAGMENT
+MESA: info: name: mrt3 clear fs
+MESA: info: internal: true
+MESA: info: max_subgroup_size: 128
+MESA: info: min_subgroup_size: 1
+MESA: info: outputs: 3
+MESA: info: decl_var shader_out INTERP_MODE_NONE none vec4 FRAG_RESULT_DATA0 (FRAG_RESULT_DATA0.xyzw, 0, 0)
+MESA: info: decl_var shader_out INTERP_MODE_NONE none vec4 FRAG_RESULT_DATA1 (FRAG_RESULT_DATA1.xyzw, 1, 0)
+MESA: info: decl_var shader_out INTERP_MODE_NONE none vec4 FRAG_RESULT_DATA2 (FRAG_RESULT_DATA2.xyzw, 2, 0)
+MESA: info: decl_function main () (entrypoint)
+MESA: info: 
+MESA: info: impl main {
+MESA: info:     block b0:  // preds:
+MESA: info:     32    %0 = load_const (0x00000000)
+MESA: info:     32x4  %1 = @load_const_ir3 (%0 (0x0)) (base=0)
+MESA: info:     32    %2 = deref_var &FRAG_RESULT_DATA0 (shader_out vec4)
+MESA: info:                @store_deref (%2, %1) (wrmask=xyzw, access=none)
+MESA: info:     32    %3 = load_const (0x00000000)
+MESA: info:     32x4  %4 = @load_const_ir3 (%3 (0x0)) (base=4)
+MESA: info:     32    %5 = deref_var &FRAG_RESULT_DATA1 (shader_out vec4)
+MESA: info:                @store_deref (%5, %4) (wrmask=xyzw, access=none)
+MESA: info:     32    %6 = load_const (0x00000000)
+MESA: info:     32x4  %7 = @load_const_ir3 (%6 (0x0)) (base=8)
+MESA: info:     32    %8 = deref_var &FRAG_RESULT_DATA2 (shader_out vec4)
+MESA: info:                @store_deref (%8, %7) (wrmask=xyzw, access=none)
+MESA: info:                // succs: b1
+MESA: info:     block b1:
+MESA: info: }
+MESA: info: 
+MESA: info: ----------------------
+MESA: info: ----------------------
+MESA: info: shader: MESA_SHADER_FRAGMENT
+MESA: info: name: mrt3 clear fs
+MESA: info: internal: true
+MESA: info: max_subgroup_size: 128
+MESA: info: min_subgroup_size: 1
+MESA: info: flrp_lowered: true
+MESA: info: outputs: 3
+MESA: info: decl_var shader_out INTERP_MODE_NONE none vec4 FRAG_RESULT_DATA0 (FRAG_RESULT_DATA0.xyzw, 0, 0)
+MESA: info: decl_var shader_out INTERP_MODE_NONE none vec4 FRAG_RESULT_DATA1 (FRAG_RESULT_DATA1.xyzw, 1, 0)
+MESA: info: decl_var shader_out INTERP_MODE_NONE none vec4 FRAG_RESULT_DATA2 (FRAG_RESULT_DATA2.xyzw, 2, 0)
+MESA: info: decl_function main () (entrypoint)
+MESA: info: 
+MESA: info: impl main {
+MESA: info:     block b0:  // preds:
+MESA: info:     32    %0 = load_const (0x00000000)
+MESA: info:     32x4  %1 = @load_const_ir3 (%0 (0x0)) (base=0)
+MESA: info:     32    %2 = deref_var &FRAG_RESULT_DATA0 (shader_out vec4)
+MESA: info:                @store_deref (%2, %1) (wrmask=xyzw, access=none)
+MESA: info:     32x4  %4 = @load_const_ir3 (%0 (0x0)) (base=4)
+MESA: info:     32    %5 = deref_var &FRAG_RESULT_DATA1 (shader_out vec4)
+MESA: info:                @store_deref (%5, %4) (wrmask=xyzw, access=none)
+MESA: info:     32x4  %7 = @load_const_ir3 (%0 (0x0)) (base=8)
+MESA: info:     32    %8 = deref_var &FRAG_RESULT_DATA2 (shader_out vec4)
+MESA: info:                @store_deref (%8, %7) (wrmask=xyzw, access=none)
+MESA: info:                // succs: b1
+MESA: info:     block b1:
+MESA: info: }
+MESA: info: 
+MESA: info: ----------------------
+MESA: info: dump nir13: type=4
+MESA: info: shader: MESA_SHADER_FRAGMENT
+MESA: info: name: mrt3 clear fs
+MESA: info: internal: true
+MESA: info: max_subgroup_size: 128
+MESA: info: min_subgroup_size: 1
+MESA: info: flrp_lowered: true
+MESA: info: io_lowered: true
+MESA: info: outputs: 3
+MESA: info: decl_function main () (entrypoint)
+MESA: info: 
+MESA: info: impl main {
+MESA: info:     block b0:   // preds:
+MESA: info:     32     %0 = load_const (0x00000000)
+MESA: info:     32x4   %1 = @load_const_ir3 (%0 (0x0)) (base=0)
+MESA: info:                 @store_output (%1, %0 (0x0)) (base=0, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA0 slots=1, xfb())  // FRAG_RESULT_DATA0
+MESA: info:     32x4   %4 = @load_const_ir3 (%0 (0x0)) (base=4)
+MESA: info:                 @store_output (%4, %0 (0x0)) (base=1, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA1 slots=1, xfb())  // FRAG_RESULT_DATA1
+MESA: info:     32x4   %7 = @load_const_ir3 (%0 (0x0)) (base=8)
+MESA: info:                 @store_output (%7, %0 (0x0)) (base=2, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA2 slots=1, xfb())  // FRAG_RESULT_DATA2
+MESA: info:                 // succs: b1
+MESA: info:     block b1:
+MESA: info: }
+MESA: info: 
+MESA: info: ----------------------
+MESA: info: shader: MESA_SHADER_FRAGMENT
+MESA: info: name: mrt3 clear fs
+MESA: info: internal: true
+MESA: info: max_subgroup_size: 128
+MESA: info: min_subgroup_size: 1
+MESA: info: flrp_lowered: true
+MESA: info: io_lowered: true
+MESA: info: outputs: 3
+MESA: info: decl_function main () (entrypoint)
+MESA: info: 
+MESA: info: impl main {
+MESA: info:     block b0:  // preds:
+MESA: info:     32    %0 = load_const (0x00000000)
+MESA: info:     32x4  %1 = @load_const_ir3 (%0 (0x0)) (base=0)
+MESA: info:                @store_output (%1, %0 (0x0)) (base=0, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA0 slots=1, xfb())  // FRAG_RESULT_DATA0
+MESA: info:     32x4  %2 = @load_const_ir3 (%0 (0x0)) (base=4)
+MESA: info:                @store_output (%2, %0 (0x0)) (base=1, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA1 slots=1, xfb())  // FRAG_RESULT_DATA1
+MESA: info:     32x4  %3 = @load_const_ir3 (%0 (0x0)) (base=8)
+MESA: info:                @store_output (%3, %0 (0x0)) (base=2, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA2 slots=1, xfb())  // FRAG_RESULT_DATA2
+MESA: info:                // succs: b1
+MESA: info:     block b1:
+MESA: info: }
+MESA: info: 
+MESA: info: ----------------------
+MESA: info: ----------------------
+MESA: info: shader: MESA_SHADER_FRAGMENT
+MESA: info: name: mrt3 clear fs
+MESA: info: internal: true
+MESA: info: max_subgroup_size: 128
+MESA: info: min_subgroup_size: 1
+MESA: info: flrp_lowered: true
+MESA: info: io_lowered: true
+MESA: info: outputs: 3
+MESA: info: decl_function main () (entrypoint)
+MESA: info: 
+MESA: info: impl main {
+MESA: info:     block b0:  // preds:
+MESA: info:     32    %0 = load_const (0x00000000)
+MESA: info:     32x4  %1 = @load_const_ir3 (%0 (0x0)) (base=0)
+MESA: info:                @store_output (%1, %0 (0x0)) (base=0, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA0 slots=1, xfb())  // FRAG_RESULT_DATA0
+MESA: info:     32x4  %2 = @load_const_ir3 (%0 (0x0)) (base=4)
+MESA: info:                @store_output (%2, %0 (0x0)) (base=1, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA1 slots=1, xfb())  // FRAG_RESULT_DATA1
+MESA: info:     32x4  %3 = @load_const_ir3 (%0 (0x0)) (base=8)
+MESA: info:                @store_output (%3, %0 (0x0)) (base=2, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA2 slots=1, xfb())  // FRAG_RESULT_DATA2
+MESA: info:                // succs: b1
+MESA: info:     block b1:
+MESA: info: }
+MESA: info: 
+MESA: info: ----------------------
+MESA: info: ----------------------
+MESA: info: shader: MESA_SHADER_FRAGMENT
+MESA: info: name: mrt4 clear fs
+MESA: info: internal: true
+MESA: info: max_subgroup_size: 128
+MESA: info: min_subgroup_size: 1
+MESA: info: outputs: 4
+MESA: info: decl_var shader_out INTERP_MODE_NONE none vec4 FRAG_RESULT_DATA0 (FRAG_RESULT_DATA0.xyzw, 0, 0)
+MESA: info: decl_var shader_out INTERP_MODE_NONE none vec4 FRAG_RESULT_DATA1 (FRAG_RESULT_DATA1.xyzw, 1, 0)
+MESA: info: decl_var shader_out INTERP_MODE_NONE none vec4 FRAG_RESULT_DATA2 (FRAG_RESULT_DATA2.xyzw, 2, 0)
+MESA: info: decl_var shader_out INTERP_MODE_NONE none vec4 FRAG_RESULT_DATA3 (FRAG_RESULT_DATA3.xyzw, 3, 0)
+MESA: info: decl_function main () (entrypoint)
+MESA: info: 
+MESA: info: impl main {
+MESA: info:     block b0:   // preds:
+MESA: info:     32     %0 = load_const (0x00000000)
+MESA: info:     32x4   %1 = @load_const_ir3 (%0 (0x0)) (base=0)
+MESA: info:     32     %2 = deref_var &FRAG_RESULT_DATA0 (shader_out vec4)
+MESA: info:                 @store_deref (%2, %1) (wrmask=xyzw, access=none)
+MESA: info:     32     %3 = load_const (0x00000000)
+MESA: info:     32x4   %4 = @load_const_ir3 (%3 (0x0)) (base=4)
+MESA: info:     32     %5 = deref_var &FRAG_RESULT_DATA1 (shader_out vec4)
+MESA: info:                 @store_deref (%5, %4) (wrmask=xyzw, access=none)
+MESA: info:     32     %6 = load_const (0x00000000)
+MESA: info:     32x4   %7 = @load_const_ir3 (%6 (0x0)) (base=8)
+MESA: info:     32     %8 = deref_var &FRAG_RESULT_DATA2 (shader_out vec4)
+MESA: info:                 @store_deref (%8, %7) (wrmask=xyzw, access=none)
+MESA: info:     32     %9 = load_const (0x00000000)
+MESA: info:     32x4  %10 = @load_const_ir3 (%9 (0x0)) (base=12)
+MESA: info:     32    %11 = deref_var &FRAG_RESULT_DATA3 (shader_out vec4)
+MESA: info:                 @store_deref (%11, %10) (wrmask=xyzw, access=none)
+MESA: info:                 // succs: b1
+MESA: info:     block b1:
+MESA: info: }
+MESA: info: 
+MESA: info: ----------------------
+MESA: info: ----------------------
+MESA: info: shader: MESA_SHADER_FRAGMENT
+MESA: info: name: mrt4 clear fs
+MESA: info: internal: true
+MESA: info: max_subgroup_size: 128
+MESA: info: min_subgroup_size: 1
+MESA: info: flrp_lowered: true
+MESA: info: outputs: 4
+MESA: info: decl_var shader_out INTERP_MODE_NONE none vec4 FRAG_RESULT_DATA0 (FRAG_RESULT_DATA0.xyzw, 0, 0)
+MESA: info: decl_var shader_out INTERP_MODE_NONE none vec4 FRAG_RESULT_DATA1 (FRAG_RESULT_DATA1.xyzw, 1, 0)
+MESA: info: decl_var shader_out INTERP_MODE_NONE none vec4 FRAG_RESULT_DATA2 (FRAG_RESULT_DATA2.xyzw, 2, 0)
+MESA: info: decl_var shader_out INTERP_MODE_NONE none vec4 FRAG_RESULT_DATA3 (FRAG_RESULT_DATA3.xyzw, 3, 0)
+MESA: info: decl_function main () (entrypoint)
+MESA: info: 
+MESA: info: impl main {
+MESA: info:     block b0:   // preds:
+MESA: info:     32     %0 = load_const (0x00000000)
+MESA: info:     32x4   %1 = @load_const_ir3 (%0 (0x0)) (base=0)
+MESA: info:     32     %2 = deref_var &FRAG_RESULT_DATA0 (shader_out vec4)
+MESA: info:                 @store_deref (%2, %1) (wrmask=xyzw, access=none)
+MESA: info:     32x4   %4 = @load_const_ir3 (%0 (0x0)) (base=4)
+MESA: info:     32     %5 = deref_var &FRAG_RESULT_DATA1 (shader_out vec4)
+MESA: info:                 @store_deref (%5, %4) (wrmask=xyzw, access=none)
+MESA: info:     32x4   %7 = @load_const_ir3 (%0 (0x0)) (base=8)
+MESA: info:     32     %8 = deref_var &FRAG_RESULT_DATA2 (shader_out vec4)
+MESA: info:                 @store_deref (%8, %7) (wrmask=xyzw, access=none)
+MESA: info:     32x4  %10 = @load_const_ir3 (%0 (0x0)) (base=12)
+MESA: info:     32    %11 = deref_var &FRAG_RESULT_DATA3 (shader_out vec4)
+MESA: info:                 @store_deref (%11, %10) (wrmask=xyzw, access=none)
+MESA: info:                 // succs: b1
+MESA: info:     block b1:
+MESA: info: }
+MESA: info: 
+MESA: info: ----------------------
+MESA: info: dump nir14: type=4
+MESA: info: shader: MESA_SHADER_FRAGMENT
+MESA: info: name: mrt4 clear fs
+MESA: info: internal: true
+MESA: info: max_subgroup_size: 128
+MESA: info: min_subgroup_size: 1
+MESA: info: flrp_lowered: true
+MESA: info: io_lowered: true
+MESA: info: outputs: 4
+MESA: info: decl_function main () (entrypoint)
+MESA: info: 
+MESA: info: impl main {
+MESA: info:     block b0:   // preds:
+MESA: info:     32     %0 = load_const (0x00000000)
+MESA: info:     32x4   %1 = @load_const_ir3 (%0 (0x0)) (base=0)
+MESA: info:                 @store_output (%1, %0 (0x0)) (base=0, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA0 slots=1, xfb())  // FRAG_RESULT_DATA0
+MESA: info:     32x4   %4 = @load_const_ir3 (%0 (0x0)) (base=4)
+MESA: info:                 @store_output (%4, %0 (0x0)) (base=1, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA1 slots=1, xfb())  // FRAG_RESULT_DATA1
+MESA: info:     32x4   %7 = @load_const_ir3 (%0 (0x0)) (base=8)
+MESA: info:                 @store_output (%7, %0 (0x0)) (base=2, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA2 slots=1, xfb())  // FRAG_RESULT_DATA2
+MESA: info:     32x4  %10 = @load_const_ir3 (%0 (0x0)) (base=12)
+MESA: info:                 @store_output (%10, %0 (0x0)) (base=3, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA3 slots=1, xfb())  // FRAG_RESULT_DATA3
+MESA: info:                 // succs: b1
+MESA: info:     block b1:
+MESA: info: }
+MESA: info: 
+MESA: info: ----------------------
+MESA: info: shader: MESA_SHADER_FRAGMENT
+MESA: info: name: mrt4 clear fs
+MESA: info: internal: true
+MESA: info: max_subgroup_size: 128
+MESA: info: min_subgroup_size: 1
+MESA: info: flrp_lowered: true
+MESA: info: io_lowered: true
+MESA: info: outputs: 4
+MESA: info: decl_function main () (entrypoint)
+MESA: info: 
+MESA: info: impl main {
+MESA: info:     block b0:  // preds:
+MESA: info:     32    %0 = load_const (0x00000000)
+MESA: info:     32x4  %1 = @load_const_ir3 (%0 (0x0)) (base=0)
+MESA: info:                @store_output (%1, %0 (0x0)) (base=0, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA0 slots=1, xfb())  // FRAG_RESULT_DATA0
+MESA: info:     32x4  %2 = @load_const_ir3 (%0 (0x0)) (base=4)
+MESA: info:                @store_output (%2, %0 (0x0)) (base=1, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA1 slots=1, xfb())  // FRAG_RESULT_DATA1
+MESA: info:     32x4  %3 = @load_const_ir3 (%0 (0x0)) (base=8)
+MESA: info:                @store_output (%3, %0 (0x0)) (base=2, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA2 slots=1, xfb())  // FRAG_RESULT_DATA2
+MESA: info:     32x4  %4 = @load_const_ir3 (%0 (0x0)) (base=12)
+MESA: info:                @store_output (%4, %0 (0x0)) (base=3, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA3 slots=1, xfb())  // FRAG_RESULT_DATA3
+MESA: info:                // succs: b1
+MESA: info:     block b1:
+MESA: info: }
+MESA: info: 
+MESA: info: ----------------------
+MESA: info: ----------------------
+MESA: info: shader: MESA_SHADER_FRAGMENT
+MESA: info: name: mrt4 clear fs
+MESA: info: internal: true
+MESA: info: max_subgroup_size: 128
+MESA: info: min_subgroup_size: 1
+MESA: info: flrp_lowered: true
+MESA: info: io_lowered: true
+MESA: info: outputs: 4
+MESA: info: decl_function main () (entrypoint)
+MESA: info: 
+MESA: info: impl main {
+MESA: info:     block b0:  // preds:
+MESA: info:     32    %0 = load_const (0x00000000)
+MESA: info:     32x4  %1 = @load_const_ir3 (%0 (0x0)) (base=0)
+MESA: info:                @store_output (%1, %0 (0x0)) (base=0, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA0 slots=1, xfb())  // FRAG_RESULT_DATA0
+MESA: info:     32x4  %2 = @load_const_ir3 (%0 (0x0)) (base=4)
+MESA: info:                @store_output (%2, %0 (0x0)) (base=1, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA1 slots=1, xfb())  // FRAG_RESULT_DATA1
+MESA: info:     32x4  %3 = @load_const_ir3 (%0 (0x0)) (base=8)
+MESA: info:                @store_output (%3, %0 (0x0)) (base=2, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA2 slots=1, xfb())  // FRAG_RESULT_DATA2
+MESA: info:     32x4  %4 = @load_const_ir3 (%0 (0x0)) (base=12)
+MESA: info:                @store_output (%4, %0 (0x0)) (base=3, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA3 slots=1, xfb())  // FRAG_RESULT_DATA3
+MESA: info:                // succs: b1
+MESA: info:     block b1:
+MESA: info: }
+MESA: info: 
+MESA: info: ----------------------
+MESA: info: ----------------------
+MESA: info: shader: MESA_SHADER_FRAGMENT
+MESA: info: name: mrt5 clear fs
+MESA: info: internal: true
+MESA: info: max_subgroup_size: 128
+MESA: info: min_subgroup_size: 1
+MESA: info: outputs: 5
+MESA: info: decl_var shader_out INTERP_MODE_NONE none vec4 FRAG_RESULT_DATA0 (FRAG_RESULT_DATA0.xyzw, 0, 0)
+MESA: info: decl_var shader_out INTERP_MODE_NONE none vec4 FRAG_RESULT_DATA1 (FRAG_RESULT_DATA1.xyzw, 1, 0)
+MESA: info: decl_var shader_out INTERP_MODE_NONE none vec4 FRAG_RESULT_DATA2 (FRAG_RESULT_DATA2.xyzw, 2, 0)
+MESA: info: decl_var shader_out INTERP_MODE_NONE none vec4 FRAG_RESULT_DATA3 (FRAG_RESULT_DATA3.xyzw, 3, 0)
+MESA: info: decl_var shader_out INTERP_MODE_NONE none vec4 FRAG_RESULT_DATA4 (FRAG_RESULT_DATA4.xyzw, 4, 0)
+MESA: info: decl_function main () (entrypoint)
+MESA: info: 
+MESA: info: impl main {
+MESA: info:     block b0:   // preds:
+MESA: info:     32     %0 = load_const (0x00000000)
+MESA: info:     32x4   %1 = @load_const_ir3 (%0 (0x0)) (base=0)
+MESA: info:     32     %2 = deref_var &FRAG_RESULT_DATA0 (shader_out vec4)
+MESA: info:                 @store_deref (%2, %1) (wrmask=xyzw, access=none)
+MESA: info:     32     %3 = load_const (0x00000000)
+MESA: info:     32x4   %4 = @load_const_ir3 (%3 (0x0)) (base=4)
+MESA: info:     32     %5 = deref_var &FRAG_RESULT_DATA1 (shader_out vec4)
+MESA: info:                 @store_deref (%5, %4) (wrmask=xyzw, access=none)
+MESA: info:     32     %6 = load_const (0x00000000)
+MESA: info:     32x4   %7 = @load_const_ir3 (%6 (0x0)) (base=8)
+MESA: info:     32     %8 = deref_var &FRAG_RESULT_DATA2 (shader_out vec4)
+MESA: info:                 @store_deref (%8, %7) (wrmask=xyzw, access=none)
+MESA: info:     32     %9 = load_const (0x00000000)
+MESA: info:     32x4  %10 = @load_const_ir3 (%9 (0x0)) (base=12)
+MESA: info:     32    %11 = deref_var &FRAG_RESULT_DATA3 (shader_out vec4)
+MESA: info:                 @store_deref (%11, %10) (wrmask=xyzw, access=none)
+MESA: info:     32    %12 = load_const (0x00000000)
+MESA: info:     32x4  %13 = @load_const_ir3 (%12 (0x0)) (base=16)
+MESA: info:     32    %14 = deref_var &FRAG_RESULT_DATA4 (shader_out vec4)
+MESA: info:                 @store_deref (%14, %13) (wrmask=xyzw, access=none)
+MESA: info:                 // succs: b1
+MESA: info:     block b1:
+MESA: info: }
+MESA: info: 
+MESA: info: ----------------------
+MESA: info: ----------------------
+MESA: info: shader: MESA_SHADER_FRAGMENT
+MESA: info: name: mrt5 clear fs
+MESA: info: internal: true
+MESA: info: max_subgroup_size: 128
+MESA: info: min_subgroup_size: 1
+MESA: info: flrp_lowered: true
+MESA: info: outputs: 5
+MESA: info: decl_var shader_out INTERP_MODE_NONE none vec4 FRAG_RESULT_DATA0 (FRAG_RESULT_DATA0.xyzw, 0, 0)
+MESA: info: decl_var shader_out INTERP_MODE_NONE none vec4 FRAG_RESULT_DATA1 (FRAG_RESULT_DATA1.xyzw, 1, 0)
+MESA: info: decl_var shader_out INTERP_MODE_NONE none vec4 FRAG_RESULT_DATA2 (FRAG_RESULT_DATA2.xyzw, 2, 0)
+MESA: info: decl_var shader_out INTERP_MODE_NONE none vec4 FRAG_RESULT_DATA3 (FRAG_RESULT_DATA3.xyzw, 3, 0)
+MESA: info: decl_var shader_out INTERP_MODE_NONE none vec4 FRAG_RESULT_DATA4 (FRAG_RESULT_DATA4.xyzw, 4, 0)
+MESA: info: decl_function main () (entrypoint)
+MESA: info: 
+MESA: info: impl main {
+MESA: info:     block b0:   // preds:
+MESA: info:     32     %0 = load_const (0x00000000)
+MESA: info:     32x4   %1 = @load_const_ir3 (%0 (0x0)) (base=0)
+MESA: info:     32     %2 = deref_var &FRAG_RESULT_DATA0 (shader_out vec4)
+MESA: info:                 @store_deref (%2, %1) (wrmask=xyzw, access=none)
+MESA: info:     32x4   %4 = @load_const_ir3 (%0 (0x0)) (base=4)
+MESA: info:     32     %5 = deref_var &FRAG_RESULT_DATA1 (shader_out vec4)
+MESA: info:                 @store_deref (%5, %4) (wrmask=xyzw, access=none)
+MESA: info:     32x4   %7 = @load_const_ir3 (%0 (0x0)) (base=8)
+MESA: info:     32     %8 = deref_var &FRAG_RESULT_DATA2 (shader_out vec4)
+MESA: info:                 @store_deref (%8, %7) (wrmask=xyzw, access=none)
+MESA: info:     32x4  %10 = @load_const_ir3 (%0 (0x0)) (base=12)
+MESA: info:     32    %11 = deref_var &FRAG_RESULT_DATA3 (shader_out vec4)
+MESA: info:                 @store_deref (%11, %10) (wrmask=xyzw, access=none)
+MESA: info:     32x4  %13 = @load_const_ir3 (%0 (0x0)) (base=16)
+MESA: info:     32    %14 = deref_var &FRAG_RESULT_DATA4 (shader_out vec4)
+MESA: info:                 @store_deref (%14, %13) (wrmask=xyzw, access=none)
+MESA: info:                 // succs: b1
+MESA: info:     block b1:
+MESA: info: }
+MESA: info: 
+MESA: info: ----------------------
+MESA: info: dump nir15: type=4
+MESA: info: shader: MESA_SHADER_FRAGMENT
+MESA: info: name: mrt5 clear fs
+MESA: info: internal: true
+MESA: info: max_subgroup_size: 128
+MESA: info: min_subgroup_size: 1
+MESA: info: flrp_lowered: true
+MESA: info: io_lowered: true
+MESA: info: outputs: 5
+MESA: info: decl_function main () (entrypoint)
+MESA: info: 
+MESA: info: impl main {
+MESA: info:     block b0:   // preds:
+MESA: info:     32     %0 = load_const (0x00000000)
+MESA: info:     32x4   %1 = @load_const_ir3 (%0 (0x0)) (base=0)
+MESA: info:                 @store_output (%1, %0 (0x0)) (base=0, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA0 slots=1, xfb())  // FRAG_RESULT_DATA0
+MESA: info:     32x4   %4 = @load_const_ir3 (%0 (0x0)) (base=4)
+MESA: info:                 @store_output (%4, %0 (0x0)) (base=1, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA1 slots=1, xfb())  // FRAG_RESULT_DATA1
+MESA: info:     32x4   %7 = @load_const_ir3 (%0 (0x0)) (base=8)
+MESA: info:                 @store_output (%7, %0 (0x0)) (base=2, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA2 slots=1, xfb())  // FRAG_RESULT_DATA2
+MESA: info:     32x4  %10 = @load_const_ir3 (%0 (0x0)) (base=12)
+MESA: info:                 @store_output (%10, %0 (0x0)) (base=3, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA3 slots=1, xfb())  // FRAG_RESULT_DATA3
+MESA: info:     32x4  %13 = @load_const_ir3 (%0 (0x0)) (base=16)
+MESA: info:                 @store_output (%13, %0 (0x0)) (base=4, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA4 slots=1, xfb())  // FRAG_RESULT_DATA4
+MESA: info:                 // succs: b1
+MESA: info:     block b1:
+MESA: info: }
+MESA: info: 
+MESA: info: ----------------------
+MESA: info: shader: MESA_SHADER_FRAGMENT
+MESA: info: name: mrt5 clear fs
+MESA: info: internal: true
+MESA: info: max_subgroup_size: 128
+MESA: info: min_subgroup_size: 1
+MESA: info: flrp_lowered: true
+MESA: info: io_lowered: true
+MESA: info: outputs: 5
+MESA: info: decl_function main () (entrypoint)
+MESA: info: 
+MESA: info: impl main {
+MESA: info:     block b0:  // preds:
+MESA: info:     32    %0 = load_const (0x00000000)
+MESA: info:     32x4  %1 = @load_const_ir3 (%0 (0x0)) (base=0)
+MESA: info:                @store_output (%1, %0 (0x0)) (base=0, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA0 slots=1, xfb())  // FRAG_RESULT_DATA0
+MESA: info:     32x4  %2 = @load_const_ir3 (%0 (0x0)) (base=4)
+MESA: info:                @store_output (%2, %0 (0x0)) (base=1, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA1 slots=1, xfb())  // FRAG_RESULT_DATA1
+MESA: info:     32x4  %3 = @load_const_ir3 (%0 (0x0)) (base=8)
+MESA: info:                @store_output (%3, %0 (0x0)) (base=2, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA2 slots=1, xfb())  // FRAG_RESULT_DATA2
+MESA: info:     32x4  %4 = @load_const_ir3 (%0 (0x0)) (base=12)
+MESA: info:                @store_output (%4, %0 (0x0)) (base=3, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA3 slots=1, xfb())  // FRAG_RESULT_DATA3
+MESA: info:     32x4  %5 = @load_const_ir3 (%0 (0x0)) (base=16)
+MESA: info:                @store_output (%5, %0 (0x0)) (base=4, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA4 slots=1, xfb())  // FRAG_RESULT_DATA4
+MESA: info:                // succs: b1
+MESA: info:     block b1:
+MESA: info: }
+MESA: info: 
+MESA: info: ----------------------
+MESA: info: ----------------------
+MESA: info: shader: MESA_SHADER_FRAGMENT
+MESA: info: name: mrt5 clear fs
+MESA: info: internal: true
+MESA: info: max_subgroup_size: 128
+MESA: info: min_subgroup_size: 1
+MESA: info: flrp_lowered: true
+MESA: info: io_lowered: true
+MESA: info: outputs: 5
+MESA: info: decl_function main () (entrypoint)
+MESA: info: 
+MESA: info: impl main {
+MESA: info:     block b0:  // preds:
+MESA: info:     32    %0 = load_const (0x00000000)
+MESA: info:     32x4  %1 = @load_const_ir3 (%0 (0x0)) (base=0)
+MESA: info:                @store_output (%1, %0 (0x0)) (base=0, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA0 slots=1, xfb())  // FRAG_RESULT_DATA0
+MESA: info:     32x4  %2 = @load_const_ir3 (%0 (0x0)) (base=4)
+MESA: info:                @store_output (%2, %0 (0x0)) (base=1, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA1 slots=1, xfb())  // FRAG_RESULT_DATA1
+MESA: info:     32x4  %3 = @load_const_ir3 (%0 (0x0)) (base=8)
+MESA: info:                @store_output (%3, %0 (0x0)) (base=2, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA2 slots=1, xfb())  // FRAG_RESULT_DATA2
+MESA: info:     32x4  %4 = @load_const_ir3 (%0 (0x0)) (base=12)
+MESA: info:                @store_output (%4, %0 (0x0)) (base=3, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA3 slots=1, xfb())  // FRAG_RESULT_DATA3
+MESA: info:     32x4  %5 = @load_const_ir3 (%0 (0x0)) (base=16)
+MESA: info:                @store_output (%5, %0 (0x0)) (base=4, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA4 slots=1, xfb())  // FRAG_RESULT_DATA4
+MESA: info:                // succs: b1
+MESA: info:     block b1:
+MESA: info: }
+MESA: info: 
+MESA: info: ----------------------
+MESA: info: ----------------------
+MESA: info: shader: MESA_SHADER_FRAGMENT
+MESA: info: name: mrt6 clear fs
+MESA: info: internal: true
+MESA: info: max_subgroup_size: 128
+MESA: info: min_subgroup_size: 1
+MESA: info: outputs: 6
+MESA: info: decl_var shader_out INTERP_MODE_NONE none vec4 FRAG_RESULT_DATA0 (FRAG_RESULT_DATA0.xyzw, 0, 0)
+MESA: info: decl_var shader_out INTERP_MODE_NONE none vec4 FRAG_RESULT_DATA1 (FRAG_RESULT_DATA1.xyzw, 1, 0)
+MESA: info: decl_var shader_out INTERP_MODE_NONE none vec4 FRAG_RESULT_DATA2 (FRAG_RESULT_DATA2.xyzw, 2, 0)
+MESA: info: decl_var shader_out INTERP_MODE_NONE none vec4 FRAG_RESULT_DATA3 (FRAG_RESULT_DATA3.xyzw, 3, 0)
+MESA: info: decl_var shader_out INTERP_MODE_NONE none vec4 FRAG_RESULT_DATA4 (FRAG_RESULT_DATA4.xyzw, 4, 0)
+MESA: info: decl_var shader_out INTERP_MODE_NONE none vec4 FRAG_RESULT_DATA5 (FRAG_RESULT_DATA5.xyzw, 5, 0)
+MESA: info: decl_function main () (entrypoint)
+MESA: info: 
+MESA: info: impl main {
+MESA: info:     block b0:   // preds:
+MESA: info:     32     %0 = load_const (0x00000000)
+MESA: info:     32x4   %1 = @load_const_ir3 (%0 (0x0)) (base=0)
+MESA: info:     32     %2 = deref_var &FRAG_RESULT_DATA0 (shader_out vec4)
+MESA: info:                 @store_deref (%2, %1) (wrmask=xyzw, access=none)
+MESA: info:     32     %3 = load_const (0x00000000)
+MESA: info:     32x4   %4 = @load_const_ir3 (%3 (0x0)) (base=4)
+MESA: info:     32     %5 = deref_var &FRAG_RESULT_DATA1 (shader_out vec4)
+MESA: info:                 @store_deref (%5, %4) (wrmask=xyzw, access=none)
+MESA: info:     32     %6 = load_const (0x00000000)
+MESA: info:     32x4   %7 = @load_const_ir3 (%6 (0x0)) (base=8)
+MESA: info:     32     %8 = deref_var &FRAG_RESULT_DATA2 (shader_out vec4)
+MESA: info:                 @store_deref (%8, %7) (wrmask=xyzw, access=none)
+MESA: info:     32     %9 = load_const (0x00000000)
+MESA: info:     32x4  %10 = @load_const_ir3 (%9 (0x0)) (base=12)
+MESA: info:     32    %11 = deref_var &FRAG_RESULT_DATA3 (shader_out vec4)
+MESA: info:                 @store_deref (%11, %10) (wrmask=xyzw, access=none)
+MESA: info:     32    %12 = load_const (0x00000000)
+MESA: info:     32x4  %13 = @load_const_ir3 (%12 (0x0)) (base=16)
+MESA: info:     32    %14 = deref_var &FRAG_RESULT_DATA4 (shader_out vec4)
+MESA: info:                 @store_deref (%14, %13) (wrmask=xyzw, access=none)
+MESA: info:     32    %15 = load_const (0x00000000)
+MESA: info:     32x4  %16 = @load_const_ir3 (%15 (0x0)) (base=20)
+MESA: info:     32    %17 = deref_var &FRAG_RESULT_DATA5 (shader_out vec4)
+MESA: info:                 @store_deref (%17, %16) (wrmask=xyzw, access=none)
+MESA: info:                 // succs: b1
+MESA: info:     block b1:
+MESA: info: }
+MESA: info: 
+MESA: info: ----------------------
+MESA: info: ----------------------
+MESA: info: shader: MESA_SHADER_FRAGMENT
+MESA: info: name: mrt6 clear fs
+MESA: info: internal: true
+MESA: info: max_subgroup_size: 128
+MESA: info: min_subgroup_size: 1
+MESA: info: flrp_lowered: true
+MESA: info: outputs: 6
+MESA: info: decl_var shader_out INTERP_MODE_NONE none vec4 FRAG_RESULT_DATA0 (FRAG_RESULT_DATA0.xyzw, 0, 0)
+MESA: info: decl_var shader_out INTERP_MODE_NONE none vec4 FRAG_RESULT_DATA1 (FRAG_RESULT_DATA1.xyzw, 1, 0)
+MESA: info: decl_var shader_out INTERP_MODE_NONE none vec4 FRAG_RESULT_DATA2 (FRAG_RESULT_DATA2.xyzw, 2, 0)
+MESA: info: decl_var shader_out INTERP_MODE_NONE none vec4 FRAG_RESULT_DATA3 (FRAG_RESULT_DATA3.xyzw, 3, 0)
+MESA: info: decl_var shader_out INTERP_MODE_NONE none vec4 FRAG_RESULT_DATA4 (FRAG_RESULT_DATA4.xyzw, 4, 0)
+MESA: info: decl_var shader_out INTERP_MODE_NONE none vec4 FRAG_RESULT_DATA5 (FRAG_RESULT_DATA5.xyzw, 5, 0)
+MESA: info: decl_function main () (entrypoint)
+MESA: info: 
+MESA: info: impl main {
+MESA: info:     block b0:   // preds:
+MESA: info:     32     %0 = load_const (0x00000000)
+MESA: info:     32x4   %1 = @load_const_ir3 (%0 (0x0)) (base=0)
+MESA: info:     32     %2 = deref_var &FRAG_RESULT_DATA0 (shader_out vec4)
+MESA: info:                 @store_deref (%2, %1) (wrmask=xyzw, access=none)
+MESA: info:     32x4   %4 = @load_const_ir3 (%0 (0x0)) (base=4)
+MESA: info:     32     %5 = deref_var &FRAG_RESULT_DATA1 (shader_out vec4)
+MESA: info:                 @store_deref (%5, %4) (wrmask=xyzw, access=none)
+MESA: info:     32x4   %7 = @load_const_ir3 (%0 (0x0)) (base=8)
+MESA: info:     32     %8 = deref_var &FRAG_RESULT_DATA2 (shader_out vec4)
+MESA: info:                 @store_deref (%8, %7) (wrmask=xyzw, access=none)
+MESA: info:     32x4  %10 = @load_const_ir3 (%0 (0x0)) (base=12)
+MESA: info:     32    %11 = deref_var &FRAG_RESULT_DATA3 (shader_out vec4)
+MESA: info:                 @store_deref (%11, %10) (wrmask=xyzw, access=none)
+MESA: info:     32x4  %13 = @load_const_ir3 (%0 (0x0)) (base=16)
+MESA: info:     32    %14 = deref_var &FRAG_RESULT_DATA4 (shader_out vec4)
+MESA: info:                 @store_deref (%14, %13) (wrmask=xyzw, access=none)
+MESA: info:     32x4  %16 = @load_const_ir3 (%0 (0x0)) (base=20)
+MESA: info:     32    %17 = deref_var &FRAG_RESULT_DATA5 (shader_out vec4)
+MESA: info:                 @store_deref (%17, %16) (wrmask=xyzw, access=none)
+MESA: info:                 // succs: b1
+MESA: info:     block b1:
+MESA: info: }
+MESA: info: 
+MESA: info: ----------------------
+MESA: info: dump nir16: type=4
+MESA: info: shader: MESA_SHADER_FRAGMENT
+MESA: info: name: mrt6 clear fs
+MESA: info: internal: true
+MESA: info: max_subgroup_size: 128
+MESA: info: min_subgroup_size: 1
+MESA: info: flrp_lowered: true
+MESA: info: io_lowered: true
+MESA: info: outputs: 6
+MESA: info: decl_function main () (entrypoint)
+MESA: info: 
+MESA: info: impl main {
+MESA: info:     block b0:   // preds:
+MESA: info:     32     %0 = load_const (0x00000000)
+MESA: info:     32x4   %1 = @load_const_ir3 (%0 (0x0)) (base=0)
+MESA: info:                 @store_output (%1, %0 (0x0)) (base=0, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA0 slots=1, xfb())  // FRAG_RESULT_DATA0
+MESA: info:     32x4   %4 = @load_const_ir3 (%0 (0x0)) (base=4)
+MESA: info:                 @store_output (%4, %0 (0x0)) (base=1, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA1 slots=1, xfb())  // FRAG_RESULT_DATA1
+MESA: info:     32x4   %7 = @load_const_ir3 (%0 (0x0)) (base=8)
+MESA: info:                 @store_output (%7, %0 (0x0)) (base=2, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA2 slots=1, xfb())  // FRAG_RESULT_DATA2
+MESA: info:     32x4  %10 = @load_const_ir3 (%0 (0x0)) (base=12)
+MESA: info:                 @store_output (%10, %0 (0x0)) (base=3, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA3 slots=1, xfb())  // FRAG_RESULT_DATA3
+MESA: info:     32x4  %13 = @load_const_ir3 (%0 (0x0)) (base=16)
+MESA: info:                 @store_output (%13, %0 (0x0)) (base=4, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA4 slots=1, xfb())  // FRAG_RESULT_DATA4
+MESA: info:     32x4  %16 = @load_const_ir3 (%0 (0x0)) (base=20)
+MESA: info:                 @store_output (%16, %0 (0x0)) (base=5, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA5 slots=1, xfb())  // FRAG_RESULT_DATA5
+MESA: info:                 // succs: b1
+MESA: info:     block b1:
+MESA: info: }
+MESA: info: 
+MESA: info: ----------------------
+MESA: info: shader: MESA_SHADER_FRAGMENT
+MESA: info: name: mrt6 clear fs
+MESA: info: internal: true
+MESA: info: max_subgroup_size: 128
+MESA: info: min_subgroup_size: 1
+MESA: info: flrp_lowered: true
+MESA: info: io_lowered: true
+MESA: info: outputs: 6
+MESA: info: decl_function main () (entrypoint)
+MESA: info: 
+MESA: info: impl main {
+MESA: info:     block b0:  // preds:
+MESA: info:     32    %0 = load_const (0x00000000)
+MESA: info:     32x4  %1 = @load_const_ir3 (%0 (0x0)) (base=0)
+MESA: info:                @store_output (%1, %0 (0x0)) (base=0, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA0 slots=1, xfb())  // FRAG_RESULT_DATA0
+MESA: info:     32x4  %2 = @load_const_ir3 (%0 (0x0)) (base=4)
+MESA: info:                @store_output (%2, %0 (0x0)) (base=1, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA1 slots=1, xfb())  // FRAG_RESULT_DATA1
+MESA: info:     32x4  %3 = @load_const_ir3 (%0 (0x0)) (base=8)
+MESA: info:                @store_output (%3, %0 (0x0)) (base=2, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA2 slots=1, xfb())  // FRAG_RESULT_DATA2
+MESA: info:     32x4  %4 = @load_const_ir3 (%0 (0x0)) (base=12)
+MESA: info:                @store_output (%4, %0 (0x0)) (base=3, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA3 slots=1, xfb())  // FRAG_RESULT_DATA3
+MESA: info:     32x4  %5 = @load_const_ir3 (%0 (0x0)) (base=16)
+MESA: info:                @store_output (%5, %0 (0x0)) (base=4, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA4 slots=1, xfb())  // FRAG_RESULT_DATA4
+MESA: info:     32x4  %6 = @load_const_ir3 (%0 (0x0)) (base=20)
+MESA: info:                @store_output (%6, %0 (0x0)) (base=5, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA5 slots=1, xfb())  // FRAG_RESULT_DATA5
+MESA: info:                // succs: b1
+MESA: info:     block b1:
+MESA: info: }
+MESA: info: 
+MESA: info: ----------------------
+MESA: info: ----------------------
+MESA: info: shader: MESA_SHADER_FRAGMENT
+MESA: info: name: mrt6 clear fs
+MESA: info: internal: true
+MESA: info: max_subgroup_size: 128
+MESA: info: min_subgroup_size: 1
+MESA: info: flrp_lowered: true
+MESA: info: io_lowered: true
+MESA: info: outputs: 6
+MESA: info: decl_function main () (entrypoint)
+MESA: info: 
+MESA: info: impl main {
+MESA: info:     block b0:  // preds:
+MESA: info:     32    %0 = load_const (0x00000000)
+MESA: info:     32x4  %1 = @load_const_ir3 (%0 (0x0)) (base=0)
+MESA: info:                @store_output (%1, %0 (0x0)) (base=0, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA0 slots=1, xfb())  // FRAG_RESULT_DATA0
+MESA: info:     32x4  %2 = @load_const_ir3 (%0 (0x0)) (base=4)
+MESA: info:                @store_output (%2, %0 (0x0)) (base=1, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA1 slots=1, xfb())  // FRAG_RESULT_DATA1
+MESA: info:     32x4  %3 = @load_const_ir3 (%0 (0x0)) (base=8)
+MESA: info:                @store_output (%3, %0 (0x0)) (base=2, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA2 slots=1, xfb())  // FRAG_RESULT_DATA2
+MESA: info:     32x4  %4 = @load_const_ir3 (%0 (0x0)) (base=12)
+MESA: info:                @store_output (%4, %0 (0x0)) (base=3, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA3 slots=1, xfb())  // FRAG_RESULT_DATA3
+MESA: info:     32x4  %5 = @load_const_ir3 (%0 (0x0)) (base=16)
+MESA: info:                @store_output (%5, %0 (0x0)) (base=4, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA4 slots=1, xfb())  // FRAG_RESULT_DATA4
+MESA: info:     32x4  %6 = @load_const_ir3 (%0 (0x0)) (base=20)
+MESA: info:                @store_output (%6, %0 (0x0)) (base=5, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA5 slots=1, xfb())  // FRAG_RESULT_DATA5
+MESA: info:                // succs: b1
+MESA: info:     block b1:
+MESA: info: }
+MESA: info: 
+MESA: info: ----------------------
+MESA: info: ----------------------
+MESA: info: shader: MESA_SHADER_FRAGMENT
+MESA: info: name: mrt7 clear fs
+MESA: info: internal: true
+MESA: info: max_subgroup_size: 128
+MESA: info: min_subgroup_size: 1
+MESA: info: outputs: 7
+MESA: info: decl_var shader_out INTERP_MODE_NONE none vec4 FRAG_RESULT_DATA0 (FRAG_RESULT_DATA0.xyzw, 0, 0)
+MESA: info: decl_var shader_out INTERP_MODE_NONE none vec4 FRAG_RESULT_DATA1 (FRAG_RESULT_DATA1.xyzw, 1, 0)
+MESA: info: decl_var shader_out INTERP_MODE_NONE none vec4 FRAG_RESULT_DATA2 (FRAG_RESULT_DATA2.xyzw, 2, 0)
+MESA: info: decl_var shader_out INTERP_MODE_NONE none vec4 FRAG_RESULT_DATA3 (FRAG_RESULT_DATA3.xyzw, 3, 0)
+MESA: info: decl_var shader_out INTERP_MODE_NONE none vec4 FRAG_RESULT_DATA4 (FRAG_RESULT_DATA4.xyzw, 4, 0)
+MESA: info: decl_var shader_out INTERP_MODE_NONE none vec4 FRAG_RESULT_DATA5 (FRAG_RESULT_DATA5.xyzw, 5, 0)
+MESA: info: decl_var shader_out INTERP_MODE_NONE none vec4 FRAG_RESULT_DATA6 (FRAG_RESULT_DATA6.xyzw, 6, 0)
+MESA: info: decl_function main () (entrypoint)
+MESA: info: 
+MESA: info: impl main {
+MESA: info:     block b0:   // preds:
+MESA: info:     32     %0 = load_const (0x00000000)
+MESA: info:     32x4   %1 = @load_const_ir3 (%0 (0x0)) (base=0)
+MESA: info:     32     %2 = deref_var &FRAG_RESULT_DATA0 (shader_out vec4)
+MESA: info:                 @store_deref (%2, %1) (wrmask=xyzw, access=none)
+MESA: info:     32     %3 = load_const (0x00000000)
+MESA: info:     32x4   %4 = @load_const_ir3 (%3 (0x0)) (base=4)
+MESA: info:     32     %5 = deref_var &FRAG_RESULT_DATA1 (shader_out vec4)
+MESA: info:                 @store_deref (%5, %4) (wrmask=xyzw, access=none)
+MESA: info:     32     %6 = load_const (0x00000000)
+MESA: info:     32x4   %7 = @load_const_ir3 (%6 (0x0)) (base=8)
+MESA: info:     32     %8 = deref_var &FRAG_RESULT_DATA2 (shader_out vec4)
+MESA: info:                 @store_deref (%8, %7) (wrmask=xyzw, access=none)
+MESA: info:     32     %9 = load_const (0x00000000)
+MESA: info:     32x4  %10 = @load_const_ir3 (%9 (0x0)) (base=12)
+MESA: info:     32    %11 = deref_var &FRAG_RESULT_DATA3 (shader_out vec4)
+MESA: info:                 @store_deref (%11, %10) (wrmask=xyzw, access=none)
+MESA: info:     32    %12 = load_const (0x00000000)
+MESA: info:     32x4  %13 = @load_const_ir3 (%12 (0x0)) (base=16)
+MESA: info:     32    %14 = deref_var &FRAG_RESULT_DATA4 (shader_out vec4)
+MESA: info:                 @store_deref (%14, %13) (wrmask=xyzw, access=none)
+MESA: info:     32    %15 = load_const (0x00000000)
+MESA: info:     32x4  %16 = @load_const_ir3 (%15 (0x0)) (base=20)
+MESA: info:     32    %17 = deref_var &FRAG_RESULT_DATA5 (shader_out vec4)
+MESA: info:                 @store_deref (%17, %16) (wrmask=xyzw, access=none)
+MESA: info:     32    %18 = load_const (0x00000000)
+MESA: info:     32x4  %19 = @load_const_ir3 (%18 (0x0)) (base=24)
+MESA: info:     32    %20 = deref_var &FRAG_RESULT_DATA6 (shader_out vec4)
+MESA: info:                 @store_deref (%20, %19) (wrmask=xyzw, access=none)
+MESA: info:                 // succs: b1
+MESA: info:     block b1:
+MESA: info: }
+MESA: info: 
+MESA: info: ----------------------
+MESA: info: ----------------------
+MESA: info: shader: MESA_SHADER_FRAGMENT
+MESA: info: name: mrt7 clear fs
+MESA: info: internal: true
+MESA: info: max_subgroup_size: 128
+MESA: info: min_subgroup_size: 1
+MESA: info: flrp_lowered: true
+MESA: info: outputs: 7
+MESA: info: decl_var shader_out INTERP_MODE_NONE none vec4 FRAG_RESULT_DATA0 (FRAG_RESULT_DATA0.xyzw, 0, 0)
+MESA: info: decl_var shader_out INTERP_MODE_NONE none vec4 FRAG_RESULT_DATA1 (FRAG_RESULT_DATA1.xyzw, 1, 0)
+MESA: info: decl_var shader_out INTERP_MODE_NONE none vec4 FRAG_RESULT_DATA2 (FRAG_RESULT_DATA2.xyzw, 2, 0)
+MESA: info: decl_var shader_out INTERP_MODE_NONE none vec4 FRAG_RESULT_DATA3 (FRAG_RESULT_DATA3.xyzw, 3, 0)
+MESA: info: decl_var shader_out INTERP_MODE_NONE none vec4 FRAG_RESULT_DATA4 (FRAG_RESULT_DATA4.xyzw, 4, 0)
+MESA: info: decl_var shader_out INTERP_MODE_NONE none vec4 FRAG_RESULT_DATA5 (FRAG_RESULT_DATA5.xyzw, 5, 0)
+MESA: info: decl_var shader_out INTERP_MODE_NONE none vec4 FRAG_RESULT_DATA6 (FRAG_RESULT_DATA6.xyzw, 6, 0)
+MESA: info: decl_function main () (entrypoint)
+MESA: info: 
+MESA: info: impl main {
+MESA: info:     block b0:   // preds:
+MESA: info:     32     %0 = load_const (0x00000000)
+MESA: info:     32x4   %1 = @load_const_ir3 (%0 (0x0)) (base=0)
+MESA: info:     32     %2 = deref_var &FRAG_RESULT_DATA0 (shader_out vec4)
+MESA: info:                 @store_deref (%2, %1) (wrmask=xyzw, access=none)
+MESA: info:     32x4   %4 = @load_const_ir3 (%0 (0x0)) (base=4)
+MESA: info:     32     %5 = deref_var &FRAG_RESULT_DATA1 (shader_out vec4)
+MESA: info:                 @store_deref (%5, %4) (wrmask=xyzw, access=none)
+MESA: info:     32x4   %7 = @load_const_ir3 (%0 (0x0)) (base=8)
+MESA: info:     32     %8 = deref_var &FRAG_RESULT_DATA2 (shader_out vec4)
+MESA: info:                 @store_deref (%8, %7) (wrmask=xyzw, access=none)
+MESA: info:     32x4  %10 = @load_const_ir3 (%0 (0x0)) (base=12)
+MESA: info:     32    %11 = deref_var &FRAG_RESULT_DATA3 (shader_out vec4)
+MESA: info:                 @store_deref (%11, %10) (wrmask=xyzw, access=none)
+MESA: info:     32x4  %13 = @load_const_ir3 (%0 (0x0)) (base=16)
+MESA: info:     32    %14 = deref_var &FRAG_RESULT_DATA4 (shader_out vec4)
+MESA: info:                 @store_deref (%14, %13) (wrmask=xyzw, access=none)
+MESA: info:     32x4  %16 = @load_const_ir3 (%0 (0x0)) (base=20)
+MESA: info:     32    %17 = deref_var &FRAG_RESULT_DATA5 (shader_out vec4)
+MESA: info:                 @store_deref (%17, %16) (wrmask=xyzw, access=none)
+MESA: info:     32x4  %19 = @load_const_ir3 (%0 (0x0)) (base=24)
+MESA: info:     32    %20 = deref_var &FRAG_RESULT_DATA6 (shader_out vec4)
+MESA: info:                 @store_deref (%20, %19) (wrmask=xyzw, access=none)
+MESA: info:                 // succs: b1
+MESA: info:     block b1:
+MESA: info: }
+MESA: info: 
+MESA: info: ----------------------
+MESA: info: dump nir17: type=4
+MESA: info: shader: MESA_SHADER_FRAGMENT
+MESA: info: name: mrt7 clear fs
+MESA: info: internal: true
+MESA: info: max_subgroup_size: 128
+MESA: info: min_subgroup_size: 1
+MESA: info: flrp_lowered: true
+MESA: info: io_lowered: true
+MESA: info: outputs: 7
+MESA: info: decl_function main () (entrypoint)
+MESA: info: 
+MESA: info: impl main {
+MESA: info:     block b0:   // preds:
+MESA: info:     32     %0 = load_const (0x00000000)
+MESA: info:     32x4   %1 = @load_const_ir3 (%0 (0x0)) (base=0)
+MESA: info:                 @store_output (%1, %0 (0x0)) (base=0, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA0 slots=1, xfb())  // FRAG_RESULT_DATA0
+MESA: info:     32x4   %4 = @load_const_ir3 (%0 (0x0)) (base=4)
+MESA: info:                 @store_output (%4, %0 (0x0)) (base=1, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA1 slots=1, xfb())  // FRAG_RESULT_DATA1
+MESA: info:     32x4   %7 = @load_const_ir3 (%0 (0x0)) (base=8)
+MESA: info:                 @store_output (%7, %0 (0x0)) (base=2, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA2 slots=1, xfb())  // FRAG_RESULT_DATA2
+MESA: info:     32x4  %10 = @load_const_ir3 (%0 (0x0)) (base=12)
+MESA: info:                 @store_output (%10, %0 (0x0)) (base=3, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA3 slots=1, xfb())  // FRAG_RESULT_DATA3
+MESA: info:     32x4  %13 = @load_const_ir3 (%0 (0x0)) (base=16)
+MESA: info:                 @store_output (%13, %0 (0x0)) (base=4, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA4 slots=1, xfb())  // FRAG_RESULT_DATA4
+MESA: info:     32x4  %16 = @load_const_ir3 (%0 (0x0)) (base=20)
+MESA: info:                 @store_output (%16, %0 (0x0)) (base=5, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA5 slots=1, xfb())  // FRAG_RESULT_DATA5
+MESA: info:     32x4  %19 = @load_const_ir3 (%0 (0x0)) (base=24)
+MESA: info:                 @store_output (%19, %0 (0x0)) (base=6, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA6 slots=1, xfb())  // FRAG_RESULT_DATA6
+MESA: info:                 // succs: b1
+MESA: info:     block b1:
+MESA: info: }
+MESA: info: 
+MESA: info: ----------------------
+MESA: info: shader: MESA_SHADER_FRAGMENT
+MESA: info: name: mrt7 clear fs
+MESA: info: internal: true
+MESA: info: max_subgroup_size: 128
+MESA: info: min_subgroup_size: 1
+MESA: info: flrp_lowered: true
+MESA: info: io_lowered: true
+MESA: info: outputs: 7
+MESA: info: decl_function main () (entrypoint)
+MESA: info: 
+MESA: info: impl main {
+MESA: info:     block b0:  // preds:
+MESA: info:     32    %0 = load_const (0x00000000)
+MESA: info:     32x4  %1 = @load_const_ir3 (%0 (0x0)) (base=0)
+MESA: info:                @store_output (%1, %0 (0x0)) (base=0, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA0 slots=1, xfb())  // FRAG_RESULT_DATA0
+MESA: info:     32x4  %2 = @load_const_ir3 (%0 (0x0)) (base=4)
+MESA: info:                @store_output (%2, %0 (0x0)) (base=1, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA1 slots=1, xfb())  // FRAG_RESULT_DATA1
+MESA: info:     32x4  %3 = @load_const_ir3 (%0 (0x0)) (base=8)
+MESA: info:                @store_output (%3, %0 (0x0)) (base=2, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA2 slots=1, xfb())  // FRAG_RESULT_DATA2
+MESA: info:     32x4  %4 = @load_const_ir3 (%0 (0x0)) (base=12)
+MESA: info:                @store_output (%4, %0 (0x0)) (base=3, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA3 slots=1, xfb())  // FRAG_RESULT_DATA3
+MESA: info:     32x4  %5 = @load_const_ir3 (%0 (0x0)) (base=16)
+MESA: info:                @store_output (%5, %0 (0x0)) (base=4, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA4 slots=1, xfb())  // FRAG_RESULT_DATA4
+MESA: info:     32x4  %6 = @load_const_ir3 (%0 (0x0)) (base=20)
+MESA: info:                @store_output (%6, %0 (0x0)) (base=5, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA5 slots=1, xfb())  // FRAG_RESULT_DATA5
+MESA: info:     32x4  %7 = @load_const_ir3 (%0 (0x0)) (base=24)
+MESA: info:                @store_output (%7, %0 (0x0)) (base=6, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA6 slots=1, xfb())  // FRAG_RESULT_DATA6
+MESA: info:                // succs: b1
+MESA: info:     block b1:
+MESA: info: }
+MESA: info: 
+MESA: info: ----------------------
+MESA: info: ----------------------
+MESA: info: shader: MESA_SHADER_FRAGMENT
+MESA: info: name: mrt7 clear fs
+MESA: info: internal: true
+MESA: info: max_subgroup_size: 128
+MESA: info: min_subgroup_size: 1
+MESA: info: flrp_lowered: true
+MESA: info: io_lowered: true
+MESA: info: outputs: 7
+MESA: info: decl_function main () (entrypoint)
+MESA: info: 
+MESA: info: impl main {
+MESA: info:     block b0:  // preds:
+MESA: info:     32    %0 = load_const (0x00000000)
+MESA: info:     32x4  %1 = @load_const_ir3 (%0 (0x0)) (base=0)
+MESA: info:                @store_output (%1, %0 (0x0)) (base=0, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA0 slots=1, xfb())  // FRAG_RESULT_DATA0
+MESA: info:     32x4  %2 = @load_const_ir3 (%0 (0x0)) (base=4)
+MESA: info:                @store_output (%2, %0 (0x0)) (base=1, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA1 slots=1, xfb())  // FRAG_RESULT_DATA1
+MESA: info:     32x4  %3 = @load_const_ir3 (%0 (0x0)) (base=8)
+MESA: info:                @store_output (%3, %0 (0x0)) (base=2, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA2 slots=1, xfb())  // FRAG_RESULT_DATA2
+MESA: info:     32x4  %4 = @load_const_ir3 (%0 (0x0)) (base=12)
+MESA: info:                @store_output (%4, %0 (0x0)) (base=3, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA3 slots=1, xfb())  // FRAG_RESULT_DATA3
+MESA: info:     32x4  %5 = @load_const_ir3 (%0 (0x0)) (base=16)
+MESA: info:                @store_output (%5, %0 (0x0)) (base=4, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA4 slots=1, xfb())  // FRAG_RESULT_DATA4
+MESA: info:     32x4  %6 = @load_const_ir3 (%0 (0x0)) (base=20)
+MESA: info:                @store_output (%6, %0 (0x0)) (base=5, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA5 slots=1, xfb())  // FRAG_RESULT_DATA5
+MESA: info:     32x4  %7 = @load_const_ir3 (%0 (0x0)) (base=24)
+MESA: info:                @store_output (%7, %0 (0x0)) (base=6, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA6 slots=1, xfb())  // FRAG_RESULT_DATA6
+MESA: info:                // succs: b1
+MESA: info:     block b1:
+MESA: info: }
+MESA: info: 
+MESA: info: ----------------------
+MESA: info: ----------------------
+MESA: info: shader: MESA_SHADER_FRAGMENT
+MESA: info: name: mrt8 clear fs
+MESA: info: internal: true
+MESA: info: max_subgroup_size: 128
+MESA: info: min_subgroup_size: 1
+MESA: info: outputs: 8
+MESA: info: decl_var shader_out INTERP_MODE_NONE none vec4 FRAG_RESULT_DATA0 (FRAG_RESULT_DATA0.xyzw, 0, 0)
+MESA: info: decl_var shader_out INTERP_MODE_NONE none vec4 FRAG_RESULT_DATA1 (FRAG_RESULT_DATA1.xyzw, 1, 0)
+MESA: info: decl_var shader_out INTERP_MODE_NONE none vec4 FRAG_RESULT_DATA2 (FRAG_RESULT_DATA2.xyzw, 2, 0)
+MESA: info: decl_var shader_out INTERP_MODE_NONE none vec4 FRAG_RESULT_DATA3 (FRAG_RESULT_DATA3.xyzw, 3, 0)
+MESA: info: decl_var shader_out INTERP_MODE_NONE none vec4 FRAG_RESULT_DATA4 (FRAG_RESULT_DATA4.xyzw, 4, 0)
+MESA: info: decl_var shader_out INTERP_MODE_NONE none vec4 FRAG_RESULT_DATA5 (FRAG_RESULT_DATA5.xyzw, 5, 0)
+MESA: info: decl_var shader_out INTERP_MODE_NONE none vec4 FRAG_RESULT_DATA6 (FRAG_RESULT_DATA6.xyzw, 6, 0)
+MESA: info: decl_var shader_out INTERP_MODE_NONE none vec4 FRAG_RESULT_DATA7 (FRAG_RESULT_DATA7.xyzw, 7, 0)
+MESA: info: decl_function main () (entrypoint)
+MESA: info: 
+MESA: info: impl main {
+MESA: info:     block b0:   // preds:
+MESA: info:     32     %0 = load_const (0x00000000)
+MESA: info:     32x4   %1 = @load_const_ir3 (%0 (0x0)) (base=0)
+MESA: info:     32     %2 = deref_var &FRAG_RESULT_DATA0 (shader_out vec4)
+MESA: info:                 @store_deref (%2, %1) (wrmask=xyzw, access=none)
+MESA: info:     32     %3 = load_const (0x00000000)
+MESA: info:     32x4   %4 = @load_const_ir3 (%3 (0x0)) (base=4)
+MESA: info:     32     %5 = deref_var &FRAG_RESULT_DATA1 (shader_out vec4)
+MESA: info:                 @store_deref (%5, %4) (wrmask=xyzw, access=none)
+MESA: info:     32     %6 = load_const (0x00000000)
+MESA: info:     32x4   %7 = @load_const_ir3 (%6 (0x0)) (base=8)
+MESA: info:     32     %8 = deref_var &FRAG_RESULT_DATA2 (shader_out vec4)
+MESA: info:                 @store_deref (%8, %7) (wrmask=xyzw, access=none)
+MESA: info:     32     %9 = load_const (0x00000000)
+MESA: info:     32x4  %10 = @load_const_ir3 (%9 (0x0)) (base=12)
+MESA: info:     32    %11 = deref_var &FRAG_RESULT_DATA3 (shader_out vec4)
+MESA: info:                 @store_deref (%11, %10) (wrmask=xyzw, access=none)
+MESA: info:     32    %12 = load_const (0x00000000)
+MESA: info:     32x4  %13 = @load_const_ir3 (%12 (0x0)) (base=16)
+MESA: info:     32    %14 = deref_var &FRAG_RESULT_DATA4 (shader_out vec4)
+MESA: info:                 @store_deref (%14, %13) (wrmask=xyzw, access=none)
+MESA: info:     32    %15 = load_const (0x00000000)
+MESA: info:     32x4  %16 = @load_const_ir3 (%15 (0x0)) (base=20)
+MESA: info:     32    %17 = deref_var &FRAG_RESULT_DATA5 (shader_out vec4)
+MESA: info:                 @store_deref (%17, %16) (wrmask=xyzw, access=none)
+MESA: info:     32    %18 = load_const (0x00000000)
+MESA: info:     32x4  %19 = @load_const_ir3 (%18 (0x0)) (base=24)
+MESA: info:     32    %20 = deref_var &FRAG_RESULT_DATA6 (shader_out vec4)
+MESA: info:                 @store_deref (%20, %19) (wrmask=xyzw, access=none)
+MESA: info:     32    %21 = load_const (0x00000000)
+MESA: info:     32x4  %22 = @load_const_ir3 (%21 (0x0)) (base=28)
+MESA: info:     32    %23 = deref_var &FRAG_RESULT_DATA7 (shader_out vec4)
+MESA: info:                 @store_deref (%23, %22) (wrmask=xyzw, access=none)
+MESA: info:                 // succs: b1
+MESA: info:     block b1:
+MESA: info: }
+MESA: info: 
+MESA: info: ----------------------
+MESA: info: ----------------------
+MESA: info: shader: MESA_SHADER_FRAGMENT
+MESA: info: name: mrt8 clear fs
+MESA: info: internal: true
+MESA: info: max_subgroup_size: 128
+MESA: info: min_subgroup_size: 1
+MESA: info: flrp_lowered: true
+MESA: info: outputs: 8
+MESA: info: decl_var shader_out INTERP_MODE_NONE none vec4 FRAG_RESULT_DATA0 (FRAG_RESULT_DATA0.xyzw, 0, 0)
+MESA: info: decl_var shader_out INTERP_MODE_NONE none vec4 FRAG_RESULT_DATA1 (FRAG_RESULT_DATA1.xyzw, 1, 0)
+MESA: info: decl_var shader_out INTERP_MODE_NONE none vec4 FRAG_RESULT_DATA2 (FRAG_RESULT_DATA2.xyzw, 2, 0)
+MESA: info: decl_var shader_out INTERP_MODE_NONE none vec4 FRAG_RESULT_DATA3 (FRAG_RESULT_DATA3.xyzw, 3, 0)
+MESA: info: decl_var shader_out INTERP_MODE_NONE none vec4 FRAG_RESULT_DATA4 (FRAG_RESULT_DATA4.xyzw, 4, 0)
+MESA: info: decl_var shader_out INTERP_MODE_NONE none vec4 FRAG_RESULT_DATA5 (FRAG_RESULT_DATA5.xyzw, 5, 0)
+MESA: info: decl_var shader_out INTERP_MODE_NONE none vec4 FRAG_RESULT_DATA6 (FRAG_RESULT_DATA6.xyzw, 6, 0)
+MESA: info: decl_var shader_out INTERP_MODE_NONE none vec4 FRAG_RESULT_DATA7 (FRAG_RESULT_DATA7.xyzw, 7, 0)
+MESA: info: decl_function main () (entrypoint)
+MESA: info: 
+MESA: info: impl main {
+MESA: info:     block b0:   // preds:
+MESA: info:     32     %0 = load_const (0x00000000)
+MESA: info:     32x4   %1 = @load_const_ir3 (%0 (0x0)) (base=0)
+MESA: info:     32     %2 = deref_var &FRAG_RESULT_DATA0 (shader_out vec4)
+MESA: info:                 @store_deref (%2, %1) (wrmask=xyzw, access=none)
+MESA: info:     32x4   %4 = @load_const_ir3 (%0 (0x0)) (base=4)
+MESA: info:     32     %5 = deref_var &FRAG_RESULT_DATA1 (shader_out vec4)
+MESA: info:                 @store_deref (%5, %4) (wrmask=xyzw, access=none)
+MESA: info:     32x4   %7 = @load_const_ir3 (%0 (0x0)) (base=8)
+MESA: info:     32     %8 = deref_var &FRAG_RESULT_DATA2 (shader_out vec4)
+MESA: info:                 @store_deref (%8, %7) (wrmask=xyzw, access=none)
+MESA: info:     32x4  %10 = @load_const_ir3 (%0 (0x0)) (base=12)
+MESA: info:     32    %11 = deref_var &FRAG_RESULT_DATA3 (shader_out vec4)
+MESA: info:                 @store_deref (%11, %10) (wrmask=xyzw, access=none)
+MESA: info:     32x4  %13 = @load_const_ir3 (%0 (0x0)) (base=16)
+MESA: info:     32    %14 = deref_var &FRAG_RESULT_DATA4 (shader_out vec4)
+MESA: info:                 @store_deref (%14, %13) (wrmask=xyzw, access=none)
+MESA: info:     32x4  %16 = @load_const_ir3 (%0 (0x0)) (base=20)
+MESA: info:     32    %17 = deref_var &FRAG_RESULT_DATA5 (shader_out vec4)
+MESA: info:                 @store_deref (%17, %16) (wrmask=xyzw, access=none)
+MESA: info:     32x4  %19 = @load_const_ir3 (%0 (0x0)) (base=24)
+MESA: info:     32    %20 = deref_var &FRAG_RESULT_DATA6 (shader_out vec4)
+MESA: info:                 @store_deref (%20, %19) (wrmask=xyzw, access=none)
+MESA: info:     32x4  %22 = @load_const_ir3 (%0 (0x0)) (base=28)
+MESA: info:     32    %23 = deref_var &FRAG_RESULT_DATA7 (shader_out vec4)
+MESA: info:                 @store_deref (%23, %22) (wrmask=xyzw, access=none)
+MESA: info:                 // succs: b1
+MESA: info:     block b1:
+MESA: info: }
+MESA: info: 
+MESA: info: ----------------------
+MESA: info: dump nir18: type=4
+MESA: info: shader: MESA_SHADER_FRAGMENT
+MESA: info: name: mrt8 clear fs
+MESA: info: internal: true
+MESA: info: max_subgroup_size: 128
+MESA: info: min_subgroup_size: 1
+MESA: info: flrp_lowered: true
+MESA: info: io_lowered: true
+MESA: info: outputs: 8
+MESA: info: decl_function main () (entrypoint)
+MESA: info: 
+MESA: info: impl main {
+MESA: info:     block b0:   // preds:
+MESA: info:     32     %0 = load_const (0x00000000)
+MESA: info:     32x4   %1 = @load_const_ir3 (%0 (0x0)) (base=0)
+MESA: info:                 @store_output (%1, %0 (0x0)) (base=0, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA0 slots=1, xfb())  // FRAG_RESULT_DATA0
+MESA: info:     32x4   %4 = @load_const_ir3 (%0 (0x0)) (base=4)
+MESA: info:                 @store_output (%4, %0 (0x0)) (base=1, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA1 slots=1, xfb())  // FRAG_RESULT_DATA1
+MESA: info:     32x4   %7 = @load_const_ir3 (%0 (0x0)) (base=8)
+MESA: info:                 @store_output (%7, %0 (0x0)) (base=2, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA2 slots=1, xfb())  // FRAG_RESULT_DATA2
+MESA: info:     32x4  %10 = @load_const_ir3 (%0 (0x0)) (base=12)
+MESA: info:                 @store_output (%10, %0 (0x0)) (base=3, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA3 slots=1, xfb())  // FRAG_RESULT_DATA3
+MESA: info:     32x4  %13 = @load_const_ir3 (%0 (0x0)) (base=16)
+MESA: info:                 @store_output (%13, %0 (0x0)) (base=4, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA4 slots=1, xfb())  // FRAG_RESULT_DATA4
+MESA: info:     32x4  %16 = @load_const_ir3 (%0 (0x0)) (base=20)
+MESA: info:                 @store_output (%16, %0 (0x0)) (base=5, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA5 slots=1, xfb())  // FRAG_RESULT_DATA5
+MESA: info:     32x4  %19 = @load_const_ir3 (%0 (0x0)) (base=24)
+MESA: info:                 @store_output (%19, %0 (0x0)) (base=6, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA6 slots=1, xfb())  // FRAG_RESULT_DATA6
+MESA: info:     32x4  %22 = @load_const_ir3 (%0 (0x0)) (base=28)
+MESA: info:                 @store_output (%22, %0 (0x0)) (base=7, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA7 slots=1, xfb())  // FRAG_RESULT_DATA7
+MESA: info:                 // succs: b1
+MESA: info:     block b1:
+MESA: info: }
+MESA: info: 
+MESA: info: ----------------------
+MESA: info: shader: MESA_SHADER_FRAGMENT
+MESA: info: name: mrt8 clear fs
+MESA: info: internal: true
+MESA: info: max_subgroup_size: 128
+MESA: info: min_subgroup_size: 1
+MESA: info: flrp_lowered: true
+MESA: info: io_lowered: true
+MESA: info: outputs: 8
+MESA: info: decl_function main () (entrypoint)
+MESA: info: 
+MESA: info: impl main {
+MESA: info:     block b0:  // preds:
+MESA: info:     32    %0 = load_const (0x00000000)
+MESA: info:     32x4  %1 = @load_const_ir3 (%0 (0x0)) (base=0)
+MESA: info:                @store_output (%1, %0 (0x0)) (base=0, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA0 slots=1, xfb())  // FRAG_RESULT_DATA0
+MESA: info:     32x4  %2 = @load_const_ir3 (%0 (0x0)) (base=4)
+MESA: info:                @store_output (%2, %0 (0x0)) (base=1, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA1 slots=1, xfb())  // FRAG_RESULT_DATA1
+MESA: info:     32x4  %3 = @load_const_ir3 (%0 (0x0)) (base=8)
+MESA: info:                @store_output (%3, %0 (0x0)) (base=2, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA2 slots=1, xfb())  // FRAG_RESULT_DATA2
+MESA: info:     32x4  %4 = @load_const_ir3 (%0 (0x0)) (base=12)
+MESA: info:                @store_output (%4, %0 (0x0)) (base=3, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA3 slots=1, xfb())  // FRAG_RESULT_DATA3
+MESA: info:     32x4  %5 = @load_const_ir3 (%0 (0x0)) (base=16)
+MESA: info:                @store_output (%5, %0 (0x0)) (base=4, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA4 slots=1, xfb())  // FRAG_RESULT_DATA4
+MESA: info:     32x4  %6 = @load_const_ir3 (%0 (0x0)) (base=20)
+MESA: info:                @store_output (%6, %0 (0x0)) (base=5, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA5 slots=1, xfb())  // FRAG_RESULT_DATA5
+MESA: info:     32x4  %7 = @load_const_ir3 (%0 (0x0)) (base=24)
+MESA: info:                @store_output (%7, %0 (0x0)) (base=6, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA6 slots=1, xfb())  // FRAG_RESULT_DATA6
+MESA: info:     32x4  %8 = @load_const_ir3 (%0 (0x0)) (base=28)
+MESA: info:                @store_output (%8, %0 (0x0)) (base=7, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA7 slots=1, xfb())  // FRAG_RESULT_DATA7
+MESA: info:                // succs: b1
+MESA: info:     block b1:
+MESA: info: }
+MESA: info: 
+MESA: info: ----------------------
+MESA: info: ----------------------
+MESA: info: shader: MESA_SHADER_FRAGMENT
+MESA: info: name: mrt8 clear fs
+MESA: info: internal: true
+MESA: info: max_subgroup_size: 128
+MESA: info: min_subgroup_size: 1
+MESA: info: flrp_lowered: true
+MESA: info: io_lowered: true
+MESA: info: outputs: 8
+MESA: info: decl_function main () (entrypoint)
+MESA: info: 
+MESA: info: impl main {
+MESA: info:     block b0:  // preds:
+MESA: info:     32    %0 = load_const (0x00000000)
+MESA: info:     32x4  %1 = @load_const_ir3 (%0 (0x0)) (base=0)
+MESA: info:                @store_output (%1, %0 (0x0)) (base=0, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA0 slots=1, xfb())  // FRAG_RESULT_DATA0
+MESA: info:     32x4  %2 = @load_const_ir3 (%0 (0x0)) (base=4)
+MESA: info:                @store_output (%2, %0 (0x0)) (base=1, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA1 slots=1, xfb())  // FRAG_RESULT_DATA1
+MESA: info:     32x4  %3 = @load_const_ir3 (%0 (0x0)) (base=8)
+MESA: info:                @store_output (%3, %0 (0x0)) (base=2, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA2 slots=1, xfb())  // FRAG_RESULT_DATA2
+MESA: info:     32x4  %4 = @load_const_ir3 (%0 (0x0)) (base=12)
+MESA: info:                @store_output (%4, %0 (0x0)) (base=3, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA3 slots=1, xfb())  // FRAG_RESULT_DATA3
+MESA: info:     32x4  %5 = @load_const_ir3 (%0 (0x0)) (base=16)
+MESA: info:                @store_output (%5, %0 (0x0)) (base=4, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA4 slots=1, xfb())  // FRAG_RESULT_DATA4
+MESA: info:     32x4  %6 = @load_const_ir3 (%0 (0x0)) (base=20)
+MESA: info:                @store_output (%6, %0 (0x0)) (base=5, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA5 slots=1, xfb())  // FRAG_RESULT_DATA5
+MESA: info:     32x4  %7 = @load_const_ir3 (%0 (0x0)) (base=24)
+MESA: info:                @store_output (%7, %0 (0x0)) (base=6, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA6 slots=1, xfb())  // FRAG_RESULT_DATA6
+MESA: info:     32x4  %8 = @load_const_ir3 (%0 (0x0)) (base=28)
+MESA: info:                @store_output (%8, %0 (0x0)) (base=7, range=1, wrmask=xyzw, component=0, src_type=float32, io location=FRAG_RESULT_DATA7 slots=1, xfb())  // FRAG_RESULT_DATA7
+MESA: info:                // succs: b1
+MESA: info:     block b1:
+MESA: info: }
+MESA: info: 
+MESA: info: ----------------------
+MESA: info: dump nir19: type=4
+MESA: info: shader: MESA_SHADER_FRAGMENT
+MESA: info: name: noop_fs
+MESA: info: internal: true
+MESA: info: max_subgroup_size: 128
+MESA: info: min_subgroup_size: 1
+MESA: info: flrp_lowered: true
+MESA: info: decl_function main () (entrypoint)
+MESA: info: 
+MESA: info: impl main {
+MESA: info:     block b0:  // preds:, succs: b1
+MESA: info:     block b1:
+MESA: info: }
+MESA: info: 
+MESA: info: ----------------------
+MESA: info: shader: MESA_SHADER_FRAGMENT
+MESA: info: name: noop_fs
+MESA: info: internal: true
+MESA: info: max_subgroup_size: 128
+MESA: info: min_subgroup_size: 1
+MESA: info: flrp_lowered: true
+MESA: info: decl_function main () (entrypoint)
+MESA: info: 
+MESA: info: impl main {
+MESA: info:     block b0:  // preds:, succs: b1
+MESA: info:     block b1:
+MESA: info: }
+MESA: info: 
+MESA: info: ----------------------
+MESA: info: ----------------------
+MESA: info: shader: MESA_SHADER_FRAGMENT
+MESA: info: name: noop_fs
+MESA: info: internal: true
+MESA: info: max_subgroup_size: 128
+MESA: info: min_subgroup_size: 1
+MESA: info: flrp_lowered: true
+MESA: info: decl_function main () (entrypoint)
+MESA: info: 
+MESA: info: impl main {
+MESA: info:     block b0:  // preds:, succs: b1
+MESA: info:     block b1:
+MESA: info: }
+MESA: info: 
+MESA: info: ----------------------
+MESA: info: dump nir20: type=4
+MESA: info: shader: MESA_SHADER_FRAGMENT
+MESA: info: name: noop_fs
+MESA: info: internal: true
+MESA: info: max_subgroup_size: 128
+MESA: info: min_subgroup_size: 1
+MESA: info: flrp_lowered: true
+MESA: info: decl_function main () (entrypoint)
+MESA: info: 
+MESA: info: impl main {
+MESA: info:     block b0:  // preds:, succs: b1
+MESA: info:     block b1:
+MESA: info: }
+MESA: info: 
+MESA: info: ----------------------
+MESA: info: shader: MESA_SHADER_FRAGMENT
+MESA: info: name: noop_fs
+MESA: info: internal: true
+MESA: info: max_subgroup_size: 128
+MESA: info: min_subgroup_size: 1
+MESA: info: flrp_lowered: true
+MESA: info: decl_function main () (entrypoint)
+MESA: info: 
+MESA: info: impl main {
+MESA: info:     block b0:  // preds:, succs: b1
+MESA: info:     block b1:
+MESA: info: }
+MESA: info: 
+MESA: info: ----------------------
+MESA: info: ----------------------
+MESA: info: shader: MESA_SHADER_FRAGMENT
+MESA: info: name: noop_fs
+MESA: info: internal: true
+MESA: info: max_subgroup_size: 128
+MESA: info: min_subgroup_size: 1
+MESA: info: flrp_lowered: true
+MESA: info: decl_function main () (entrypoint)
+MESA: info: 
+MESA: info: impl main {
+MESA: info:     block b0:  // preds:, succs: b1
+MESA: info:     block b1:
+MESA: info: }
+MESA: info: 
+MESA: info: ----------------------
+
+##### KERNEL q4k_gemv3 #####

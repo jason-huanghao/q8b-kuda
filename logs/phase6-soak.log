@@ -1,0 +1,12 @@
+start 2026-12-06T10:36:50+00:00 baseline_gpu_events=36
+run1 rc=0 ids_hash=ea3578483d68 genids: rc=0 prompt=59 out=1900 decode 185301.2 ms (10.25 tok/s) new_gpu_events=0 gpuss-0-thermal=38C
+run2 rc=0 ids_hash=ea3578483d68 genids: rc=0 prompt=59 out=1900 decode 185330.3 ms (10.25 tok/s) new_gpu_events=0 gpuss-0-thermal=38C
+run3 rc=0 ids_hash=ea3578483d68 genids: rc=0 prompt=59 out=1900 decode 185395.8 ms (10.25 tok/s) new_gpu_events=0 gpuss-0-thermal=39C
+run4 rc=0 ids_hash=ea3578483d68 genids: rc=0 prompt=59 out=1900 decode 184882.4 ms (10.28 tok/s) new_gpu_events=0 gpuss-0-thermal=40C
+run5 rc=0 ids_hash=ea3578483d68 genids: rc=0 prompt=59 out=1900 decode 184927.9 ms (10.27 tok/s) new_gpu_events=0 gpuss-0-thermal=39C
+run6 rc=0 ids_hash=ea3578483d68 genids: rc=0 prompt=59 out=1900 decode 185072.2 ms (10.27 tok/s) new_gpu_events=0 gpuss-0-thermal=38C
+run7 rc=0 ids_hash=ea3578483d68 genids: rc=0 prompt=59 out=1900 decode 185555.3 ms (10.24 tok/s) new_gpu_events=0 gpuss-0-thermal=38C
+run8 rc=0 ids_hash=ea3578483d68 genids: rc=0 prompt=59 out=1900 decode 185374.9 ms (10.25 tok/s) new_gpu_events=0 gpuss-0-thermal=39C
+run9 rc=0 ids_hash=ea3578483d68 genids: rc=0 prompt=59 out=1900 decode 185164.9 ms (10.26 tok/s) new_gpu_events=0 gpuss-0-thermal=38C
+run10 rc=0 ids_hash=ea3578483d68 genids: rc=0 prompt=59 out=1900 decode 185372.9 ms (10.25 tok/s) new_gpu_events=0 gpuss-0-thermal=38C
+end 2026-12-06T11:08:45+00:00 runs=10 total_new_gpu_events=0

@@ -1,0 +1,5 @@
+llm: Qwen3-4B-Instruct-2507 | arch qwen3 | 36 layers | embd 2560 | heads 32/8 hd 128 | vocab 151936 | ctx 512
+llm: device 0: Turnip Adreno (TM) 690 (KUDA-Vulkan)
+llm: 398 tensors, 2.32 GiB on device
+1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 2
+[20 prompt tok, 96 gen tok, prefill 1369 ms, decode 7211 ms (13.17 tok/s), finish=length]

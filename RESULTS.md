@@ -116,3 +116,27 @@ Diagnosis (post-hoc, not pre-registered - labelled as such): vs the engine's own
 KUDA-Vulkan max|dlogit| = 2.0e-5 / 3.6e-5 / 1.0e-5 ; llama.cpp CPU max|dlogit| = 0.94 / 0.82 / 0.55. So KUDA is ~1e-5 from exact math; the llama.cpp CPU reference carries the ~0.5-0.9 noise (it quantizes activations to Q8_K). Disagreements occur at near-ties of the CPU's own top1-top2 gap (0.018, 0.039, 0.05, 0.06, 0.20, 0.28, 0.39).
 Limits of this evidence: the fp64 reference is the author's code (shares graph semantics with KUDA; llama.cpp CPU agreeing within ~1 logit on a ~40 scale and producing coherent text argues the graph is right); only 3 positions checked in fp64.
 Greedy free-run texts are coherent for KUDA (logs/correct/kuda-prompt.out).
+
+## Comparison with the author's reported EwokOS numbers (Adreno 690, hardwares/qcom/8gen3 BSP; docs at pinned commit c409974)
+Author (q8b-kuda-gemv-optimization.md §memory-window table + q8b-rebuild-llm-report-20261201.md): Qwen3-4B(-Instruct-2507) Q4_K_M 2.32 GiB, ctx 512, prompt "Count from 1 to 30 separated by commas." (20 tokens after chat template), --temp 0 --ignore-eos, streaming reference vec_add 46.69 GB/s.
+Mine: same model file class, same prompt/flags/ctx, `llm_vk --gen`, Linux 7.0.11 + Mesa 26.2.7 Turnip, clocks pinned, 5 runs each (logs/compare/author-proto-*.out).
+| metric | author (EwokOS native) | KUDA-Vulkan on Linux | ratio |
+|---|---|---|---|
+| prefill, 20 tok | 1114 ms (55.7 ms/tok) | 1365 ms (68.3 ms/tok; 1363-1369) | 1.23x slower |
+| decode, 16 tok | 15.85 tok/s (15.58-15.85 across 4 runs) | 13.34 tok/s (13.31-13.37) | 0.84x |
+| decode, 96 tok | 15.59 tok/s | 13.18 tok/s (13.17-13.19) | 0.85x |
+| stream bandwidth ceiling | 46.69 GB/s | 59.3 GB/s (my vk_bw read_sum) | 1.27x HIGHER |
+Prefill in both is token-at-a-time (no batched prefill): mine 68.3 ms/tok = decode step 75.9 ms minus lm_head+argmax (~7 ms).
+### Where the decode time goes (KUDA_VK_PROF=1, GPU timestamps, 96-token run, 115 steps, 417 launches/step; logs/compare/prof-n96b.err)
+sum(kernel) = 72.8 ms/step of 75.9 ms wall; host gap between submits = 0.4 ms/step (0.5%). => bound by GPU kernel time, not by host/submit.
+| kernel (shape) | per step | time/step | effective GB/s (bytes from tensor sizes) |
+|---|---|---|---|
+| q4k_gemv3 gate+up (g=1216, 28.0 MB) x36 | 36 | 33.1 ms | ~30.5 |
+| q4k_gemv o/down (g=640, mix 5.9/14.0 MB) x54 | 54 | 13.1 ms | ~35 |
+| q4k_gemv3 qkv (g=384, 8.85 MB) x18 + q,k (g=320, 7.37 MB) x18 | 36 | 9.8 ms | ~30 |
+| q6k_gemv down (g=640, 20.4 MB) x18 | 18 | 8.1 ms | ~45.6 |
+| q6k_gemv lm_head (g=37984, 319 MB) | 1 | 6.4 ms | ~49.6 |
+| attention + norms + rope + silu + argmax + q6k v | | ~2.6 ms | |
+Q4_K kernels = 77% of GPU time at ~31 GB/s (53% of 59.3); Q6_K kernels reach ~46-50 GB/s (~80%). Bytes/token derived from tensor sizes ~2.49 GB (author used 2.26 GB).
+Hypothetical gain (arithmetic, not measured): Q4_K kernels at the Q6_K rate (46.8 GB/s) -> -18 ms/step -> ~17.4 tok/s.
+Static ISA (phase 3) showed Turnip code is not larger/worse than the vendored-Mesa ir3 output, so the cause of slow Q4_K is NOT established (candidates in the report to the user).

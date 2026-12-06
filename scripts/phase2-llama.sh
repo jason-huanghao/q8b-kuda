@@ -9,7 +9,7 @@ D0=$(dmesg | grep -ciE 'gpu fault|hangcheck' || true)
 for run in 0 1 2 3 4 5; do   # run 0 = discarded warm-up
   [ $run = 1 ] || true
   bash scripts/env-snapshot.sh > $L/$TAG-run$run.snap
-  /usr/bin/time -f "wall_s=%e maxrss_kb=%M" -o $L/$TAG-run$run.time $BIN -m $M -p 512 -n 128 -r 1 $ARGS -o json > $L/$TAG-run$run.json 2> $L/$TAG-run$run.err || echo "run $run failed"
+  python3 -I scripts/timeit.py $L/$TAG-run$run.time $BIN -m $M -p 512 -n 128 -r 1 $ARGS -o json > $L/$TAG-run$run.json 2> $L/$TAG-run$run.err || echo "run $run failed"
   python3 -I - $L/$TAG-run$run.json <<'PY'
 import json,sys
 d=json.load(open(sys.argv[1]))

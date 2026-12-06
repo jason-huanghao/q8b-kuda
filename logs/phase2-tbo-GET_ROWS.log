@@ -1,0 +1,492 @@
+ggml_vulkan: Found 1 Vulkan devices:
+ggml_vulkan: 0 = Turnip Adreno (TM) 690 (turnip Mesa driver) | uma: 1 | rebar: 1 | fp16: 1 | bf16: 0 | fp4: 0 | warp size: 128 | shared memory: 32768 | int dot: 1 | matrix cores: none
+Testing 2 devices
+
+Backend 1/2: Vulkan0
+  Device description: Turnip Adreno (TM) 690
+  Device memory: 23569 MB (21674 MB free)
+
+  GET_ROWS(type=f32,n=76800,m=5,r=4,be1=1,be2=2,v=0,vs0=0,offset_cols=0): OK
+  GET_ROWS(type=f32,n=256,m=80000,r=70000,be1=2,be2=1,v=0,vs0=0,offset_cols=0): not supported [Vulkan0] 
+  GET_ROWS(type=f32,n=256,m=5,r=4,be1=700,be2=100,v=0,vs0=0,offset_cols=0): not supported [Vulkan0] 
+[GET_ROWS] ERR = 1.432509262 > 0.000000100   GET_ROWS(type=q4_0,n=76800,m=5,r=4,be1=1,be2=2,v=0,vs0=0,offset_cols=0): FAIL
+  GET_ROWS(type=q4_0,n=256,m=80000,r=70000,be1=2,be2=1,v=0,vs0=0,offset_cols=0): not supported [Vulkan0] 
+  GET_ROWS(type=q4_0,n=256,m=5,r=4,be1=700,be2=100,v=0,vs0=0,offset_cols=0): not supported [Vulkan0] 
+  GET_ROWS(type=f32,n=1,m=8,r=2,be1=1,be2=1,v=0,vs0=0,offset_cols=0): OK
+[GET_ROWS] ERR = 12.750000000 > 0.000000100   GET_ROWS(type=f8_e4m3,n=1,m=5,r=3,be1=1,be2=1,v=0,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 5.137695312 > 0.000000100   GET_ROWS(type=f8_e4m3,n=3,m=5,r=3,be1=1,be2=1,v=0,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 2.539725523 > 0.000000100   GET_ROWS(type=f8_e4m3,n=257,m=5,r=3,be1=1,be2=1,v=0,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 2.996791064 > 0.000000100   GET_ROWS(type=f8_e4m3,n=160,m=100000,r=32768,be1=1,be2=1,v=0,vs0=0,offset_cols=0): FAIL
+  GET_ROWS(type=f32,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=0,offset_cols=0): OK
+  GET_ROWS(type=f32,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=1,offset_cols=0): OK
+  GET_ROWS(type=f32,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=0,offset_cols=0): OK
+  GET_ROWS(type=f32,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=1,offset_cols=0): OK
+  GET_ROWS(type=f32,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=0,offset_cols=0): OK
+  GET_ROWS(type=f32,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=1,offset_cols=0): OK
+  GET_ROWS(type=f32,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=0,offset_cols=0): OK
+  GET_ROWS(type=f32,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=1,offset_cols=0): OK
+  GET_ROWS(type=f16,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=0,offset_cols=0): OK
+  GET_ROWS(type=f16,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=1,offset_cols=0): OK
+  GET_ROWS(type=f16,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=0,offset_cols=0): OK
+  GET_ROWS(type=f16,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=1,offset_cols=0): OK
+  GET_ROWS(type=f16,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=0,offset_cols=0): OK
+  GET_ROWS(type=f16,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=1,offset_cols=0): OK
+  GET_ROWS(type=f16,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=0,offset_cols=0): OK
+  GET_ROWS(type=f16,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=1,offset_cols=0): OK
+  GET_ROWS(type=bf16,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=0,offset_cols=0): OK
+  GET_ROWS(type=bf16,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=1,offset_cols=0): OK
+  GET_ROWS(type=bf16,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=0,offset_cols=0): OK
+  GET_ROWS(type=bf16,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=1,offset_cols=0): OK
+  GET_ROWS(type=bf16,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=0,offset_cols=0): OK
+  GET_ROWS(type=bf16,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=1,offset_cols=0): OK
+  GET_ROWS(type=bf16,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=0,offset_cols=0): OK
+  GET_ROWS(type=bf16,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=1,offset_cols=0): OK
+[GET_ROWS] ERR = 1.532893879 > 0.000000100   GET_ROWS(type=q4_0,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 1.575080334 > 0.000000100   GET_ROWS(type=q4_0,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=1,offset_cols=0): FAIL
+[GET_ROWS] ERR = 1.458093077 > 0.000000100   GET_ROWS(type=q4_0,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 1.737865656 > 0.000000100   GET_ROWS(type=q4_0,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=1,offset_cols=0): FAIL
+[GET_ROWS] ERR = 1.455227004 > 0.000000100   GET_ROWS(type=q4_0,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 1.458885123 > 0.000000100   GET_ROWS(type=q4_0,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=1,offset_cols=0): FAIL
+[GET_ROWS] ERR = 1.498513814 > 0.000000100   GET_ROWS(type=q4_0,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 1.413385558 > 0.000000100   GET_ROWS(type=q4_0,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=1,offset_cols=0): FAIL
+[GET_ROWS] ERR = 1.623791150 > 0.000000100   GET_ROWS(type=q4_1,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 1.450675428 > 0.000000100   GET_ROWS(type=q4_1,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=1,offset_cols=0): FAIL
+[GET_ROWS] ERR = 1.314055810 > 0.000000100   GET_ROWS(type=q4_1,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 1.450514354 > 0.000000100   GET_ROWS(type=q4_1,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=1,offset_cols=0): FAIL
+[GET_ROWS] ERR = 1.511292463 > 0.000000100   GET_ROWS(type=q4_1,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 1.571311771 > 0.000000100   GET_ROWS(type=q4_1,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=1,offset_cols=0): FAIL
+[GET_ROWS] ERR = 1.470955354 > 0.000000100   GET_ROWS(type=q4_1,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 1.515494001 > 0.000000100   GET_ROWS(type=q4_1,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=1,offset_cols=0): FAIL
+[GET_ROWS] ERR = 0.586498672 > 0.000000100   GET_ROWS(type=q5_0,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 0.595136282 > 0.000000100   GET_ROWS(type=q5_0,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=1,offset_cols=0): FAIL
+[GET_ROWS] ERR = 0.597789459 > 0.000000100   GET_ROWS(type=q5_0,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 0.602691082 > 0.000000100   GET_ROWS(type=q5_0,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=1,offset_cols=0): FAIL
+[GET_ROWS] ERR = 0.554869509 > 0.000000100   GET_ROWS(type=q5_0,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 0.565404863 > 0.000000100   GET_ROWS(type=q5_0,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=1,offset_cols=0): FAIL
+[GET_ROWS] ERR = 0.553469093 > 0.000000100   GET_ROWS(type=q5_0,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 0.584431703 > 0.000000100   GET_ROWS(type=q5_0,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=1,offset_cols=0): FAIL
+[GET_ROWS] ERR = 0.599943815 > 0.000000100   GET_ROWS(type=q5_1,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 0.690834300 > 0.000000100   GET_ROWS(type=q5_1,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=1,offset_cols=0): FAIL
+[GET_ROWS] ERR = 0.533607491 > 0.000000100   GET_ROWS(type=q5_1,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 0.650382243 > 0.000000100   GET_ROWS(type=q5_1,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=1,offset_cols=0): FAIL
+[GET_ROWS] ERR = 0.601270564 > 0.000000100   GET_ROWS(type=q5_1,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 0.577401371 > 0.000000100   GET_ROWS(type=q5_1,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=1,offset_cols=0): FAIL
+[GET_ROWS] ERR = 0.590499038 > 0.000000100   GET_ROWS(type=q5_1,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 0.611793064 > 0.000000100   GET_ROWS(type=q5_1,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=1,offset_cols=0): FAIL
+[GET_ROWS] ERR = 4.790560598 > 0.000000100   GET_ROWS(type=q8_0,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 2.439171668 > 0.000000100   GET_ROWS(type=q8_0,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=1,offset_cols=0): FAIL
+[GET_ROWS] ERR = 4.320229852 > 0.000000100   GET_ROWS(type=q8_0,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 2.957339243 > 0.000000100   GET_ROWS(type=q8_0,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=1,offset_cols=0): FAIL
+[GET_ROWS] ERR = 3.188730165 > 0.000000100   GET_ROWS(type=q8_0,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 3.243187468 > 0.000000100   GET_ROWS(type=q8_0,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=1,offset_cols=0): FAIL
+[GET_ROWS] ERR = 2.942234070 > 0.000000100   GET_ROWS(type=q8_0,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 2.822286103 > 0.000000100   GET_ROWS(type=q8_0,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=1,offset_cols=0): FAIL
+[GET_ROWS] ERR = 2.127697048 > 0.000000100   GET_ROWS(type=q1_0,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 1.874206862 > 0.000000100   GET_ROWS(type=q1_0,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=1,offset_cols=0): FAIL
+[GET_ROWS] ERR = 1.971848746 > 0.000000100   GET_ROWS(type=q1_0,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 1.956842907 > 0.000000100   GET_ROWS(type=q1_0,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=1,offset_cols=0): FAIL
+[GET_ROWS] ERR = 2.001520407 > 0.000000100   GET_ROWS(type=q1_0,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 2.004359511 > 0.000000100   GET_ROWS(type=q1_0,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=1,offset_cols=0): FAIL
+[GET_ROWS] ERR = 2.020276821 > 0.000000100   GET_ROWS(type=q1_0,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 2.078059666 > 0.000000100   GET_ROWS(type=q1_0,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=1,offset_cols=0): FAIL
+[GET_ROWS] ERR = 1.703373694 > 0.000000100   GET_ROWS(type=q2_0,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 1.633399288 > 0.000000100   GET_ROWS(type=q2_0,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=1,offset_cols=0): FAIL
+[GET_ROWS] ERR = 1.655646765 > 0.000000100   GET_ROWS(type=q2_0,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 1.693948800 > 0.000000100   GET_ROWS(type=q2_0,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=1,offset_cols=0): FAIL
+[GET_ROWS] ERR = 1.619594283 > 0.000000100   GET_ROWS(type=q2_0,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 1.654695926 > 0.000000100   GET_ROWS(type=q2_0,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=1,offset_cols=0): FAIL
+[GET_ROWS] ERR = 1.661578037 > 0.000000100   GET_ROWS(type=q2_0,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 1.687897506 > 0.000000100   GET_ROWS(type=q2_0,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=1,offset_cols=0): FAIL
+[GET_ROWS] ERR = 8.293106815 > 0.000000100   GET_ROWS(type=mxfp4,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 5.115639965 > 0.000000100   GET_ROWS(type=mxfp4,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=1,offset_cols=0): FAIL
+[GET_ROWS] ERR = 2.739324886 > 0.000000100   GET_ROWS(type=mxfp4,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 2.220204031 > 0.000000100   GET_ROWS(type=mxfp4,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=1,offset_cols=0): FAIL
+[GET_ROWS] ERR = 3.011132511 > 0.000000100   GET_ROWS(type=mxfp4,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 3.025912620 > 0.000000100   GET_ROWS(type=mxfp4,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=1,offset_cols=0): FAIL
+[GET_ROWS] ERR = 2.872859917 > 0.000000100   GET_ROWS(type=mxfp4,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 2.908276963 > 0.000000100   GET_ROWS(type=mxfp4,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=1,offset_cols=0): FAIL
+[GET_ROWS] ERR = 0.999776022 > 0.000000100   GET_ROWS(type=nvfp4,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 0.999934259 > 0.000000100   GET_ROWS(type=nvfp4,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=1,offset_cols=0): FAIL
+[GET_ROWS] ERR = 0.999480364 > 0.000000100   GET_ROWS(type=nvfp4,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = inf > 0.000000100   GET_ROWS(type=nvfp4,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=1,offset_cols=0): FAIL
+[GET_ROWS] ERR = 1.000005416 > 0.000000100   GET_ROWS(type=nvfp4,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 0.999871466 > 0.000000100   GET_ROWS(type=nvfp4,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=1,offset_cols=0): FAIL
+[GET_ROWS] ERR = 0.999832802 > 0.000000100   GET_ROWS(type=nvfp4,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 1.000135050 > 0.000000100   GET_ROWS(type=nvfp4,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=1,offset_cols=0): FAIL
+[GET_ROWS] ERR = 1.981964573 > 0.000000100   GET_ROWS(type=f8_e4m3,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 4.507432084 > 0.000000100   GET_ROWS(type=f8_e4m3,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=1,offset_cols=0): FAIL
+[GET_ROWS] ERR = 2.355450199 > 0.000000100   GET_ROWS(type=f8_e4m3,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 2.157637988 > 0.000000100   GET_ROWS(type=f8_e4m3,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=1,offset_cols=0): FAIL
+[GET_ROWS] ERR = 2.985316328 > 0.000000100   GET_ROWS(type=f8_e4m3,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 3.055337447 > 0.000000100   GET_ROWS(type=f8_e4m3,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=1,offset_cols=0): FAIL
+[GET_ROWS] ERR = 2.917383497 > 0.000000100   GET_ROWS(type=f8_e4m3,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 3.356151122 > 0.000000100   GET_ROWS(type=f8_e4m3,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=1,offset_cols=0): FAIL
+[GET_ROWS] ERR = 2.059620053 > 0.000000100   GET_ROWS(type=q2_K,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 2.331395459 > 0.000000100   GET_ROWS(type=q2_K,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=1,offset_cols=0): FAIL
+[GET_ROWS] ERR = 2.879650878 > 0.000000100   GET_ROWS(type=q2_K,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 3.097624674 > 0.000000100   GET_ROWS(type=q2_K,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=1,offset_cols=0): FAIL
+[GET_ROWS] ERR = 2.812479602 > 0.000000100   GET_ROWS(type=q2_K,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 3.223794103 > 0.000000100   GET_ROWS(type=q2_K,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=1,offset_cols=0): FAIL
+[GET_ROWS] ERR = 2.709466635 > 0.000000100   GET_ROWS(type=q2_K,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 2.598108773 > 0.000000100   GET_ROWS(type=q2_K,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=1,offset_cols=0): FAIL
+[GET_ROWS] ERR = 1.338612206 > 0.000000100   GET_ROWS(type=q3_K,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 1.250879616 > 0.000000100   GET_ROWS(type=q3_K,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=1,offset_cols=0): FAIL
+[GET_ROWS] ERR = 1.367040353 > 0.000000100   GET_ROWS(type=q3_K,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 1.229416441 > 0.000000100   GET_ROWS(type=q3_K,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=1,offset_cols=0): FAIL
+[GET_ROWS] ERR = 1.378997433 > 0.000000100   GET_ROWS(type=q3_K,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 1.334494406 > 0.000000100   GET_ROWS(type=q3_K,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=1,offset_cols=0): FAIL
+[GET_ROWS] ERR = 1.377695041 > 0.000000100   GET_ROWS(type=q3_K,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 1.339942626 > 0.000000100   GET_ROWS(type=q3_K,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=1,offset_cols=0): FAIL
+[GET_ROWS] ERR = 2.368638187 > 0.000000100   GET_ROWS(type=q4_K,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 2.109180796 > 0.000000100   GET_ROWS(type=q4_K,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=1,offset_cols=0): FAIL
+[GET_ROWS] ERR = 1.538068370 > 0.000000100   GET_ROWS(type=q4_K,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 2.792129476 > 0.000000100   GET_ROWS(type=q4_K,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=1,offset_cols=0): FAIL
+[GET_ROWS] ERR = 2.527331272 > 0.000000100   GET_ROWS(type=q4_K,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 2.391110778 > 0.000000100   GET_ROWS(type=q4_K,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=1,offset_cols=0): FAIL
+[GET_ROWS] ERR = 2.119878099 > 0.000000100   GET_ROWS(type=q4_K,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 2.146473353 > 0.000000100   GET_ROWS(type=q4_K,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=1,offset_cols=0): FAIL
+[GET_ROWS] ERR = 4.317026883 > 0.000000100   GET_ROWS(type=q5_K,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 2.348942870 > 0.000000100   GET_ROWS(type=q5_K,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=1,offset_cols=0): FAIL
+[GET_ROWS] ERR = 2.396657032 > 0.000000100   GET_ROWS(type=q5_K,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 2.288707493 > 0.000000100   GET_ROWS(type=q5_K,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=1,offset_cols=0): FAIL
+[GET_ROWS] ERR = 2.505636622 > 0.000000100   GET_ROWS(type=q5_K,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 2.248067654 > 0.000000100   GET_ROWS(type=q5_K,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=1,offset_cols=0): FAIL
+[GET_ROWS] ERR = 2.252750323 > 0.000000100   GET_ROWS(type=q5_K,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 2.166514744 > 0.000000100   GET_ROWS(type=q5_K,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=1,offset_cols=0): FAIL
+[GET_ROWS] ERR = 3.711009533 > 0.000000100   GET_ROWS(type=q6_K,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 7.599397284 > 0.000000100   GET_ROWS(type=q6_K,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=1,offset_cols=0): FAIL
+[GET_ROWS] ERR = inf > 0.000000100   GET_ROWS(type=q6_K,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 2.410327663 > 0.000000100   GET_ROWS(type=q6_K,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=1,offset_cols=0): FAIL
+[GET_ROWS] ERR = 4.227841735 > 0.000000100   GET_ROWS(type=q6_K,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 4.252360115 > 0.000000100   GET_ROWS(type=q6_K,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=1,offset_cols=0): FAIL
+[GET_ROWS] ERR = 4.667045169 > 0.000000100   GET_ROWS(type=q6_K,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 4.244542094 > 0.000000100   GET_ROWS(type=q6_K,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=1,offset_cols=0): FAIL
+[GET_ROWS] ERR = 1.792922471 > 0.000000100   GET_ROWS(type=tq2_0,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 1.433593750 > 0.000000100   GET_ROWS(type=tq2_0,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=1,offset_cols=0): FAIL
+[GET_ROWS] ERR = 1.489765855 > 0.000000100   GET_ROWS(type=tq2_0,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 1.618278973 > 0.000000100   GET_ROWS(type=tq2_0,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=1,offset_cols=0): FAIL
+[GET_ROWS] ERR = 1.672990081 > 0.000000100   GET_ROWS(type=tq2_0,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 1.685395933 > 0.000000100   GET_ROWS(type=tq2_0,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=1,offset_cols=0): FAIL
+[GET_ROWS] ERR = 1.639081327 > 0.000000100   GET_ROWS(type=tq2_0,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 1.648962184 > 0.000000100   GET_ROWS(type=tq2_0,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=1,offset_cols=0): FAIL
+[GET_ROWS] ERR = 1.572566054 > 0.000000100   GET_ROWS(type=tq1_0,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 1.579001572 > 0.000000100   GET_ROWS(type=tq1_0,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=1,offset_cols=0): FAIL
+[GET_ROWS] ERR = 1.690749010 > 0.000000100   GET_ROWS(type=tq1_0,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 1.476838503 > 0.000000100   GET_ROWS(type=tq1_0,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=1,offset_cols=0): FAIL
+[GET_ROWS] ERR = 1.684504242 > 0.000000100   GET_ROWS(type=tq1_0,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 1.634076355 > 0.000000100   GET_ROWS(type=tq1_0,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=1,offset_cols=0): FAIL
+[GET_ROWS] ERR = 1.676327002 > 0.000000100   GET_ROWS(type=tq1_0,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 1.676563995 > 0.000000100   GET_ROWS(type=tq1_0,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=1,offset_cols=0): FAIL
+[GET_ROWS] ERR = 1.164107045 > 0.000000100   GET_ROWS(type=iq2_xxs,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 1.084111411 > 0.000000100   GET_ROWS(type=iq2_xxs,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=1,offset_cols=0): FAIL
+[GET_ROWS] ERR = 1.720991830 > 0.000000100   GET_ROWS(type=iq2_xxs,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 0.670380301 > 0.000000100   GET_ROWS(type=iq2_xxs,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=1,offset_cols=0): FAIL
+[GET_ROWS] ERR = 1.167609765 > 0.000000100   GET_ROWS(type=iq2_xxs,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 1.255903195 > 0.000000100   GET_ROWS(type=iq2_xxs,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=1,offset_cols=0): FAIL
+[GET_ROWS] ERR = 1.156028176 > 0.000000100   GET_ROWS(type=iq2_xxs,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 1.287046223 > 0.000000100   GET_ROWS(type=iq2_xxs,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=1,offset_cols=0): FAIL
+[GET_ROWS] ERR = 0.433350008 > 0.000000100   GET_ROWS(type=iq2_xs,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 0.869738281 > 0.000000100   GET_ROWS(type=iq2_xs,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=1,offset_cols=0): FAIL
+[GET_ROWS] ERR = 0.830106991 > 0.000000100   GET_ROWS(type=iq2_xs,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 0.241720761 > 0.000000100   GET_ROWS(type=iq2_xs,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=1,offset_cols=0): FAIL
+[GET_ROWS] ERR = 0.853106889 > 0.000000100   GET_ROWS(type=iq2_xs,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 0.881700384 > 0.000000100   GET_ROWS(type=iq2_xs,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=1,offset_cols=0): FAIL
+[GET_ROWS] ERR = 1.111364397 > 0.000000100   GET_ROWS(type=iq2_xs,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 1.111813684 > 0.000000100   GET_ROWS(type=iq2_xs,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=1,offset_cols=0): FAIL
+[GET_ROWS] ERR = 2.530865467 > 0.000000100   GET_ROWS(type=iq2_s,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 5905.845581500 > 0.000000100   GET_ROWS(type=iq2_s,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=1,offset_cols=0): FAIL
+[GET_ROWS] ERR = 7518.177803672 > 0.000000100   GET_ROWS(type=iq2_s,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 4313.148738106 > 0.000000100   GET_ROWS(type=iq2_s,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=1,offset_cols=0): FAIL
+[GET_ROWS] ERR = 3.553419351 > 0.000000100   GET_ROWS(type=iq2_s,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 3.900021795 > 0.000000100   GET_ROWS(type=iq2_s,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=1,offset_cols=0): FAIL
+[GET_ROWS] ERR = 3.806698596 > 0.000000100   GET_ROWS(type=iq2_s,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 4.173246276 > 0.000000100   GET_ROWS(type=iq2_s,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=1,offset_cols=0): FAIL
+[GET_ROWS] ERR = 1.500388339 > 0.000000100   GET_ROWS(type=iq3_xxs,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 1.453717488 > 0.000000100   GET_ROWS(type=iq3_xxs,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=1,offset_cols=0): FAIL
+[GET_ROWS] ERR = 1.897684639 > 0.000000100   GET_ROWS(type=iq3_xxs,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 1.547664811 > 0.000000100   GET_ROWS(type=iq3_xxs,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=1,offset_cols=0): FAIL
+[GET_ROWS] ERR = 1.270507393 > 0.000000100   GET_ROWS(type=iq3_xxs,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 1.267603652 > 0.000000100   GET_ROWS(type=iq3_xxs,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=1,offset_cols=0): FAIL
+[GET_ROWS] ERR = 1.690996279 > 0.000000100   GET_ROWS(type=iq3_xxs,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 1.453607879 > 0.000000100   GET_ROWS(type=iq3_xxs,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=1,offset_cols=0): FAIL
+[GET_ROWS] ERR = 1.565593158 > 0.000000100   GET_ROWS(type=iq1_s,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 1.579608427 > 0.000000100   GET_ROWS(type=iq1_s,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=1,offset_cols=0): FAIL
+[GET_ROWS] ERR = 1.681763721 > 0.000000100   GET_ROWS(type=iq1_s,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 1.616137165 > 0.000000100   GET_ROWS(type=iq1_s,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=1,offset_cols=0): FAIL
+[GET_ROWS] ERR = 1.707961055 > 0.000000100   GET_ROWS(type=iq1_s,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 1.690462623 > 0.000000100   GET_ROWS(type=iq1_s,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=1,offset_cols=0): FAIL
+[GET_ROWS] ERR = 1.652125940 > 0.000000100   GET_ROWS(type=iq1_s,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 1.636343440 > 0.000000100   GET_ROWS(type=iq1_s,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=1,offset_cols=0): FAIL
+[GET_ROWS] ERR = 1.913670485 > 0.000000100   GET_ROWS(type=iq1_m,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 1.991180206 > 0.000000100   GET_ROWS(type=iq1_m,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=1,offset_cols=0): FAIL
+[GET_ROWS] ERR = 2.016856842 > 0.000000100   GET_ROWS(type=iq1_m,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 1.913778542 > 0.000000100   GET_ROWS(type=iq1_m,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=1,offset_cols=0): FAIL
+[GET_ROWS] ERR = 2.124618292 > 0.000000100   GET_ROWS(type=iq1_m,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 2.038635844 > 0.000000100   GET_ROWS(type=iq1_m,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=1,offset_cols=0): FAIL
+[GET_ROWS] ERR = 2.046671422 > 0.000000100   GET_ROWS(type=iq1_m,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 2.003450633 > 0.000000100   GET_ROWS(type=iq1_m,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=1,offset_cols=0): FAIL
+[GET_ROWS] ERR = 1.551696678 > 0.000000100   GET_ROWS(type=iq4_nl,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 1.533527959 > 0.000000100   GET_ROWS(type=iq4_nl,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=1,offset_cols=0): FAIL
+[GET_ROWS] ERR = 1.382018823 > 0.000000100   GET_ROWS(type=iq4_nl,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 1.211814153 > 0.000000100   GET_ROWS(type=iq4_nl,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=1,offset_cols=0): FAIL
+[GET_ROWS] ERR = 1.441574249 > 0.000000100   GET_ROWS(type=iq4_nl,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 1.469040276 > 0.000000100   GET_ROWS(type=iq4_nl,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=1,offset_cols=0): FAIL
+[GET_ROWS] ERR = 1.465455959 > 0.000000100   GET_ROWS(type=iq4_nl,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 1.440360469 > 0.000000100   GET_ROWS(type=iq4_nl,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=1,offset_cols=0): FAIL
+[GET_ROWS] ERR = 8.668500204 > 0.000000100   GET_ROWS(type=iq3_s,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 7.461823116 > 0.000000100   GET_ROWS(type=iq3_s,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=1,offset_cols=0): FAIL
+[GET_ROWS] ERR = 2987.652300600 > 0.000000100   GET_ROWS(type=iq3_s,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 2.567139031 > 0.000000100   GET_ROWS(type=iq3_s,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=1,offset_cols=0): FAIL
+[GET_ROWS] ERR = 4.650297133 > 0.000000100   GET_ROWS(type=iq3_s,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 4.113931759 > 0.000000100   GET_ROWS(type=iq3_s,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=1,offset_cols=0): FAIL
+[GET_ROWS] ERR = 4.826739947 > 0.000000100   GET_ROWS(type=iq3_s,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 3.979026905 > 0.000000100   GET_ROWS(type=iq3_s,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=1,offset_cols=0): FAIL
+[GET_ROWS] ERR = 1.560789402 > 0.000000100   GET_ROWS(type=iq4_xs,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 1.556619256 > 0.000000100   GET_ROWS(type=iq4_xs,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=1,offset_cols=0): FAIL
+[GET_ROWS] ERR = 1.312498141 > 0.000000100   GET_ROWS(type=iq4_xs,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 1.432095817 > 0.000000100   GET_ROWS(type=iq4_xs,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=1,offset_cols=0): FAIL
+[GET_ROWS] ERR = 1.535307970 > 0.000000100   GET_ROWS(type=iq4_xs,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 1.532428043 > 0.000000100   GET_ROWS(type=iq4_xs,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=1,offset_cols=0): FAIL
+[GET_ROWS] ERR = 1.652527706 > 0.000000100   GET_ROWS(type=iq4_xs,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=0,offset_cols=0): FAIL
+[GET_ROWS] ERR = 1.667898335 > 0.000000100   GET_ROWS(type=iq4_xs,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=1,offset_cols=0): FAIL
+  GET_ROWS(type=i32,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=0,offset_cols=0): OK
+  GET_ROWS(type=i32,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=1,offset_cols=0): OK
+  GET_ROWS(type=i32,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=0,offset_cols=0): OK
+  GET_ROWS(type=i32,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=1,offset_cols=0): OK
+  GET_ROWS(type=i32,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=0,offset_cols=0): OK
+  GET_ROWS(type=i32,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=1,offset_cols=0): OK
+  GET_ROWS(type=i32,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=0,offset_cols=0): OK
+  GET_ROWS(type=i32,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=1,offset_cols=0): OK
+  GET_ROWS(type=f32,n=256,m=8,r=2,be1=1,be2=1,v=0,vs0=1,offset_cols=3): OK
+  GET_ROWS(type=f16,n=256,m=8,r=2,be1=1,be2=1,v=0,vs0=1,offset_cols=3): OK
+  GET_ROWS(type=f16,n=31,m=8,r=5,be1=3,be2=2,v=0,vs0=0,offset_cols=0): OK
+  GET_ROWS(type=f16,n=31,m=8,r=5,be1=3,be2=2,v=0,vs0=1,offset_cols=4): OK
+  GET_ROWS(type=f16,n=33,m=8,r=5,be1=3,be2=2,v=0,vs0=0,offset_cols=0): OK
+  GET_ROWS(type=f16,n=33,m=8,r=5,be1=3,be2=2,v=0,vs0=1,offset_cols=4): OK
+  GET_ROWS(type=f16,n=64,m=8,r=5,be1=3,be2=2,v=0,vs0=0,offset_cols=0): OK
+  GET_ROWS(type=f16,n=64,m=8,r=5,be1=3,be2=2,v=0,vs0=1,offset_cols=4): OK
+  GET_ROWS(type=f16,n=128,m=8,r=5,be1=3,be2=2,v=0,vs0=0,offset_cols=0): OK
+  GET_ROWS(type=f16,n=128,m=8,r=5,be1=3,be2=2,v=0,vs0=1,offset_cols=4): OK
+  GET_ROWS(type=f16,n=256,m=8,r=5,be1=3,be2=2,v=0,vs0=0,offset_cols=0): OK
+  GET_ROWS(type=f16,n=256,m=8,r=5,be1=3,be2=2,v=0,vs0=1,offset_cols=4): OK
+  46/259 tests passed
+
+Failing tests:
+  GET_ROWS(type=q4_0,n=76800,m=5,r=4,be1=1,be2=2,v=0,vs0=0,offset_cols=0)
+  GET_ROWS(type=f8_e4m3,n=1,m=5,r=3,be1=1,be2=1,v=0,vs0=0,offset_cols=0)
+  GET_ROWS(type=f8_e4m3,n=3,m=5,r=3,be1=1,be2=1,v=0,vs0=0,offset_cols=0)
+  GET_ROWS(type=f8_e4m3,n=257,m=5,r=3,be1=1,be2=1,v=0,vs0=0,offset_cols=0)
+  GET_ROWS(type=f8_e4m3,n=160,m=100000,r=32768,be1=1,be2=1,v=0,vs0=0,offset_cols=0)
+  GET_ROWS(type=q4_0,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=0,offset_cols=0)
+  GET_ROWS(type=q4_0,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=1,offset_cols=0)
+  GET_ROWS(type=q4_0,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=0,offset_cols=0)
+  GET_ROWS(type=q4_0,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=1,offset_cols=0)
+  GET_ROWS(type=q4_0,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=0,offset_cols=0)
+  GET_ROWS(type=q4_0,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=1,offset_cols=0)
+  GET_ROWS(type=q4_0,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=0,offset_cols=0)
+  GET_ROWS(type=q4_0,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=1,offset_cols=0)
+  GET_ROWS(type=q4_1,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=0,offset_cols=0)
+  GET_ROWS(type=q4_1,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=1,offset_cols=0)
+  GET_ROWS(type=q4_1,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=0,offset_cols=0)
+  GET_ROWS(type=q4_1,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=1,offset_cols=0)
+  GET_ROWS(type=q4_1,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=0,offset_cols=0)
+  GET_ROWS(type=q4_1,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=1,offset_cols=0)
+  GET_ROWS(type=q4_1,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=0,offset_cols=0)
+  GET_ROWS(type=q4_1,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=1,offset_cols=0)
+  GET_ROWS(type=q5_0,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=0,offset_cols=0)
+  GET_ROWS(type=q5_0,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=1,offset_cols=0)
+  GET_ROWS(type=q5_0,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=0,offset_cols=0)
+  GET_ROWS(type=q5_0,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=1,offset_cols=0)
+  GET_ROWS(type=q5_0,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=0,offset_cols=0)
+  GET_ROWS(type=q5_0,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=1,offset_cols=0)
+  GET_ROWS(type=q5_0,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=0,offset_cols=0)
+  GET_ROWS(type=q5_0,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=1,offset_cols=0)
+  GET_ROWS(type=q5_1,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=0,offset_cols=0)
+  GET_ROWS(type=q5_1,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=1,offset_cols=0)
+  GET_ROWS(type=q5_1,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=0,offset_cols=0)
+  GET_ROWS(type=q5_1,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=1,offset_cols=0)
+  GET_ROWS(type=q5_1,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=0,offset_cols=0)
+  GET_ROWS(type=q5_1,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=1,offset_cols=0)
+  GET_ROWS(type=q5_1,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=0,offset_cols=0)
+  GET_ROWS(type=q5_1,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=1,offset_cols=0)
+  GET_ROWS(type=q8_0,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=0,offset_cols=0)
+  GET_ROWS(type=q8_0,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=1,offset_cols=0)
+  GET_ROWS(type=q8_0,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=0,offset_cols=0)
+  GET_ROWS(type=q8_0,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=1,offset_cols=0)
+  GET_ROWS(type=q8_0,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=0,offset_cols=0)
+  GET_ROWS(type=q8_0,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=1,offset_cols=0)
+  GET_ROWS(type=q8_0,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=0,offset_cols=0)
+  GET_ROWS(type=q8_0,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=1,offset_cols=0)
+  GET_ROWS(type=q1_0,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=0,offset_cols=0)
+  GET_ROWS(type=q1_0,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=1,offset_cols=0)
+  GET_ROWS(type=q1_0,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=0,offset_cols=0)
+  GET_ROWS(type=q1_0,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=1,offset_cols=0)
+  GET_ROWS(type=q1_0,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=0,offset_cols=0)
+  GET_ROWS(type=q1_0,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=1,offset_cols=0)
+  GET_ROWS(type=q1_0,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=0,offset_cols=0)
+  GET_ROWS(type=q1_0,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=1,offset_cols=0)
+  GET_ROWS(type=q2_0,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=0,offset_cols=0)
+  GET_ROWS(type=q2_0,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=1,offset_cols=0)
+  GET_ROWS(type=q2_0,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=0,offset_cols=0)
+  GET_ROWS(type=q2_0,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=1,offset_cols=0)
+  GET_ROWS(type=q2_0,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=0,offset_cols=0)
+  GET_ROWS(type=q2_0,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=1,offset_cols=0)
+  GET_ROWS(type=q2_0,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=0,offset_cols=0)
+  GET_ROWS(type=q2_0,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=1,offset_cols=0)
+  GET_ROWS(type=mxfp4,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=0,offset_cols=0)
+  GET_ROWS(type=mxfp4,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=1,offset_cols=0)
+  GET_ROWS(type=mxfp4,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=0,offset_cols=0)
+  GET_ROWS(type=mxfp4,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=1,offset_cols=0)
+  GET_ROWS(type=mxfp4,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=0,offset_cols=0)
+  GET_ROWS(type=mxfp4,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=1,offset_cols=0)
+  GET_ROWS(type=mxfp4,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=0,offset_cols=0)
+  GET_ROWS(type=mxfp4,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=1,offset_cols=0)
+  GET_ROWS(type=nvfp4,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=0,offset_cols=0)
+  GET_ROWS(type=nvfp4,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=1,offset_cols=0)
+  GET_ROWS(type=nvfp4,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=0,offset_cols=0)
+  GET_ROWS(type=nvfp4,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=1,offset_cols=0)
+  GET_ROWS(type=nvfp4,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=0,offset_cols=0)
+  GET_ROWS(type=nvfp4,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=1,offset_cols=0)
+  GET_ROWS(type=nvfp4,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=0,offset_cols=0)
+  GET_ROWS(type=nvfp4,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=1,offset_cols=0)
+  GET_ROWS(type=f8_e4m3,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=0,offset_cols=0)
+  GET_ROWS(type=f8_e4m3,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=1,offset_cols=0)
+  GET_ROWS(type=f8_e4m3,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=0,offset_cols=0)
+  GET_ROWS(type=f8_e4m3,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=1,offset_cols=0)
+  GET_ROWS(type=f8_e4m3,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=0,offset_cols=0)
+  GET_ROWS(type=f8_e4m3,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=1,offset_cols=0)
+  GET_ROWS(type=f8_e4m3,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=0,offset_cols=0)
+  GET_ROWS(type=f8_e4m3,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=1,offset_cols=0)
+  GET_ROWS(type=q2_K,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=0,offset_cols=0)
+  GET_ROWS(type=q2_K,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=1,offset_cols=0)
+  GET_ROWS(type=q2_K,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=0,offset_cols=0)
+  GET_ROWS(type=q2_K,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=1,offset_cols=0)
+  GET_ROWS(type=q2_K,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=0,offset_cols=0)
+  GET_ROWS(type=q2_K,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=1,offset_cols=0)
+  GET_ROWS(type=q2_K,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=0,offset_cols=0)
+  GET_ROWS(type=q2_K,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=1,offset_cols=0)
+  GET_ROWS(type=q3_K,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=0,offset_cols=0)
+  GET_ROWS(type=q3_K,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=1,offset_cols=0)
+  GET_ROWS(type=q3_K,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=0,offset_cols=0)
+  GET_ROWS(type=q3_K,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=1,offset_cols=0)
+  GET_ROWS(type=q3_K,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=0,offset_cols=0)
+  GET_ROWS(type=q3_K,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=1,offset_cols=0)
+  GET_ROWS(type=q3_K,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=0,offset_cols=0)
+  GET_ROWS(type=q3_K,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=1,offset_cols=0)
+  GET_ROWS(type=q4_K,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=0,offset_cols=0)
+  GET_ROWS(type=q4_K,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=1,offset_cols=0)
+  GET_ROWS(type=q4_K,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=0,offset_cols=0)
+  GET_ROWS(type=q4_K,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=1,offset_cols=0)
+  GET_ROWS(type=q4_K,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=0,offset_cols=0)
+  GET_ROWS(type=q4_K,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=1,offset_cols=0)
+  GET_ROWS(type=q4_K,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=0,offset_cols=0)
+  GET_ROWS(type=q4_K,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=1,offset_cols=0)
+  GET_ROWS(type=q5_K,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=0,offset_cols=0)
+  GET_ROWS(type=q5_K,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=1,offset_cols=0)
+  GET_ROWS(type=q5_K,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=0,offset_cols=0)
+  GET_ROWS(type=q5_K,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=1,offset_cols=0)
+  GET_ROWS(type=q5_K,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=0,offset_cols=0)
+  GET_ROWS(type=q5_K,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=1,offset_cols=0)
+  GET_ROWS(type=q5_K,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=0,offset_cols=0)
+  GET_ROWS(type=q5_K,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=1,offset_cols=0)
+  GET_ROWS(type=q6_K,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=0,offset_cols=0)
+  GET_ROWS(type=q6_K,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=1,offset_cols=0)
+  GET_ROWS(type=q6_K,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=0,offset_cols=0)
+  GET_ROWS(type=q6_K,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=1,offset_cols=0)
+  GET_ROWS(type=q6_K,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=0,offset_cols=0)
+  GET_ROWS(type=q6_K,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=1,offset_cols=0)
+  GET_ROWS(type=q6_K,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=0,offset_cols=0)
+  GET_ROWS(type=q6_K,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=1,offset_cols=0)
+  GET_ROWS(type=tq2_0,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=0,offset_cols=0)
+  GET_ROWS(type=tq2_0,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=1,offset_cols=0)
+  GET_ROWS(type=tq2_0,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=0,offset_cols=0)
+  GET_ROWS(type=tq2_0,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=1,offset_cols=0)
+  GET_ROWS(type=tq2_0,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=0,offset_cols=0)
+  GET_ROWS(type=tq2_0,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=1,offset_cols=0)
+  GET_ROWS(type=tq2_0,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=0,offset_cols=0)
+  GET_ROWS(type=tq2_0,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=1,offset_cols=0)
+  GET_ROWS(type=tq1_0,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=0,offset_cols=0)
+  GET_ROWS(type=tq1_0,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=1,offset_cols=0)
+  GET_ROWS(type=tq1_0,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=0,offset_cols=0)
+  GET_ROWS(type=tq1_0,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=1,offset_cols=0)
+  GET_ROWS(type=tq1_0,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=0,offset_cols=0)
+  GET_ROWS(type=tq1_0,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=1,offset_cols=0)
+  GET_ROWS(type=tq1_0,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=0,offset_cols=0)
+  GET_ROWS(type=tq1_0,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=1,offset_cols=0)
+  GET_ROWS(type=iq2_xxs,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=0,offset_cols=0)
+  GET_ROWS(type=iq2_xxs,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=1,offset_cols=0)
+  GET_ROWS(type=iq2_xxs,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=0,offset_cols=0)
+  GET_ROWS(type=iq2_xxs,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=1,offset_cols=0)
+  GET_ROWS(type=iq2_xxs,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=0,offset_cols=0)
+  GET_ROWS(type=iq2_xxs,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=1,offset_cols=0)
+  GET_ROWS(type=iq2_xxs,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=0,offset_cols=0)
+  GET_ROWS(type=iq2_xxs,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=1,offset_cols=0)
+  GET_ROWS(type=iq2_xs,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=0,offset_cols=0)
+  GET_ROWS(type=iq2_xs,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=1,offset_cols=0)
+  GET_ROWS(type=iq2_xs,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=0,offset_cols=0)
+  GET_ROWS(type=iq2_xs,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=1,offset_cols=0)
+  GET_ROWS(type=iq2_xs,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=0,offset_cols=0)
+  GET_ROWS(type=iq2_xs,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=1,offset_cols=0)
+  GET_ROWS(type=iq2_xs,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=0,offset_cols=0)
+  GET_ROWS(type=iq2_xs,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=1,offset_cols=0)
+  GET_ROWS(type=iq2_s,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=0,offset_cols=0)
+  GET_ROWS(type=iq2_s,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=1,offset_cols=0)
+  GET_ROWS(type=iq2_s,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=0,offset_cols=0)
+  GET_ROWS(type=iq2_s,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=1,offset_cols=0)
+  GET_ROWS(type=iq2_s,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=0,offset_cols=0)
+  GET_ROWS(type=iq2_s,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=1,offset_cols=0)
+  GET_ROWS(type=iq2_s,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=0,offset_cols=0)
+  GET_ROWS(type=iq2_s,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=1,offset_cols=0)
+  GET_ROWS(type=iq3_xxs,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=0,offset_cols=0)
+  GET_ROWS(type=iq3_xxs,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=1,offset_cols=0)
+  GET_ROWS(type=iq3_xxs,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=0,offset_cols=0)
+  GET_ROWS(type=iq3_xxs,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=1,offset_cols=0)
+  GET_ROWS(type=iq3_xxs,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=0,offset_cols=0)
+  GET_ROWS(type=iq3_xxs,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=1,offset_cols=0)
+  GET_ROWS(type=iq3_xxs,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=0,offset_cols=0)
+  GET_ROWS(type=iq3_xxs,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=1,offset_cols=0)
+  GET_ROWS(type=iq1_s,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=0,offset_cols=0)
+  GET_ROWS(type=iq1_s,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=1,offset_cols=0)
+  GET_ROWS(type=iq1_s,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=0,offset_cols=0)
+  GET_ROWS(type=iq1_s,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=1,offset_cols=0)
+  GET_ROWS(type=iq1_s,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=0,offset_cols=0)
+  GET_ROWS(type=iq1_s,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=1,offset_cols=0)
+  GET_ROWS(type=iq1_s,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=0,offset_cols=0)
+  GET_ROWS(type=iq1_s,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=1,offset_cols=0)
+  GET_ROWS(type=iq1_m,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=0,offset_cols=0)
+  GET_ROWS(type=iq1_m,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=1,offset_cols=0)
+  GET_ROWS(type=iq1_m,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=0,offset_cols=0)
+  GET_ROWS(type=iq1_m,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=1,offset_cols=0)
+  GET_ROWS(type=iq1_m,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=0,offset_cols=0)
+  GET_ROWS(type=iq1_m,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=1,offset_cols=0)
+  GET_ROWS(type=iq1_m,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=0,offset_cols=0)
+  GET_ROWS(type=iq1_m,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=1,offset_cols=0)
+  GET_ROWS(type=iq4_nl,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=0,offset_cols=0)
+  GET_ROWS(type=iq4_nl,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=1,offset_cols=0)
+  GET_ROWS(type=iq4_nl,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=0,offset_cols=0)
+  GET_ROWS(type=iq4_nl,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=1,offset_cols=0)
+  GET_ROWS(type=iq4_nl,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=0,offset_cols=0)
+  GET_ROWS(type=iq4_nl,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=1,offset_cols=0)
+  GET_ROWS(type=iq4_nl,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=0,offset_cols=0)
+  GET_ROWS(type=iq4_nl,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=1,offset_cols=0)
+  GET_ROWS(type=iq3_s,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=0,offset_cols=0)
+  GET_ROWS(type=iq3_s,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=1,offset_cols=0)
+  GET_ROWS(type=iq3_s,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=0,offset_cols=0)
+  GET_ROWS(type=iq3_s,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=1,offset_cols=0)
+  GET_ROWS(type=iq3_s,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=0,offset_cols=0)
+  GET_ROWS(type=iq3_s,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=1,offset_cols=0)
+  GET_ROWS(type=iq3_s,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=0,offset_cols=0)
+  GET_ROWS(type=iq3_s,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=1,offset_cols=0)
+  GET_ROWS(type=iq4_xs,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=0,offset_cols=0)
+  GET_ROWS(type=iq4_xs,n=256,m=5,r=4,be1=1,be2=1,v=0,vs0=1,offset_cols=0)
+  GET_ROWS(type=iq4_xs,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=0,offset_cols=0)
+  GET_ROWS(type=iq4_xs,n=256,m=5,r=4,be1=1,be2=1,v=1,vs0=1,offset_cols=0)
+  GET_ROWS(type=iq4_xs,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=0,offset_cols=0)
+  GET_ROWS(type=iq4_xs,n=256,m=5,r=4,be1=7,be2=1,v=0,vs0=1,offset_cols=0)
+  GET_ROWS(type=iq4_xs,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=0,offset_cols=0)
+  GET_ROWS(type=iq4_xs,n=256,m=5,r=4,be1=7,be2=1,v=1,vs0=1,offset_cols=0)
+  Backend Vulkan0: FAIL
+Backend 2/2: CPU
+  Skipping
+1/2 backends passed
+FAIL

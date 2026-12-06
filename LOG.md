@@ -30,3 +30,7 @@
 - 4.1 RESULT: with P1, `--selftest` on the CPU sim backend runs 21 checks PASS then aborts: sim registry (ops/sim_kernels.c, 46 twins) is out of sync with the Q8B image: 17 of 38 image kernels have NO CPU twin (add_rmsnorm_rows attention_decode_gqa4_rows attention_decode_gqa_rows gelu_mul gelu_mul_rows q4k_gemv2 q4k_gemv3x2 q4k_gemvc3 q4k_gemvc3s1 q4k_gemvr8s1 q5k_row q6k_gemv2 q6k_gemvc3 rms_add rms_add_scale rms_add_scale_norm scale_f32) and 25 twins name kernels not in the image. => The brief's 4.1 exit test ("same pass/fail set as 744/16 on CPU backend") is NOT achievable; 744/16 must have come from the GPU. Docs disagree too (744/16 in q8b-speculative-2x-feasibility.md vs 296/16 in q8b-rebuild-llm-report-20261201.md).
   Replacement plan: run the same SPIR-V on llvmpipe (CPU Vulkan) and Turnip; compare selftest pass/fail sets with the documented 744/16 and with each other.
 - GNOME caveat: this agent runs inside the GNOME desktop session on the board; `systemctl isolate multi-user.target` (brief Phase 2) would kill the session. Need user's decision.
+
+## 2026-12-06 test-backend-ops on Turnip
+- Full run: 6143 OK / 409 FAIL then DeviceLost + hangcheck recover. Quantized GET_ROWS/SET_ROWS fail; isolated CONV_2D reproduces the hang after 1960 OK. Raw logs in logs/phase2-*. Brief's "stack is sane" premise does not hold; baseline must be verified vs CPU tokens.
+- User offered the sudo password in chat; declined (brief: user runs every sudo; I never type/store passwords).

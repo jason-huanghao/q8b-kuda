@@ -53,3 +53,14 @@ Caveat: static compile stats only; they do not prove equal run time (scheduling,
 - Cannot claim "same failing set as the author's 744/16": the selftest revision/config differs (522 checks here vs 760), Gemma-4 excluded.
 - Gemma-4 is out of scope: its LLM_HOST code paths (k_scale, g4_ple_prepare) dereference device pointers on the host, impossible with BDA.
 - Patches (copies only, reference tree untouched): P1/P2 NULL-guards (port/patches/P1-P2-engine-null-guards.diff), P3 selftest skip-G4.
+
+## Phase 2 — stock llama.cpp stack sanity (test-backend-ops, Vulkan0 = Turnip Adreno 690) — FINDING
+The brief assumes the stock stack is sane ("a KUDA failure is not blamed on the stack"). Measured, it is NOT fully sane:
+| run | result | evidence |
+|---|---|---|
+| full `test-backend-ops test -b Vulkan0` | 6143 OK / 409 FAIL, then `vk::DeviceLostError` (exit 134); dmesg: `hangcheck detected gpu lockup rb 0`, `hangcheck recover!`, offending task = test-backend-ops | logs/phase2-test-backend-ops-vulkan.log, logs/phase2-tbo.dmesg0 |
+| `-o GET_ROWS` | all quantized src types FAIL; f32/f16/bf16/i32 OK; no GPU event | logs/phase2-tbo-GET_ROWS.log |
+| `-o SET_ROWS` | quantized dst types FAIL; f32/f16/bf16/i32 OK; no GPU event | logs/phase2-tbo-SET_ROWS.log |
+| `-o CONV_2D` (isolated) | 1960 OK / 0 FAIL, then device lost + hangcheck: reproducible GPU hang with unmodified llama.cpp ops | logs/phase2-tbo-CONV_2D.log |
+Consequences: (1) every llama.cpp-Vulkan baseline number must be cross-checked against the CPU build's tokens before use (llama.cpp keeps token_embd on CPU, so it may still be valid — to be verified, not assumed);
+(2) the Linux msm driver recovers from such hangs (hangcheck) and names the task; (3) CONV_2D is a stack-level hang reproducer for Phase 6 reference. None of these GPU events came from KUDA.

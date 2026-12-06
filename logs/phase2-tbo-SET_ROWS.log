@@ -1,0 +1,1039 @@
+ggml_vulkan: Found 1 Vulkan devices:
+ggml_vulkan: 0 = Turnip Adreno (TM) 690 (turnip Mesa driver) | uma: 1 | rebar: 1 | fp16: 1 | bf16: 0 | fp4: 0 | warp size: 128 | shared memory: 32768 | int dot: 1 | matrix cores: none
+Testing 2 devices
+
+Backend 1/2: Vulkan0
+  Device description: Turnip Adreno (TM) 690
+  Device memory: 23569 MB (21628 MB free)
+
+  SET_ROWS(type_src=f32,type_dst=f32,type_idx=i64,ne=[1,8,1,3],nr23=[1,1],r=2,v=0): OK
+  SET_ROWS(type_src=f32,type_dst=f32,type_idx=i32,ne=[1,8,1,3],nr23=[1,1],r=2,v=0): OK
+[SET_ROWS] ERR = 0.455063041 > 0.000001272   SET_ROWS(type_src=f32,type_dst=q8_0,type_idx=i32,ne=[256,5,1,3],nr23=[1,1],r=1,v=0): FAIL
+  SET_ROWS(type_src=f16,type_dst=f32,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=0): OK
+  SET_ROWS(type_src=f16,type_dst=f32,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=0): OK
+  SET_ROWS(type_src=f16,type_dst=f32,type_idx=i64,ne=[3,3,1,1],nr23=[2,3],r=2,v=0): OK
+  SET_ROWS(type_src=f16,type_dst=f32,type_idx=i64,ne=[31,3,1,1],nr23=[2,3],r=2,v=0): OK
+  SET_ROWS(type_src=f16,type_dst=f32,type_idx=i64,ne=[33,5,1,1],nr23=[2,3],r=1,v=0): OK
+  SET_ROWS(type_src=f16,type_dst=f32,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=1): OK
+  SET_ROWS(type_src=f16,type_dst=f32,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=1): OK
+  SET_ROWS(type_src=f16,type_dst=f32,type_idx=i64,ne=[3,3,1,1],nr23=[2,3],r=2,v=1): OK
+  SET_ROWS(type_src=f16,type_dst=f32,type_idx=i64,ne=[31,3,1,1],nr23=[2,3],r=2,v=1): OK
+  SET_ROWS(type_src=f16,type_dst=f32,type_idx=i64,ne=[33,5,1,1],nr23=[2,3],r=1,v=1): OK
+  SET_ROWS(type_src=f16,type_dst=f32,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=0): OK
+  SET_ROWS(type_src=f16,type_dst=f32,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=0): OK
+  SET_ROWS(type_src=f16,type_dst=f32,type_idx=i64,ne=[3,3,7,1],nr23=[2,3],r=2,v=0): OK
+  SET_ROWS(type_src=f16,type_dst=f32,type_idx=i64,ne=[31,3,7,1],nr23=[2,3],r=2,v=0): OK
+  SET_ROWS(type_src=f16,type_dst=f32,type_idx=i64,ne=[33,5,1,7],nr23=[2,3],r=1,v=0): OK
+  SET_ROWS(type_src=f16,type_dst=f32,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=1): OK
+  SET_ROWS(type_src=f16,type_dst=f32,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=1): OK
+  SET_ROWS(type_src=f16,type_dst=f32,type_idx=i64,ne=[3,3,7,1],nr23=[2,3],r=2,v=1): OK
+  SET_ROWS(type_src=f16,type_dst=f32,type_idx=i64,ne=[31,3,7,1],nr23=[2,3],r=2,v=1): OK
+  SET_ROWS(type_src=f16,type_dst=f32,type_idx=i64,ne=[33,5,1,7],nr23=[2,3],r=1,v=1): OK
+  SET_ROWS(type_src=f16,type_dst=f16,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=0): OK
+  SET_ROWS(type_src=f16,type_dst=f16,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=0): OK
+  SET_ROWS(type_src=f16,type_dst=f16,type_idx=i64,ne=[3,3,1,1],nr23=[2,3],r=2,v=0): OK
+  SET_ROWS(type_src=f16,type_dst=f16,type_idx=i64,ne=[31,3,1,1],nr23=[2,3],r=2,v=0): OK
+  SET_ROWS(type_src=f16,type_dst=f16,type_idx=i64,ne=[33,5,1,1],nr23=[2,3],r=1,v=0): OK
+  SET_ROWS(type_src=f16,type_dst=f16,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=1): OK
+  SET_ROWS(type_src=f16,type_dst=f16,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=1): OK
+  SET_ROWS(type_src=f16,type_dst=f16,type_idx=i64,ne=[3,3,1,1],nr23=[2,3],r=2,v=1): OK
+  SET_ROWS(type_src=f16,type_dst=f16,type_idx=i64,ne=[31,3,1,1],nr23=[2,3],r=2,v=1): OK
+  SET_ROWS(type_src=f16,type_dst=f16,type_idx=i64,ne=[33,5,1,1],nr23=[2,3],r=1,v=1): OK
+  SET_ROWS(type_src=f16,type_dst=f16,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=0): OK
+  SET_ROWS(type_src=f16,type_dst=f16,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=0): OK
+  SET_ROWS(type_src=f16,type_dst=f16,type_idx=i64,ne=[3,3,7,1],nr23=[2,3],r=2,v=0): OK
+  SET_ROWS(type_src=f16,type_dst=f16,type_idx=i64,ne=[31,3,7,1],nr23=[2,3],r=2,v=0): OK
+  SET_ROWS(type_src=f16,type_dst=f16,type_idx=i64,ne=[33,5,1,7],nr23=[2,3],r=1,v=0): OK
+  SET_ROWS(type_src=f16,type_dst=f16,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=1): OK
+  SET_ROWS(type_src=f16,type_dst=f16,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=1): OK
+  SET_ROWS(type_src=f16,type_dst=f16,type_idx=i64,ne=[3,3,7,1],nr23=[2,3],r=2,v=1): OK
+  SET_ROWS(type_src=f16,type_dst=f16,type_idx=i64,ne=[31,3,7,1],nr23=[2,3],r=2,v=1): OK
+  SET_ROWS(type_src=f16,type_dst=f16,type_idx=i64,ne=[33,5,1,7],nr23=[2,3],r=1,v=1): OK
+  SET_ROWS(type_src=f16,type_dst=bf16,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=0): OK
+  SET_ROWS(type_src=f16,type_dst=bf16,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=0): OK
+  SET_ROWS(type_src=f16,type_dst=bf16,type_idx=i64,ne=[3,3,1,1],nr23=[2,3],r=2,v=0): OK
+  SET_ROWS(type_src=f16,type_dst=bf16,type_idx=i64,ne=[31,3,1,1],nr23=[2,3],r=2,v=0): OK
+  SET_ROWS(type_src=f16,type_dst=bf16,type_idx=i64,ne=[33,5,1,1],nr23=[2,3],r=1,v=0): OK
+  SET_ROWS(type_src=f16,type_dst=bf16,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=1): OK
+  SET_ROWS(type_src=f16,type_dst=bf16,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=1): OK
+  SET_ROWS(type_src=f16,type_dst=bf16,type_idx=i64,ne=[3,3,1,1],nr23=[2,3],r=2,v=1): OK
+  SET_ROWS(type_src=f16,type_dst=bf16,type_idx=i64,ne=[31,3,1,1],nr23=[2,3],r=2,v=1): OK
+  SET_ROWS(type_src=f16,type_dst=bf16,type_idx=i64,ne=[33,5,1,1],nr23=[2,3],r=1,v=1): OK
+  SET_ROWS(type_src=f16,type_dst=bf16,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=0): OK
+  SET_ROWS(type_src=f16,type_dst=bf16,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=0): OK
+  SET_ROWS(type_src=f16,type_dst=bf16,type_idx=i64,ne=[3,3,7,1],nr23=[2,3],r=2,v=0): OK
+  SET_ROWS(type_src=f16,type_dst=bf16,type_idx=i64,ne=[31,3,7,1],nr23=[2,3],r=2,v=0): OK
+  SET_ROWS(type_src=f16,type_dst=bf16,type_idx=i64,ne=[33,5,1,7],nr23=[2,3],r=1,v=0): OK
+  SET_ROWS(type_src=f16,type_dst=bf16,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=1): OK
+  SET_ROWS(type_src=f16,type_dst=bf16,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=1): OK
+  SET_ROWS(type_src=f16,type_dst=bf16,type_idx=i64,ne=[3,3,7,1],nr23=[2,3],r=2,v=1): OK
+  SET_ROWS(type_src=f16,type_dst=bf16,type_idx=i64,ne=[31,3,7,1],nr23=[2,3],r=2,v=1): OK
+  SET_ROWS(type_src=f16,type_dst=bf16,type_idx=i64,ne=[33,5,1,7],nr23=[2,3],r=1,v=1): OK
+[SET_ROWS] ERR = 0.623711580 > 0.001302083   SET_ROWS(type_src=f16,type_dst=q4_0,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=0): FAIL
+[SET_ROWS] ERR = 3.599226952 > 0.000093006   SET_ROWS(type_src=f16,type_dst=q4_0,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=0): FAIL
+[SET_ROWS] ERR = 4.142167098 > 0.000868056   SET_ROWS(type_src=f16,type_dst=q4_0,type_idx=i64,ne=[96,3,1,1],nr23=[2,3],r=2,v=0): FAIL
+  SET_ROWS(type_src=f16,type_dst=q4_0,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=1): OK
+[SET_ROWS] ERR = 0.875914174 > 0.000093006   SET_ROWS(type_src=f16,type_dst=q4_0,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=1): FAIL
+[SET_ROWS] ERR = 1.046471555 > 0.000868056   SET_ROWS(type_src=f16,type_dst=q4_0,type_idx=i64,ne=[96,3,1,1],nr23=[2,3],r=2,v=1): FAIL
+[SET_ROWS] ERR = 0.700080249 > 0.000186012   SET_ROWS(type_src=f16,type_dst=q4_0,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=0): FAIL
+[SET_ROWS] ERR = 3.188578399 > 0.000013287   SET_ROWS(type_src=f16,type_dst=q4_0,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=0): FAIL
+[SET_ROWS] ERR = 3.369393280 > 0.000124008   SET_ROWS(type_src=f16,type_dst=q4_0,type_idx=i64,ne=[96,3,7,1],nr23=[2,3],r=2,v=0): FAIL
+  SET_ROWS(type_src=f16,type_dst=q4_0,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=1): OK
+[SET_ROWS] ERR = 0.904239531 > 0.000013287   SET_ROWS(type_src=f16,type_dst=q4_0,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=1): FAIL
+[SET_ROWS] ERR = 1.279758115 > 0.000124008   SET_ROWS(type_src=f16,type_dst=q4_0,type_idx=i64,ne=[96,3,7,1],nr23=[2,3],r=2,v=1): FAIL
+[SET_ROWS] ERR = 0.627883790 > 0.001302083   SET_ROWS(type_src=f16,type_dst=q4_1,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=0): FAIL
+[SET_ROWS] ERR = 1.795914615 > 0.000093006   SET_ROWS(type_src=f16,type_dst=q4_1,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=0): FAIL
+[SET_ROWS] ERR = 2.009029631 > 0.000868056   SET_ROWS(type_src=f16,type_dst=q4_1,type_idx=i64,ne=[96,3,1,1],nr23=[2,3],r=2,v=0): FAIL
+  SET_ROWS(type_src=f16,type_dst=q4_1,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=1): OK
+[SET_ROWS] ERR = 0.861799135 > 0.000093006   SET_ROWS(type_src=f16,type_dst=q4_1,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=1): FAIL
+[SET_ROWS] ERR = 0.996222889 > 0.000868056   SET_ROWS(type_src=f16,type_dst=q4_1,type_idx=i64,ne=[96,3,1,1],nr23=[2,3],r=2,v=1): FAIL
+[SET_ROWS] ERR = 0.599080740 > 0.000186012   SET_ROWS(type_src=f16,type_dst=q4_1,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=0): FAIL
+[SET_ROWS] ERR = 1.683100224 > 0.000013287   SET_ROWS(type_src=f16,type_dst=q4_1,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=0): FAIL
+[SET_ROWS] ERR = 1.964196969 > 0.000124008   SET_ROWS(type_src=f16,type_dst=q4_1,type_idx=i64,ne=[96,3,7,1],nr23=[2,3],r=2,v=0): FAIL
+  SET_ROWS(type_src=f16,type_dst=q4_1,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=1): OK
+[SET_ROWS] ERR = 0.920256615 > 0.000013287   SET_ROWS(type_src=f16,type_dst=q4_1,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=1): FAIL
+[SET_ROWS] ERR = 1.060110361 > 0.000124008   SET_ROWS(type_src=f16,type_dst=q4_1,type_idx=i64,ne=[96,3,7,1],nr23=[2,3],r=2,v=1): FAIL
+[SET_ROWS] ERR = 0.209662276 > 0.000325521   SET_ROWS(type_src=f16,type_dst=q5_0,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=0): FAIL
+[SET_ROWS] ERR = 0.568115014 > 0.000023251   SET_ROWS(type_src=f16,type_dst=q5_0,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=0): FAIL
+[SET_ROWS] ERR = 0.690530909 > 0.000217014   SET_ROWS(type_src=f16,type_dst=q5_0,type_idx=i64,ne=[96,3,1,1],nr23=[2,3],r=2,v=0): FAIL
+  SET_ROWS(type_src=f16,type_dst=q5_0,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=1): OK
+[SET_ROWS] ERR = 0.375265241 > 0.000023251   SET_ROWS(type_src=f16,type_dst=q5_0,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=1): FAIL
+[SET_ROWS] ERR = 0.364601678 > 0.000217014   SET_ROWS(type_src=f16,type_dst=q5_0,type_idx=i64,ne=[96,3,1,1],nr23=[2,3],r=2,v=1): FAIL
+[SET_ROWS] ERR = 0.260529600 > 0.000046503   SET_ROWS(type_src=f16,type_dst=q5_0,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=0): FAIL
+[SET_ROWS] ERR = 0.570448562 > 0.000003322   SET_ROWS(type_src=f16,type_dst=q5_0,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=0): FAIL
+[SET_ROWS] ERR = 0.544853655 > 0.000031002   SET_ROWS(type_src=f16,type_dst=q5_0,type_idx=i64,ne=[96,3,7,1],nr23=[2,3],r=2,v=0): FAIL
+  SET_ROWS(type_src=f16,type_dst=q5_0,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=1): OK
+[SET_ROWS] ERR = 0.320277346 > 0.000003322   SET_ROWS(type_src=f16,type_dst=q5_0,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=1): FAIL
+[SET_ROWS] ERR = 0.371364844 > 0.000031002   SET_ROWS(type_src=f16,type_dst=q5_0,type_idx=i64,ne=[96,3,7,1],nr23=[2,3],r=2,v=1): FAIL
+[SET_ROWS] ERR = 0.271715329 > 0.000325521   SET_ROWS(type_src=f16,type_dst=q5_1,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=0): FAIL
+[SET_ROWS] ERR = 0.490481193 > 0.000023251   SET_ROWS(type_src=f16,type_dst=q5_1,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=0): FAIL
+[SET_ROWS] ERR = 0.611821602 > 0.000217014   SET_ROWS(type_src=f16,type_dst=q5_1,type_idx=i64,ne=[96,3,1,1],nr23=[2,3],r=2,v=0): FAIL
+  SET_ROWS(type_src=f16,type_dst=q5_1,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=1): OK
+[SET_ROWS] ERR = 0.329951911 > 0.000023251   SET_ROWS(type_src=f16,type_dst=q5_1,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=1): FAIL
+[SET_ROWS] ERR = 0.353757896 > 0.000217014   SET_ROWS(type_src=f16,type_dst=q5_1,type_idx=i64,ne=[96,3,1,1],nr23=[2,3],r=2,v=1): FAIL
+[SET_ROWS] ERR = 0.215847642 > 0.000046503   SET_ROWS(type_src=f16,type_dst=q5_1,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=0): FAIL
+[SET_ROWS] ERR = 0.567875729 > 0.000003322   SET_ROWS(type_src=f16,type_dst=q5_1,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=0): FAIL
+[SET_ROWS] ERR = 0.654322294 > 0.000031002   SET_ROWS(type_src=f16,type_dst=q5_1,type_idx=i64,ne=[96,3,7,1],nr23=[2,3],r=2,v=0): FAIL
+  SET_ROWS(type_src=f16,type_dst=q5_1,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=1): OK
+[SET_ROWS] ERR = 0.322591901 > 0.000003322   SET_ROWS(type_src=f16,type_dst=q5_1,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=1): FAIL
+[SET_ROWS] ERR = 0.359874883 > 0.000031002   SET_ROWS(type_src=f16,type_dst=q5_1,type_idx=i64,ne=[96,3,7,1],nr23=[2,3],r=2,v=1): FAIL
+[SET_ROWS] ERR = 0.480588595 > 0.000020345   SET_ROWS(type_src=f16,type_dst=q8_0,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=0): FAIL
+[SET_ROWS] ERR = 3.196562977 > 0.000001453   SET_ROWS(type_src=f16,type_dst=q8_0,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=0): FAIL
+[SET_ROWS] ERR = 2.753791649 > 0.000013563   SET_ROWS(type_src=f16,type_dst=q8_0,type_idx=i64,ne=[96,3,1,1],nr23=[2,3],r=2,v=0): FAIL
+  SET_ROWS(type_src=f16,type_dst=q8_0,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=1): OK
+[SET_ROWS] ERR = 0.996013570 > 0.000001453   SET_ROWS(type_src=f16,type_dst=q8_0,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=1): FAIL
+[SET_ROWS] ERR = 1.020195089 > 0.000013563   SET_ROWS(type_src=f16,type_dst=q8_0,type_idx=i64,ne=[96,3,1,1],nr23=[2,3],r=2,v=1): FAIL
+[SET_ROWS] ERR = 0.641378243 > 0.000002906   SET_ROWS(type_src=f16,type_dst=q8_0,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=0): FAIL
+[SET_ROWS] ERR = 2.976982429 > 0.000000208   SET_ROWS(type_src=f16,type_dst=q8_0,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=0): FAIL
+[SET_ROWS] ERR = 3.778226472 > 0.000001938   SET_ROWS(type_src=f16,type_dst=q8_0,type_idx=i64,ne=[96,3,7,1],nr23=[2,3],r=2,v=0): FAIL
+  SET_ROWS(type_src=f16,type_dst=q8_0,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=1): OK
+[SET_ROWS] ERR = 0.844221279 > 0.000000208   SET_ROWS(type_src=f16,type_dst=q8_0,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=1): FAIL
+[SET_ROWS] ERR = 1.333970953 > 0.000001938   SET_ROWS(type_src=f16,type_dst=q8_0,type_idx=i64,ne=[96,3,7,1],nr23=[2,3],r=2,v=1): FAIL
+[SET_ROWS] ERR = 0.813583608 > 0.000000100   SET_ROWS(type_src=f16,type_dst=q1_0,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=0): FAIL
+[SET_ROWS] ERR = 3.038658932 > 0.000000100   SET_ROWS(type_src=f16,type_dst=q1_0,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=0): FAIL
+[SET_ROWS] ERR = 2.975729304 > 0.000000100   SET_ROWS(type_src=f16,type_dst=q1_0,type_idx=i64,ne=[384,3,1,1],nr23=[2,3],r=2,v=0): FAIL
+  SET_ROWS(type_src=f16,type_dst=q1_0,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=1): OK
+[SET_ROWS] ERR = 1.138096016 > 0.000000100   SET_ROWS(type_src=f16,type_dst=q1_0,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=1): FAIL
+[SET_ROWS] ERR = 1.494075169 > 0.000000100   SET_ROWS(type_src=f16,type_dst=q1_0,type_idx=i64,ne=[384,3,1,1],nr23=[2,3],r=2,v=1): FAIL
+[SET_ROWS] ERR = 0.657918338 > 0.000000100   SET_ROWS(type_src=f16,type_dst=q1_0,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=0): FAIL
+[SET_ROWS] ERR = 2.953522734 > 0.000000100   SET_ROWS(type_src=f16,type_dst=q1_0,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=0): FAIL
+[SET_ROWS] ERR = 3.118465986 > 0.000000100   SET_ROWS(type_src=f16,type_dst=q1_0,type_idx=i64,ne=[384,3,7,1],nr23=[2,3],r=2,v=0): FAIL
+  SET_ROWS(type_src=f16,type_dst=q1_0,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=1): OK
+[SET_ROWS] ERR = 0.882169650 > 0.000000100   SET_ROWS(type_src=f16,type_dst=q1_0,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=1): FAIL
+[SET_ROWS] ERR = 1.142412647 > 0.000000100   SET_ROWS(type_src=f16,type_dst=q1_0,type_idx=i64,ne=[384,3,7,1],nr23=[2,3],r=2,v=1): FAIL
+[SET_ROWS] ERR = 0.552539908 > 0.020833333   SET_ROWS(type_src=f16,type_dst=q2_0,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=0): FAIL
+[SET_ROWS] ERR = 2.679212766 > 0.001488095   SET_ROWS(type_src=f16,type_dst=q2_0,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=0): FAIL
+[SET_ROWS] ERR = 3.015474566 > 0.006944444   SET_ROWS(type_src=f16,type_dst=q2_0,type_idx=i64,ne=[192,3,1,1],nr23=[2,3],r=2,v=0): FAIL
+  SET_ROWS(type_src=f16,type_dst=q2_0,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=1): OK
+[SET_ROWS] ERR = 1.114520081 > 0.001488095   SET_ROWS(type_src=f16,type_dst=q2_0,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=1): FAIL
+[SET_ROWS] ERR = 1.442906044 > 0.006944444   SET_ROWS(type_src=f16,type_dst=q2_0,type_idx=i64,ne=[192,3,1,1],nr23=[2,3],r=2,v=1): FAIL
+[SET_ROWS] ERR = 0.662834049 > 0.002976190   SET_ROWS(type_src=f16,type_dst=q2_0,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=0): FAIL
+[SET_ROWS] ERR = 2.928941884 > 0.000212585   SET_ROWS(type_src=f16,type_dst=q2_0,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=0): FAIL
+[SET_ROWS] ERR = 3.201592856 > 0.000992063   SET_ROWS(type_src=f16,type_dst=q2_0,type_idx=i64,ne=[192,3,7,1],nr23=[2,3],r=2,v=0): FAIL
+  SET_ROWS(type_src=f16,type_dst=q2_0,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=1): OK
+[SET_ROWS] ERR = 0.953405786 > 0.000212585   SET_ROWS(type_src=f16,type_dst=q2_0,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=1): FAIL
+[SET_ROWS] ERR = 0.993286956 > 0.000992063   SET_ROWS(type_src=f16,type_dst=q2_0,type_idx=i64,ne=[192,3,7,1],nr23=[2,3],r=2,v=1): FAIL
+  SET_ROWS(type_src=f16,type_dst=mxfp4,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=mxfp4,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=mxfp4,type_idx=i64,ne=[96,3,1,1],nr23=[2,3],r=2,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=mxfp4,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=mxfp4,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=mxfp4,type_idx=i64,ne=[96,3,1,1],nr23=[2,3],r=2,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=mxfp4,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=mxfp4,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=mxfp4,type_idx=i64,ne=[96,3,7,1],nr23=[2,3],r=2,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=mxfp4,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=mxfp4,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=mxfp4,type_idx=i64,ne=[96,3,7,1],nr23=[2,3],r=2,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=nvfp4,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=nvfp4,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=nvfp4,type_idx=i64,ne=[192,3,1,1],nr23=[2,3],r=2,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=nvfp4,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=nvfp4,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=nvfp4,type_idx=i64,ne=[192,3,1,1],nr23=[2,3],r=2,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=nvfp4,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=nvfp4,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=nvfp4,type_idx=i64,ne=[192,3,7,1],nr23=[2,3],r=2,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=nvfp4,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=nvfp4,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=nvfp4,type_idx=i64,ne=[192,3,7,1],nr23=[2,3],r=2,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=f8_e4m3,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=f8_e4m3,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=f8_e4m3,type_idx=i64,ne=[3,3,1,1],nr23=[2,3],r=2,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=f8_e4m3,type_idx=i64,ne=[31,3,1,1],nr23=[2,3],r=2,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=f8_e4m3,type_idx=i64,ne=[33,5,1,1],nr23=[2,3],r=1,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=f8_e4m3,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=f8_e4m3,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=f8_e4m3,type_idx=i64,ne=[3,3,1,1],nr23=[2,3],r=2,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=f8_e4m3,type_idx=i64,ne=[31,3,1,1],nr23=[2,3],r=2,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=f8_e4m3,type_idx=i64,ne=[33,5,1,1],nr23=[2,3],r=1,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=f8_e4m3,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=f8_e4m3,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=f8_e4m3,type_idx=i64,ne=[3,3,7,1],nr23=[2,3],r=2,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=f8_e4m3,type_idx=i64,ne=[31,3,7,1],nr23=[2,3],r=2,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=f8_e4m3,type_idx=i64,ne=[33,5,1,7],nr23=[2,3],r=1,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=f8_e4m3,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=f8_e4m3,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=f8_e4m3,type_idx=i64,ne=[3,3,7,1],nr23=[2,3],r=2,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=f8_e4m3,type_idx=i64,ne=[31,3,7,1],nr23=[2,3],r=2,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=f8_e4m3,type_idx=i64,ne=[33,5,1,7],nr23=[2,3],r=1,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=q2_K,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=q2_K,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=q2_K,type_idx=i64,ne=[768,3,1,1],nr23=[2,3],r=2,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=q2_K,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=q2_K,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=q2_K,type_idx=i64,ne=[768,3,1,1],nr23=[2,3],r=2,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=q2_K,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=q2_K,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=q2_K,type_idx=i64,ne=[768,3,7,1],nr23=[2,3],r=2,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=q2_K,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=q2_K,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=q2_K,type_idx=i64,ne=[768,3,7,1],nr23=[2,3],r=2,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=q3_K,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=q3_K,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=q3_K,type_idx=i64,ne=[768,3,1,1],nr23=[2,3],r=2,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=q3_K,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=q3_K,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=q3_K,type_idx=i64,ne=[768,3,1,1],nr23=[2,3],r=2,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=q3_K,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=q3_K,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=q3_K,type_idx=i64,ne=[768,3,7,1],nr23=[2,3],r=2,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=q3_K,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=q3_K,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=q3_K,type_idx=i64,ne=[768,3,7,1],nr23=[2,3],r=2,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=q4_K,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=q4_K,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=q4_K,type_idx=i64,ne=[768,3,1,1],nr23=[2,3],r=2,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=q4_K,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=q4_K,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=q4_K,type_idx=i64,ne=[768,3,1,1],nr23=[2,3],r=2,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=q4_K,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=q4_K,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=q4_K,type_idx=i64,ne=[768,3,7,1],nr23=[2,3],r=2,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=q4_K,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=q4_K,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=q4_K,type_idx=i64,ne=[768,3,7,1],nr23=[2,3],r=2,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=q5_K,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=q5_K,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=q5_K,type_idx=i64,ne=[768,3,1,1],nr23=[2,3],r=2,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=q5_K,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=q5_K,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=q5_K,type_idx=i64,ne=[768,3,1,1],nr23=[2,3],r=2,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=q5_K,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=q5_K,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=q5_K,type_idx=i64,ne=[768,3,7,1],nr23=[2,3],r=2,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=q5_K,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=q5_K,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=q5_K,type_idx=i64,ne=[768,3,7,1],nr23=[2,3],r=2,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=q6_K,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=q6_K,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=q6_K,type_idx=i64,ne=[768,3,1,1],nr23=[2,3],r=2,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=q6_K,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=q6_K,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=q6_K,type_idx=i64,ne=[768,3,1,1],nr23=[2,3],r=2,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=q6_K,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=q6_K,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=q6_K,type_idx=i64,ne=[768,3,7,1],nr23=[2,3],r=2,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=q6_K,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=q6_K,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=q6_K,type_idx=i64,ne=[768,3,7,1],nr23=[2,3],r=2,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=tq2_0,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=tq2_0,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=tq2_0,type_idx=i64,ne=[768,3,1,1],nr23=[2,3],r=2,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=tq2_0,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=tq2_0,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=tq2_0,type_idx=i64,ne=[768,3,1,1],nr23=[2,3],r=2,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=tq2_0,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=tq2_0,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=tq2_0,type_idx=i64,ne=[768,3,7,1],nr23=[2,3],r=2,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=tq2_0,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=tq2_0,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=tq2_0,type_idx=i64,ne=[768,3,7,1],nr23=[2,3],r=2,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=tq1_0,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=tq1_0,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=tq1_0,type_idx=i64,ne=[768,3,1,1],nr23=[2,3],r=2,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=tq1_0,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=tq1_0,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=tq1_0,type_idx=i64,ne=[768,3,1,1],nr23=[2,3],r=2,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=tq1_0,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=tq1_0,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=tq1_0,type_idx=i64,ne=[768,3,7,1],nr23=[2,3],r=2,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=tq1_0,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=tq1_0,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=tq1_0,type_idx=i64,ne=[768,3,7,1],nr23=[2,3],r=2,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=iq2_xxs,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=0): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f16,type_dst=iq2_xxs,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=0): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f16,type_dst=iq2_xxs,type_idx=i64,ne=[768,3,1,1],nr23=[2,3],r=2,v=0): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f16,type_dst=iq2_xxs,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=1): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f16,type_dst=iq2_xxs,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=1): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f16,type_dst=iq2_xxs,type_idx=i64,ne=[768,3,1,1],nr23=[2,3],r=2,v=1): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f16,type_dst=iq2_xxs,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=0): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f16,type_dst=iq2_xxs,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=0): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f16,type_dst=iq2_xxs,type_idx=i64,ne=[768,3,7,1],nr23=[2,3],r=2,v=0): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f16,type_dst=iq2_xxs,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=1): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f16,type_dst=iq2_xxs,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=1): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f16,type_dst=iq2_xxs,type_idx=i64,ne=[768,3,7,1],nr23=[2,3],r=2,v=1): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f16,type_dst=iq2_xs,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=0): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f16,type_dst=iq2_xs,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=0): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f16,type_dst=iq2_xs,type_idx=i64,ne=[768,3,1,1],nr23=[2,3],r=2,v=0): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f16,type_dst=iq2_xs,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=1): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f16,type_dst=iq2_xs,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=1): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f16,type_dst=iq2_xs,type_idx=i64,ne=[768,3,1,1],nr23=[2,3],r=2,v=1): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f16,type_dst=iq2_xs,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=0): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f16,type_dst=iq2_xs,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=0): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f16,type_dst=iq2_xs,type_idx=i64,ne=[768,3,7,1],nr23=[2,3],r=2,v=0): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f16,type_dst=iq2_xs,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=1): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f16,type_dst=iq2_xs,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=1): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f16,type_dst=iq2_xs,type_idx=i64,ne=[768,3,7,1],nr23=[2,3],r=2,v=1): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f16,type_dst=iq2_s,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=0): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f16,type_dst=iq2_s,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=0): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f16,type_dst=iq2_s,type_idx=i64,ne=[768,3,1,1],nr23=[2,3],r=2,v=0): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f16,type_dst=iq2_s,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=1): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f16,type_dst=iq2_s,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=1): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f16,type_dst=iq2_s,type_idx=i64,ne=[768,3,1,1],nr23=[2,3],r=2,v=1): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f16,type_dst=iq2_s,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=0): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f16,type_dst=iq2_s,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=0): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f16,type_dst=iq2_s,type_idx=i64,ne=[768,3,7,1],nr23=[2,3],r=2,v=0): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f16,type_dst=iq2_s,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=1): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f16,type_dst=iq2_s,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=1): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f16,type_dst=iq2_s,type_idx=i64,ne=[768,3,7,1],nr23=[2,3],r=2,v=1): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f16,type_dst=iq3_xxs,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=0): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f16,type_dst=iq3_xxs,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=0): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f16,type_dst=iq3_xxs,type_idx=i64,ne=[768,3,1,1],nr23=[2,3],r=2,v=0): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f16,type_dst=iq3_xxs,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=1): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f16,type_dst=iq3_xxs,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=1): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f16,type_dst=iq3_xxs,type_idx=i64,ne=[768,3,1,1],nr23=[2,3],r=2,v=1): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f16,type_dst=iq3_xxs,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=0): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f16,type_dst=iq3_xxs,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=0): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f16,type_dst=iq3_xxs,type_idx=i64,ne=[768,3,7,1],nr23=[2,3],r=2,v=0): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f16,type_dst=iq3_xxs,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=1): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f16,type_dst=iq3_xxs,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=1): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f16,type_dst=iq3_xxs,type_idx=i64,ne=[768,3,7,1],nr23=[2,3],r=2,v=1): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f16,type_dst=iq1_s,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=0): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f16,type_dst=iq1_s,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=0): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f16,type_dst=iq1_s,type_idx=i64,ne=[768,3,1,1],nr23=[2,3],r=2,v=0): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f16,type_dst=iq1_s,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=1): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f16,type_dst=iq1_s,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=1): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f16,type_dst=iq1_s,type_idx=i64,ne=[768,3,1,1],nr23=[2,3],r=2,v=1): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f16,type_dst=iq1_s,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=0): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f16,type_dst=iq1_s,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=0): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f16,type_dst=iq1_s,type_idx=i64,ne=[768,3,7,1],nr23=[2,3],r=2,v=0): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f16,type_dst=iq1_s,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=1): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f16,type_dst=iq1_s,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=1): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f16,type_dst=iq1_s,type_idx=i64,ne=[768,3,7,1],nr23=[2,3],r=2,v=1): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f16,type_dst=iq1_m,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=0): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f16,type_dst=iq1_m,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=0): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f16,type_dst=iq1_m,type_idx=i64,ne=[768,3,1,1],nr23=[2,3],r=2,v=0): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f16,type_dst=iq1_m,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=1): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f16,type_dst=iq1_m,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=1): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f16,type_dst=iq1_m,type_idx=i64,ne=[768,3,1,1],nr23=[2,3],r=2,v=1): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f16,type_dst=iq1_m,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=0): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f16,type_dst=iq1_m,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=0): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f16,type_dst=iq1_m,type_idx=i64,ne=[768,3,7,1],nr23=[2,3],r=2,v=0): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f16,type_dst=iq1_m,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=1): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f16,type_dst=iq1_m,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=1): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f16,type_dst=iq1_m,type_idx=i64,ne=[768,3,7,1],nr23=[2,3],r=2,v=1): not supported [Vulkan0, CPU] 
+[SET_ROWS] ERR = 0.634456277 > 0.001302083   SET_ROWS(type_src=f16,type_dst=iq4_nl,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=0): FAIL
+[SET_ROWS] ERR = 1.423653899 > 0.000093006   SET_ROWS(type_src=f16,type_dst=iq4_nl,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=0): FAIL
+[SET_ROWS] ERR = 1.616336178 > 0.000868056   SET_ROWS(type_src=f16,type_dst=iq4_nl,type_idx=i64,ne=[96,3,1,1],nr23=[2,3],r=2,v=0): FAIL
+  SET_ROWS(type_src=f16,type_dst=iq4_nl,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=1): OK
+[SET_ROWS] ERR = 0.987857704 > 0.000093006   SET_ROWS(type_src=f16,type_dst=iq4_nl,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=1): FAIL
+[SET_ROWS] ERR = 0.934230747 > 0.000868056   SET_ROWS(type_src=f16,type_dst=iq4_nl,type_idx=i64,ne=[96,3,1,1],nr23=[2,3],r=2,v=1): FAIL
+[SET_ROWS] ERR = 0.736261885 > 0.000186012   SET_ROWS(type_src=f16,type_dst=iq4_nl,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=0): FAIL
+[SET_ROWS] ERR = 1.521313562 > 0.000013287   SET_ROWS(type_src=f16,type_dst=iq4_nl,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=0): FAIL
+[SET_ROWS] ERR = 1.636842854 > 0.000124008   SET_ROWS(type_src=f16,type_dst=iq4_nl,type_idx=i64,ne=[96,3,7,1],nr23=[2,3],r=2,v=0): FAIL
+  SET_ROWS(type_src=f16,type_dst=iq4_nl,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=1): OK
+[SET_ROWS] ERR = 0.909243654 > 0.000013287   SET_ROWS(type_src=f16,type_dst=iq4_nl,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=1): FAIL
+[SET_ROWS] ERR = 1.017267111 > 0.000124008   SET_ROWS(type_src=f16,type_dst=iq4_nl,type_idx=i64,ne=[96,3,7,1],nr23=[2,3],r=2,v=1): FAIL
+  SET_ROWS(type_src=f16,type_dst=iq3_s,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=0): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f16,type_dst=iq3_s,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=0): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f16,type_dst=iq3_s,type_idx=i64,ne=[768,3,1,1],nr23=[2,3],r=2,v=0): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f16,type_dst=iq3_s,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=1): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f16,type_dst=iq3_s,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=1): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f16,type_dst=iq3_s,type_idx=i64,ne=[768,3,1,1],nr23=[2,3],r=2,v=1): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f16,type_dst=iq3_s,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=0): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f16,type_dst=iq3_s,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=0): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f16,type_dst=iq3_s,type_idx=i64,ne=[768,3,7,1],nr23=[2,3],r=2,v=0): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f16,type_dst=iq3_s,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=1): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f16,type_dst=iq3_s,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=1): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f16,type_dst=iq3_s,type_idx=i64,ne=[768,3,7,1],nr23=[2,3],r=2,v=1): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f16,type_dst=iq4_xs,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=iq4_xs,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=iq4_xs,type_idx=i64,ne=[768,3,1,1],nr23=[2,3],r=2,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=iq4_xs,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=iq4_xs,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=iq4_xs,type_idx=i64,ne=[768,3,1,1],nr23=[2,3],r=2,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=iq4_xs,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=iq4_xs,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=iq4_xs,type_idx=i64,ne=[768,3,7,1],nr23=[2,3],r=2,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=iq4_xs,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=iq4_xs,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=iq4_xs,type_idx=i64,ne=[768,3,7,1],nr23=[2,3],r=2,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=f32,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=0): OK
+  SET_ROWS(type_src=f32,type_dst=f32,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=0): OK
+  SET_ROWS(type_src=f32,type_dst=f32,type_idx=i64,ne=[3,3,1,1],nr23=[2,3],r=2,v=0): OK
+  SET_ROWS(type_src=f32,type_dst=f32,type_idx=i64,ne=[31,3,1,1],nr23=[2,3],r=2,v=0): OK
+  SET_ROWS(type_src=f32,type_dst=f32,type_idx=i64,ne=[33,5,1,1],nr23=[2,3],r=1,v=0): OK
+  SET_ROWS(type_src=f32,type_dst=f32,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=1): OK
+  SET_ROWS(type_src=f32,type_dst=f32,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=1): OK
+  SET_ROWS(type_src=f32,type_dst=f32,type_idx=i64,ne=[3,3,1,1],nr23=[2,3],r=2,v=1): OK
+  SET_ROWS(type_src=f32,type_dst=f32,type_idx=i64,ne=[31,3,1,1],nr23=[2,3],r=2,v=1): OK
+  SET_ROWS(type_src=f32,type_dst=f32,type_idx=i64,ne=[33,5,1,1],nr23=[2,3],r=1,v=1): OK
+  SET_ROWS(type_src=f32,type_dst=f32,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=0): OK
+  SET_ROWS(type_src=f32,type_dst=f32,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=0): OK
+  SET_ROWS(type_src=f32,type_dst=f32,type_idx=i64,ne=[3,3,7,1],nr23=[2,3],r=2,v=0): OK
+  SET_ROWS(type_src=f32,type_dst=f32,type_idx=i64,ne=[31,3,7,1],nr23=[2,3],r=2,v=0): OK
+  SET_ROWS(type_src=f32,type_dst=f32,type_idx=i64,ne=[33,5,1,7],nr23=[2,3],r=1,v=0): OK
+  SET_ROWS(type_src=f32,type_dst=f32,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=1): OK
+  SET_ROWS(type_src=f32,type_dst=f32,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=1): OK
+  SET_ROWS(type_src=f32,type_dst=f32,type_idx=i64,ne=[3,3,7,1],nr23=[2,3],r=2,v=1): OK
+  SET_ROWS(type_src=f32,type_dst=f32,type_idx=i64,ne=[31,3,7,1],nr23=[2,3],r=2,v=1): OK
+  SET_ROWS(type_src=f32,type_dst=f32,type_idx=i64,ne=[33,5,1,7],nr23=[2,3],r=1,v=1): OK
+  SET_ROWS(type_src=f32,type_dst=f16,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=0): OK
+  SET_ROWS(type_src=f32,type_dst=f16,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=0): OK
+  SET_ROWS(type_src=f32,type_dst=f16,type_idx=i64,ne=[3,3,1,1],nr23=[2,3],r=2,v=0): OK
+  SET_ROWS(type_src=f32,type_dst=f16,type_idx=i64,ne=[31,3,1,1],nr23=[2,3],r=2,v=0): OK
+  SET_ROWS(type_src=f32,type_dst=f16,type_idx=i64,ne=[33,5,1,1],nr23=[2,3],r=1,v=0): OK
+  SET_ROWS(type_src=f32,type_dst=f16,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=1): OK
+  SET_ROWS(type_src=f32,type_dst=f16,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=1): OK
+  SET_ROWS(type_src=f32,type_dst=f16,type_idx=i64,ne=[3,3,1,1],nr23=[2,3],r=2,v=1): OK
+  SET_ROWS(type_src=f32,type_dst=f16,type_idx=i64,ne=[31,3,1,1],nr23=[2,3],r=2,v=1): OK
+  SET_ROWS(type_src=f32,type_dst=f16,type_idx=i64,ne=[33,5,1,1],nr23=[2,3],r=1,v=1): OK
+  SET_ROWS(type_src=f32,type_dst=f16,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=0): OK
+  SET_ROWS(type_src=f32,type_dst=f16,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=0): OK
+  SET_ROWS(type_src=f32,type_dst=f16,type_idx=i64,ne=[3,3,7,1],nr23=[2,3],r=2,v=0): OK
+  SET_ROWS(type_src=f32,type_dst=f16,type_idx=i64,ne=[31,3,7,1],nr23=[2,3],r=2,v=0): OK
+  SET_ROWS(type_src=f32,type_dst=f16,type_idx=i64,ne=[33,5,1,7],nr23=[2,3],r=1,v=0): OK
+  SET_ROWS(type_src=f32,type_dst=f16,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=1): OK
+  SET_ROWS(type_src=f32,type_dst=f16,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=1): OK
+  SET_ROWS(type_src=f32,type_dst=f16,type_idx=i64,ne=[3,3,7,1],nr23=[2,3],r=2,v=1): OK
+  SET_ROWS(type_src=f32,type_dst=f16,type_idx=i64,ne=[31,3,7,1],nr23=[2,3],r=2,v=1): OK
+  SET_ROWS(type_src=f32,type_dst=f16,type_idx=i64,ne=[33,5,1,7],nr23=[2,3],r=1,v=1): OK
+  SET_ROWS(type_src=f32,type_dst=bf16,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=0): OK
+  SET_ROWS(type_src=f32,type_dst=bf16,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=0): OK
+  SET_ROWS(type_src=f32,type_dst=bf16,type_idx=i64,ne=[3,3,1,1],nr23=[2,3],r=2,v=0): OK
+  SET_ROWS(type_src=f32,type_dst=bf16,type_idx=i64,ne=[31,3,1,1],nr23=[2,3],r=2,v=0): OK
+  SET_ROWS(type_src=f32,type_dst=bf16,type_idx=i64,ne=[33,5,1,1],nr23=[2,3],r=1,v=0): OK
+  SET_ROWS(type_src=f32,type_dst=bf16,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=1): OK
+  SET_ROWS(type_src=f32,type_dst=bf16,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=1): OK
+  SET_ROWS(type_src=f32,type_dst=bf16,type_idx=i64,ne=[3,3,1,1],nr23=[2,3],r=2,v=1): OK
+  SET_ROWS(type_src=f32,type_dst=bf16,type_idx=i64,ne=[31,3,1,1],nr23=[2,3],r=2,v=1): OK
+  SET_ROWS(type_src=f32,type_dst=bf16,type_idx=i64,ne=[33,5,1,1],nr23=[2,3],r=1,v=1): OK
+  SET_ROWS(type_src=f32,type_dst=bf16,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=0): OK
+  SET_ROWS(type_src=f32,type_dst=bf16,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=0): OK
+  SET_ROWS(type_src=f32,type_dst=bf16,type_idx=i64,ne=[3,3,7,1],nr23=[2,3],r=2,v=0): OK
+  SET_ROWS(type_src=f32,type_dst=bf16,type_idx=i64,ne=[31,3,7,1],nr23=[2,3],r=2,v=0): OK
+  SET_ROWS(type_src=f32,type_dst=bf16,type_idx=i64,ne=[33,5,1,7],nr23=[2,3],r=1,v=0): OK
+  SET_ROWS(type_src=f32,type_dst=bf16,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=1): OK
+  SET_ROWS(type_src=f32,type_dst=bf16,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=1): OK
+  SET_ROWS(type_src=f32,type_dst=bf16,type_idx=i64,ne=[3,3,7,1],nr23=[2,3],r=2,v=1): OK
+  SET_ROWS(type_src=f32,type_dst=bf16,type_idx=i64,ne=[31,3,7,1],nr23=[2,3],r=2,v=1): OK
+  SET_ROWS(type_src=f32,type_dst=bf16,type_idx=i64,ne=[33,5,1,7],nr23=[2,3],r=1,v=1): OK
+[SET_ROWS] ERR = 0.598368228 > 0.000081380   SET_ROWS(type_src=f32,type_dst=q4_0,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=0): FAIL
+[SET_ROWS] ERR = 3.268428674 > 0.000005813   SET_ROWS(type_src=f32,type_dst=q4_0,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=0): FAIL
+[SET_ROWS] ERR = 3.822257504 > 0.000054253   SET_ROWS(type_src=f32,type_dst=q4_0,type_idx=i64,ne=[96,3,1,1],nr23=[2,3],r=2,v=0): FAIL
+  SET_ROWS(type_src=f32,type_dst=q4_0,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=1): OK
+[SET_ROWS] ERR = 0.773279279 > 0.000005813   SET_ROWS(type_src=f32,type_dst=q4_0,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=1): FAIL
+[SET_ROWS] ERR = 1.457301351 > 0.000054253   SET_ROWS(type_src=f32,type_dst=q4_0,type_idx=i64,ne=[96,3,1,1],nr23=[2,3],r=2,v=1): FAIL
+[SET_ROWS] ERR = 0.661369404 > 0.000011626   SET_ROWS(type_src=f32,type_dst=q4_0,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=0): FAIL
+[SET_ROWS] ERR = 3.049075003 > 0.000000830   SET_ROWS(type_src=f32,type_dst=q4_0,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=0): FAIL
+[SET_ROWS] ERR = 2.938854535 > 0.000007750   SET_ROWS(type_src=f32,type_dst=q4_0,type_idx=i64,ne=[96,3,7,1],nr23=[2,3],r=2,v=0): FAIL
+  SET_ROWS(type_src=f32,type_dst=q4_0,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=1): OK
+[SET_ROWS] ERR = 0.890404066 > 0.000000830   SET_ROWS(type_src=f32,type_dst=q4_0,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=1): FAIL
+[SET_ROWS] ERR = 0.974201414 > 0.000007750   SET_ROWS(type_src=f32,type_dst=q4_0,type_idx=i64,ne=[96,3,7,1],nr23=[2,3],r=2,v=1): FAIL
+[SET_ROWS] ERR = 0.733544886 > 0.000081380   SET_ROWS(type_src=f32,type_dst=q4_1,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=0): FAIL
+[SET_ROWS] ERR = 1.752343227 > 0.000005813   SET_ROWS(type_src=f32,type_dst=q4_1,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=0): FAIL
+[SET_ROWS] ERR = 1.713566633 > 0.000054253   SET_ROWS(type_src=f32,type_dst=q4_1,type_idx=i64,ne=[96,3,1,1],nr23=[2,3],r=2,v=0): FAIL
+  SET_ROWS(type_src=f32,type_dst=q4_1,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=1): OK
+[SET_ROWS] ERR = 0.857024625 > 0.000005813   SET_ROWS(type_src=f32,type_dst=q4_1,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=1): FAIL
+[SET_ROWS] ERR = 0.959609986 > 0.000054253   SET_ROWS(type_src=f32,type_dst=q4_1,type_idx=i64,ne=[96,3,1,1],nr23=[2,3],r=2,v=1): FAIL
+[SET_ROWS] ERR = 0.698544799 > 0.000011626   SET_ROWS(type_src=f32,type_dst=q4_1,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=0): FAIL
+[SET_ROWS] ERR = 1.678727581 > 0.000000830   SET_ROWS(type_src=f32,type_dst=q4_1,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=0): FAIL
+[SET_ROWS] ERR = 1.962282922 > 0.000007750   SET_ROWS(type_src=f32,type_dst=q4_1,type_idx=i64,ne=[96,3,7,1],nr23=[2,3],r=2,v=0): FAIL
+  SET_ROWS(type_src=f32,type_dst=q4_1,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=1): OK
+[SET_ROWS] ERR = 0.892697702 > 0.000000830   SET_ROWS(type_src=f32,type_dst=q4_1,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=1): FAIL
+[SET_ROWS] ERR = 1.164556724 > 0.000007750   SET_ROWS(type_src=f32,type_dst=q4_1,type_idx=i64,ne=[96,3,7,1],nr23=[2,3],r=2,v=1): FAIL
+[SET_ROWS] ERR = 0.209172839 > 0.000020345   SET_ROWS(type_src=f32,type_dst=q5_0,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=0): FAIL
+[SET_ROWS] ERR = 0.617563190 > 0.000001453   SET_ROWS(type_src=f32,type_dst=q5_0,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=0): FAIL
+[SET_ROWS] ERR = 0.730244266 > 0.000013563   SET_ROWS(type_src=f32,type_dst=q5_0,type_idx=i64,ne=[96,3,1,1],nr23=[2,3],r=2,v=0): FAIL
+  SET_ROWS(type_src=f32,type_dst=q5_0,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=1): OK
+[SET_ROWS] ERR = 0.267479333 > 0.000001453   SET_ROWS(type_src=f32,type_dst=q5_0,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=1): FAIL
+[SET_ROWS] ERR = 0.364263859 > 0.000013563   SET_ROWS(type_src=f32,type_dst=q5_0,type_idx=i64,ne=[96,3,1,1],nr23=[2,3],r=2,v=1): FAIL
+[SET_ROWS] ERR = 0.230943960 > 0.000002906   SET_ROWS(type_src=f32,type_dst=q5_0,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=0): FAIL
+[SET_ROWS] ERR = 0.559823282 > 0.000000208   SET_ROWS(type_src=f32,type_dst=q5_0,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=0): FAIL
+[SET_ROWS] ERR = 0.543103664 > 0.000001938   SET_ROWS(type_src=f32,type_dst=q5_0,type_idx=i64,ne=[96,3,7,1],nr23=[2,3],r=2,v=0): FAIL
+  SET_ROWS(type_src=f32,type_dst=q5_0,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=1): OK
+[SET_ROWS] ERR = 0.309689780 > 0.000000208   SET_ROWS(type_src=f32,type_dst=q5_0,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=1): FAIL
+[SET_ROWS] ERR = 0.372358813 > 0.000001938   SET_ROWS(type_src=f32,type_dst=q5_0,type_idx=i64,ne=[96,3,7,1],nr23=[2,3],r=2,v=1): FAIL
+[SET_ROWS] ERR = 0.273145459 > 0.000020345   SET_ROWS(type_src=f32,type_dst=q5_1,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=0): FAIL
+[SET_ROWS] ERR = 0.569108173 > 0.000001453   SET_ROWS(type_src=f32,type_dst=q5_1,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=0): FAIL
+[SET_ROWS] ERR = 0.735425321 > 0.000013563   SET_ROWS(type_src=f32,type_dst=q5_1,type_idx=i64,ne=[96,3,1,1],nr23=[2,3],r=2,v=0): FAIL
+  SET_ROWS(type_src=f32,type_dst=q5_1,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=1): OK
+[SET_ROWS] ERR = 0.256456365 > 0.000001453   SET_ROWS(type_src=f32,type_dst=q5_1,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=1): FAIL
+[SET_ROWS] ERR = 0.284995263 > 0.000013563   SET_ROWS(type_src=f32,type_dst=q5_1,type_idx=i64,ne=[96,3,1,1],nr23=[2,3],r=2,v=1): FAIL
+[SET_ROWS] ERR = 0.214755975 > 0.000002906   SET_ROWS(type_src=f32,type_dst=q5_1,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=0): FAIL
+[SET_ROWS] ERR = 0.577394764 > 0.000000208   SET_ROWS(type_src=f32,type_dst=q5_1,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=0): FAIL
+[SET_ROWS] ERR = 0.634856370 > 0.000001938   SET_ROWS(type_src=f32,type_dst=q5_1,type_idx=i64,ne=[96,3,7,1],nr23=[2,3],r=2,v=0): FAIL
+  SET_ROWS(type_src=f32,type_dst=q5_1,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=1): OK
+[SET_ROWS] ERR = 0.307820481 > 0.000000208   SET_ROWS(type_src=f32,type_dst=q5_1,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=1): FAIL
+[SET_ROWS] ERR = 0.387855707 > 0.000001938   SET_ROWS(type_src=f32,type_dst=q5_1,type_idx=i64,ne=[96,3,7,1],nr23=[2,3],r=2,v=1): FAIL
+[SET_ROWS] ERR = 0.558153866 > 0.000001272   SET_ROWS(type_src=f32,type_dst=q8_0,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=0): FAIL
+[SET_ROWS] ERR = 2.788684928 > 0.000000091   SET_ROWS(type_src=f32,type_dst=q8_0,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=0): FAIL
+[SET_ROWS] ERR = 3.010874514 > 0.000000848   SET_ROWS(type_src=f32,type_dst=q8_0,type_idx=i64,ne=[96,3,1,1],nr23=[2,3],r=2,v=0): FAIL
+  SET_ROWS(type_src=f32,type_dst=q8_0,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=1): OK
+[SET_ROWS] ERR = 0.878574602 > 0.000000091   SET_ROWS(type_src=f32,type_dst=q8_0,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=1): FAIL
+[SET_ROWS] ERR = 1.065892114 > 0.000000848   SET_ROWS(type_src=f32,type_dst=q8_0,type_idx=i64,ne=[96,3,1,1],nr23=[2,3],r=2,v=1): FAIL
+[SET_ROWS] ERR = 0.660148471 > 0.000000182   SET_ROWS(type_src=f32,type_dst=q8_0,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=0): FAIL
+[SET_ROWS] ERR = 3.097552303 > 0.000000013   SET_ROWS(type_src=f32,type_dst=q8_0,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=0): FAIL
+[SET_ROWS] ERR = 3.719506307 > 0.000000121   SET_ROWS(type_src=f32,type_dst=q8_0,type_idx=i64,ne=[96,3,7,1],nr23=[2,3],r=2,v=0): FAIL
+  SET_ROWS(type_src=f32,type_dst=q8_0,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=1): OK
+[SET_ROWS] ERR = 0.912437169 > 0.000000013   SET_ROWS(type_src=f32,type_dst=q8_0,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=1): FAIL
+[SET_ROWS] ERR = 1.117054572 > 0.000000121   SET_ROWS(type_src=f32,type_dst=q8_0,type_idx=i64,ne=[96,3,7,1],nr23=[2,3],r=2,v=1): FAIL
+[SET_ROWS] ERR = 0.588910275 > 0.000000100   SET_ROWS(type_src=f32,type_dst=q1_0,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=0): FAIL
+[SET_ROWS] ERR = 3.076197470 > 0.000000100   SET_ROWS(type_src=f32,type_dst=q1_0,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=0): FAIL
+[SET_ROWS] ERR = 3.003675592 > 0.000000100   SET_ROWS(type_src=f32,type_dst=q1_0,type_idx=i64,ne=[384,3,1,1],nr23=[2,3],r=2,v=0): FAIL
+  SET_ROWS(type_src=f32,type_dst=q1_0,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=1): OK
+[SET_ROWS] ERR = 1.130376599 > 0.000000100   SET_ROWS(type_src=f32,type_dst=q1_0,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=1): FAIL
+[SET_ROWS] ERR = 0.968174659 > 0.000000100   SET_ROWS(type_src=f32,type_dst=q1_0,type_idx=i64,ne=[384,3,1,1],nr23=[2,3],r=2,v=1): FAIL
+[SET_ROWS] ERR = 0.759814856 > 0.000000100   SET_ROWS(type_src=f32,type_dst=q1_0,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=0): FAIL
+[SET_ROWS] ERR = 3.124342761 > 0.000000100   SET_ROWS(type_src=f32,type_dst=q1_0,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=0): FAIL
+[SET_ROWS] ERR = 3.289468421 > 0.000000100   SET_ROWS(type_src=f32,type_dst=q1_0,type_idx=i64,ne=[384,3,7,1],nr23=[2,3],r=2,v=0): FAIL
+  SET_ROWS(type_src=f32,type_dst=q1_0,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=1): OK
+[SET_ROWS] ERR = 0.992071189 > 0.000000100   SET_ROWS(type_src=f32,type_dst=q1_0,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=1): FAIL
+[SET_ROWS] ERR = 1.210326477 > 0.000000100   SET_ROWS(type_src=f32,type_dst=q1_0,type_idx=i64,ne=[384,3,7,1],nr23=[2,3],r=2,v=1): FAIL
+[SET_ROWS] ERR = 0.467524438 > 0.000081380   SET_ROWS(type_src=f32,type_dst=q2_0,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=0): FAIL
+[SET_ROWS] ERR = 3.010478497 > 0.000005813   SET_ROWS(type_src=f32,type_dst=q2_0,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=0): FAIL
+[SET_ROWS] ERR = 2.945385792 > 0.000027127   SET_ROWS(type_src=f32,type_dst=q2_0,type_idx=i64,ne=[192,3,1,1],nr23=[2,3],r=2,v=0): FAIL
+  SET_ROWS(type_src=f32,type_dst=q2_0,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=1): OK
+[SET_ROWS] ERR = 0.863541367 > 0.000005813   SET_ROWS(type_src=f32,type_dst=q2_0,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=1): FAIL
+[SET_ROWS] ERR = 0.936489714 > 0.000027127   SET_ROWS(type_src=f32,type_dst=q2_0,type_idx=i64,ne=[192,3,1,1],nr23=[2,3],r=2,v=1): FAIL
+[SET_ROWS] ERR = 0.610298753 > 0.000011626   SET_ROWS(type_src=f32,type_dst=q2_0,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=0): FAIL
+[SET_ROWS] ERR = 2.931824188 > 0.000000830   SET_ROWS(type_src=f32,type_dst=q2_0,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=0): FAIL
+[SET_ROWS] ERR = 3.264328134 > 0.000003875   SET_ROWS(type_src=f32,type_dst=q2_0,type_idx=i64,ne=[192,3,7,1],nr23=[2,3],r=2,v=0): FAIL
+  SET_ROWS(type_src=f32,type_dst=q2_0,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=1): OK
+[SET_ROWS] ERR = 0.934902923 > 0.000000830   SET_ROWS(type_src=f32,type_dst=q2_0,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=1): FAIL
+[SET_ROWS] ERR = 1.198467373 > 0.000003875   SET_ROWS(type_src=f32,type_dst=q2_0,type_idx=i64,ne=[192,3,7,1],nr23=[2,3],r=2,v=1): FAIL
+  SET_ROWS(type_src=f32,type_dst=mxfp4,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=mxfp4,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=mxfp4,type_idx=i64,ne=[96,3,1,1],nr23=[2,3],r=2,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=mxfp4,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=mxfp4,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=mxfp4,type_idx=i64,ne=[96,3,1,1],nr23=[2,3],r=2,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=mxfp4,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=mxfp4,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=mxfp4,type_idx=i64,ne=[96,3,7,1],nr23=[2,3],r=2,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=mxfp4,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=mxfp4,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=mxfp4,type_idx=i64,ne=[96,3,7,1],nr23=[2,3],r=2,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=nvfp4,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=nvfp4,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=nvfp4,type_idx=i64,ne=[192,3,1,1],nr23=[2,3],r=2,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=nvfp4,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=nvfp4,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=nvfp4,type_idx=i64,ne=[192,3,1,1],nr23=[2,3],r=2,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=nvfp4,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=nvfp4,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=nvfp4,type_idx=i64,ne=[192,3,7,1],nr23=[2,3],r=2,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=nvfp4,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=nvfp4,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=nvfp4,type_idx=i64,ne=[192,3,7,1],nr23=[2,3],r=2,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=f8_e4m3,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=f8_e4m3,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=f8_e4m3,type_idx=i64,ne=[3,3,1,1],nr23=[2,3],r=2,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=f8_e4m3,type_idx=i64,ne=[31,3,1,1],nr23=[2,3],r=2,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=f8_e4m3,type_idx=i64,ne=[33,5,1,1],nr23=[2,3],r=1,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=f8_e4m3,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=f8_e4m3,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=f8_e4m3,type_idx=i64,ne=[3,3,1,1],nr23=[2,3],r=2,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=f8_e4m3,type_idx=i64,ne=[31,3,1,1],nr23=[2,3],r=2,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=f8_e4m3,type_idx=i64,ne=[33,5,1,1],nr23=[2,3],r=1,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=f8_e4m3,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=f8_e4m3,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=f8_e4m3,type_idx=i64,ne=[3,3,7,1],nr23=[2,3],r=2,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=f8_e4m3,type_idx=i64,ne=[31,3,7,1],nr23=[2,3],r=2,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=f8_e4m3,type_idx=i64,ne=[33,5,1,7],nr23=[2,3],r=1,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=f8_e4m3,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=f8_e4m3,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=f8_e4m3,type_idx=i64,ne=[3,3,7,1],nr23=[2,3],r=2,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=f8_e4m3,type_idx=i64,ne=[31,3,7,1],nr23=[2,3],r=2,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=f8_e4m3,type_idx=i64,ne=[33,5,1,7],nr23=[2,3],r=1,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=q2_K,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=q2_K,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=q2_K,type_idx=i64,ne=[768,3,1,1],nr23=[2,3],r=2,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=q2_K,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=q2_K,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=q2_K,type_idx=i64,ne=[768,3,1,1],nr23=[2,3],r=2,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=q2_K,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=q2_K,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=q2_K,type_idx=i64,ne=[768,3,7,1],nr23=[2,3],r=2,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=q2_K,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=q2_K,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=q2_K,type_idx=i64,ne=[768,3,7,1],nr23=[2,3],r=2,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=q3_K,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=q3_K,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=q3_K,type_idx=i64,ne=[768,3,1,1],nr23=[2,3],r=2,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=q3_K,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=q3_K,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=q3_K,type_idx=i64,ne=[768,3,1,1],nr23=[2,3],r=2,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=q3_K,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=q3_K,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=q3_K,type_idx=i64,ne=[768,3,7,1],nr23=[2,3],r=2,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=q3_K,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=q3_K,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=q3_K,type_idx=i64,ne=[768,3,7,1],nr23=[2,3],r=2,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=q4_K,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=q4_K,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=q4_K,type_idx=i64,ne=[768,3,1,1],nr23=[2,3],r=2,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=q4_K,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=q4_K,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=q4_K,type_idx=i64,ne=[768,3,1,1],nr23=[2,3],r=2,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=q4_K,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=q4_K,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=q4_K,type_idx=i64,ne=[768,3,7,1],nr23=[2,3],r=2,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=q4_K,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=q4_K,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=q4_K,type_idx=i64,ne=[768,3,7,1],nr23=[2,3],r=2,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=q5_K,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=q5_K,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=q5_K,type_idx=i64,ne=[768,3,1,1],nr23=[2,3],r=2,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=q5_K,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=q5_K,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=q5_K,type_idx=i64,ne=[768,3,1,1],nr23=[2,3],r=2,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=q5_K,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=q5_K,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=q5_K,type_idx=i64,ne=[768,3,7,1],nr23=[2,3],r=2,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=q5_K,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=q5_K,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=q5_K,type_idx=i64,ne=[768,3,7,1],nr23=[2,3],r=2,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=q6_K,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=q6_K,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=q6_K,type_idx=i64,ne=[768,3,1,1],nr23=[2,3],r=2,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=q6_K,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=q6_K,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=q6_K,type_idx=i64,ne=[768,3,1,1],nr23=[2,3],r=2,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=q6_K,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=q6_K,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=q6_K,type_idx=i64,ne=[768,3,7,1],nr23=[2,3],r=2,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=q6_K,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=q6_K,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=q6_K,type_idx=i64,ne=[768,3,7,1],nr23=[2,3],r=2,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=tq2_0,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=tq2_0,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=tq2_0,type_idx=i64,ne=[768,3,1,1],nr23=[2,3],r=2,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=tq2_0,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=tq2_0,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=tq2_0,type_idx=i64,ne=[768,3,1,1],nr23=[2,3],r=2,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=tq2_0,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=tq2_0,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=tq2_0,type_idx=i64,ne=[768,3,7,1],nr23=[2,3],r=2,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=tq2_0,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=tq2_0,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=tq2_0,type_idx=i64,ne=[768,3,7,1],nr23=[2,3],r=2,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=tq1_0,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=tq1_0,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=tq1_0,type_idx=i64,ne=[768,3,1,1],nr23=[2,3],r=2,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=tq1_0,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=tq1_0,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=tq1_0,type_idx=i64,ne=[768,3,1,1],nr23=[2,3],r=2,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=tq1_0,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=tq1_0,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=tq1_0,type_idx=i64,ne=[768,3,7,1],nr23=[2,3],r=2,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=tq1_0,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=tq1_0,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=tq1_0,type_idx=i64,ne=[768,3,7,1],nr23=[2,3],r=2,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=iq2_xxs,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=0): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f32,type_dst=iq2_xxs,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=0): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f32,type_dst=iq2_xxs,type_idx=i64,ne=[768,3,1,1],nr23=[2,3],r=2,v=0): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f32,type_dst=iq2_xxs,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=1): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f32,type_dst=iq2_xxs,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=1): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f32,type_dst=iq2_xxs,type_idx=i64,ne=[768,3,1,1],nr23=[2,3],r=2,v=1): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f32,type_dst=iq2_xxs,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=0): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f32,type_dst=iq2_xxs,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=0): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f32,type_dst=iq2_xxs,type_idx=i64,ne=[768,3,7,1],nr23=[2,3],r=2,v=0): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f32,type_dst=iq2_xxs,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=1): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f32,type_dst=iq2_xxs,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=1): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f32,type_dst=iq2_xxs,type_idx=i64,ne=[768,3,7,1],nr23=[2,3],r=2,v=1): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f32,type_dst=iq2_xs,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=0): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f32,type_dst=iq2_xs,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=0): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f32,type_dst=iq2_xs,type_idx=i64,ne=[768,3,1,1],nr23=[2,3],r=2,v=0): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f32,type_dst=iq2_xs,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=1): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f32,type_dst=iq2_xs,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=1): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f32,type_dst=iq2_xs,type_idx=i64,ne=[768,3,1,1],nr23=[2,3],r=2,v=1): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f32,type_dst=iq2_xs,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=0): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f32,type_dst=iq2_xs,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=0): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f32,type_dst=iq2_xs,type_idx=i64,ne=[768,3,7,1],nr23=[2,3],r=2,v=0): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f32,type_dst=iq2_xs,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=1): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f32,type_dst=iq2_xs,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=1): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f32,type_dst=iq2_xs,type_idx=i64,ne=[768,3,7,1],nr23=[2,3],r=2,v=1): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f32,type_dst=iq2_s,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=0): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f32,type_dst=iq2_s,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=0): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f32,type_dst=iq2_s,type_idx=i64,ne=[768,3,1,1],nr23=[2,3],r=2,v=0): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f32,type_dst=iq2_s,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=1): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f32,type_dst=iq2_s,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=1): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f32,type_dst=iq2_s,type_idx=i64,ne=[768,3,1,1],nr23=[2,3],r=2,v=1): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f32,type_dst=iq2_s,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=0): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f32,type_dst=iq2_s,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=0): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f32,type_dst=iq2_s,type_idx=i64,ne=[768,3,7,1],nr23=[2,3],r=2,v=0): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f32,type_dst=iq2_s,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=1): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f32,type_dst=iq2_s,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=1): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f32,type_dst=iq2_s,type_idx=i64,ne=[768,3,7,1],nr23=[2,3],r=2,v=1): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f32,type_dst=iq3_xxs,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=0): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f32,type_dst=iq3_xxs,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=0): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f32,type_dst=iq3_xxs,type_idx=i64,ne=[768,3,1,1],nr23=[2,3],r=2,v=0): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f32,type_dst=iq3_xxs,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=1): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f32,type_dst=iq3_xxs,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=1): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f32,type_dst=iq3_xxs,type_idx=i64,ne=[768,3,1,1],nr23=[2,3],r=2,v=1): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f32,type_dst=iq3_xxs,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=0): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f32,type_dst=iq3_xxs,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=0): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f32,type_dst=iq3_xxs,type_idx=i64,ne=[768,3,7,1],nr23=[2,3],r=2,v=0): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f32,type_dst=iq3_xxs,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=1): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f32,type_dst=iq3_xxs,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=1): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f32,type_dst=iq3_xxs,type_idx=i64,ne=[768,3,7,1],nr23=[2,3],r=2,v=1): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f32,type_dst=iq1_s,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=0): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f32,type_dst=iq1_s,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=0): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f32,type_dst=iq1_s,type_idx=i64,ne=[768,3,1,1],nr23=[2,3],r=2,v=0): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f32,type_dst=iq1_s,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=1): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f32,type_dst=iq1_s,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=1): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f32,type_dst=iq1_s,type_idx=i64,ne=[768,3,1,1],nr23=[2,3],r=2,v=1): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f32,type_dst=iq1_s,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=0): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f32,type_dst=iq1_s,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=0): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f32,type_dst=iq1_s,type_idx=i64,ne=[768,3,7,1],nr23=[2,3],r=2,v=0): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f32,type_dst=iq1_s,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=1): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f32,type_dst=iq1_s,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=1): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f32,type_dst=iq1_s,type_idx=i64,ne=[768,3,7,1],nr23=[2,3],r=2,v=1): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f32,type_dst=iq1_m,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=0): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f32,type_dst=iq1_m,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=0): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f32,type_dst=iq1_m,type_idx=i64,ne=[768,3,1,1],nr23=[2,3],r=2,v=0): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f32,type_dst=iq1_m,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=1): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f32,type_dst=iq1_m,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=1): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f32,type_dst=iq1_m,type_idx=i64,ne=[768,3,1,1],nr23=[2,3],r=2,v=1): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f32,type_dst=iq1_m,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=0): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f32,type_dst=iq1_m,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=0): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f32,type_dst=iq1_m,type_idx=i64,ne=[768,3,7,1],nr23=[2,3],r=2,v=0): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f32,type_dst=iq1_m,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=1): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f32,type_dst=iq1_m,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=1): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f32,type_dst=iq1_m,type_idx=i64,ne=[768,3,7,1],nr23=[2,3],r=2,v=1): not supported [Vulkan0, CPU] 
+[SET_ROWS] ERR = 0.906343978 > 0.000081380   SET_ROWS(type_src=f32,type_dst=iq4_nl,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=0): FAIL
+[SET_ROWS] ERR = 1.472770659 > 0.000005813   SET_ROWS(type_src=f32,type_dst=iq4_nl,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=0): FAIL
+[SET_ROWS] ERR = 1.439602536 > 0.000054253   SET_ROWS(type_src=f32,type_dst=iq4_nl,type_idx=i64,ne=[96,3,1,1],nr23=[2,3],r=2,v=0): FAIL
+  SET_ROWS(type_src=f32,type_dst=iq4_nl,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=1): OK
+[SET_ROWS] ERR = 0.853463685 > 0.000005813   SET_ROWS(type_src=f32,type_dst=iq4_nl,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=1): FAIL
+[SET_ROWS] ERR = 0.928556634 > 0.000054253   SET_ROWS(type_src=f32,type_dst=iq4_nl,type_idx=i64,ne=[96,3,1,1],nr23=[2,3],r=2,v=1): FAIL
+[SET_ROWS] ERR = 0.720605606 > 0.000011626   SET_ROWS(type_src=f32,type_dst=iq4_nl,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=0): FAIL
+[SET_ROWS] ERR = 1.513971727 > 0.000000830   SET_ROWS(type_src=f32,type_dst=iq4_nl,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=0): FAIL
+[SET_ROWS] ERR = 1.379317088 > 0.000007750   SET_ROWS(type_src=f32,type_dst=iq4_nl,type_idx=i64,ne=[96,3,7,1],nr23=[2,3],r=2,v=0): FAIL
+  SET_ROWS(type_src=f32,type_dst=iq4_nl,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=1): OK
+[SET_ROWS] ERR = 0.941739526 > 0.000000830   SET_ROWS(type_src=f32,type_dst=iq4_nl,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=1): FAIL
+[SET_ROWS] ERR = 0.962218627 > 0.000007750   SET_ROWS(type_src=f32,type_dst=iq4_nl,type_idx=i64,ne=[96,3,7,1],nr23=[2,3],r=2,v=1): FAIL
+  SET_ROWS(type_src=f32,type_dst=iq3_s,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=0): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f32,type_dst=iq3_s,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=0): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f32,type_dst=iq3_s,type_idx=i64,ne=[768,3,1,1],nr23=[2,3],r=2,v=0): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f32,type_dst=iq3_s,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=1): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f32,type_dst=iq3_s,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=1): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f32,type_dst=iq3_s,type_idx=i64,ne=[768,3,1,1],nr23=[2,3],r=2,v=1): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f32,type_dst=iq3_s,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=0): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f32,type_dst=iq3_s,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=0): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f32,type_dst=iq3_s,type_idx=i64,ne=[768,3,7,1],nr23=[2,3],r=2,v=0): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f32,type_dst=iq3_s,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=1): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f32,type_dst=iq3_s,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=1): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f32,type_dst=iq3_s,type_idx=i64,ne=[768,3,7,1],nr23=[2,3],r=2,v=1): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=f32,type_dst=iq4_xs,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=iq4_xs,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=iq4_xs,type_idx=i64,ne=[768,3,1,1],nr23=[2,3],r=2,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=iq4_xs,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=iq4_xs,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=iq4_xs,type_idx=i64,ne=[768,3,1,1],nr23=[2,3],r=2,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=iq4_xs,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=iq4_xs,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=iq4_xs,type_idx=i64,ne=[768,3,7,1],nr23=[2,3],r=2,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=iq4_xs,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=iq4_xs,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f32,type_dst=iq4_xs,type_idx=i64,ne=[768,3,7,1],nr23=[2,3],r=2,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=f16,type_idx=i64,ne=[1,8,1,3],nr23=[1,1],r=2,v=0): OK
+  SET_ROWS(type_src=f16,type_dst=f16,type_idx=i32,ne=[1,8,1,3],nr23=[1,1],r=2,v=0): OK
+  SET_ROWS(type_src=f16,type_dst=f16,type_idx=i64,ne=[1,8,1,3],nr23=[1,1],r=2,v=1): OK
+  SET_ROWS(type_src=f16,type_dst=f16,type_idx=i32,ne=[1,8,1,3],nr23=[1,1],r=2,v=1): OK
+  SET_ROWS(type_src=bf16,type_dst=f32,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=bf16,type_dst=f16,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=bf16,type_dst=bf16,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=bf16,type_dst=q4_0,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=bf16,type_dst=q4_1,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=bf16,type_dst=q5_0,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=bf16,type_dst=q5_1,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=bf16,type_dst=q8_0,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=bf16,type_dst=q1_0,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=bf16,type_dst=q2_0,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=bf16,type_dst=mxfp4,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=bf16,type_dst=nvfp4,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=bf16,type_dst=f8_e4m3,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=bf16,type_dst=q2_K,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=bf16,type_dst=q3_K,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=bf16,type_dst=q4_K,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=bf16,type_dst=q5_K,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=bf16,type_dst=q6_K,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=bf16,type_dst=tq2_0,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=bf16,type_dst=tq1_0,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=bf16,type_dst=iq2_xxs,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=1): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=bf16,type_dst=iq2_xs,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=1): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=bf16,type_dst=iq2_s,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=1): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=bf16,type_dst=iq3_xxs,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=1): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=bf16,type_dst=iq1_s,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=1): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=bf16,type_dst=iq1_m,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=1): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=bf16,type_dst=iq4_nl,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=bf16,type_dst=iq3_s,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=1): not supported [Vulkan0, CPU] 
+  SET_ROWS(type_src=bf16,type_dst=iq4_xs,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=1): not supported [Vulkan0] 
+  SET_ROWS(type_src=bf16,type_dst=q8_0,type_idx=i32,ne=[256,5,1,3],nr23=[1,1],r=1,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=bf16,type_dst=f16,type_idx=i64,ne=[1,8,1,3],nr23=[1,1],r=2,v=0): not supported [Vulkan0] 
+  SET_ROWS(type_src=f16,type_dst=f16,type_idx=i32,ne=[31,5,2,2],nr23=[1,1],r=4,v=0): OK
+  SET_ROWS(type_src=f16,type_dst=f16,type_idx=i32,ne=[31,5,2,2],nr23=[1,1],r=4,v=1): OK
+  SET_ROWS(type_src=f16,type_dst=f16,type_idx=i32,ne=[33,5,2,2],nr23=[1,1],r=4,v=0): OK
+  SET_ROWS(type_src=f16,type_dst=f16,type_idx=i32,ne=[33,5,2,2],nr23=[1,1],r=4,v=1): OK
+  SET_ROWS(type_src=f16,type_dst=f16,type_idx=i32,ne=[64,5,2,2],nr23=[1,1],r=4,v=0): OK
+  SET_ROWS(type_src=f16,type_dst=f16,type_idx=i32,ne=[64,5,2,2],nr23=[1,1],r=4,v=1): OK
+  SET_ROWS(type_src=f16,type_dst=f16,type_idx=i32,ne=[128,5,2,2],nr23=[1,1],r=4,v=0): OK
+  SET_ROWS(type_src=f16,type_dst=f16,type_idx=i32,ne=[128,5,2,2],nr23=[1,1],r=4,v=1): OK
+  SET_ROWS(type_src=f16,type_dst=f16,type_idx=i32,ne=[256,5,2,2],nr23=[1,1],r=4,v=0): OK
+  SET_ROWS(type_src=f16,type_dst=f16,type_idx=i32,ne=[256,5,2,2],nr23=[1,1],r=4,v=1): OK
+  SET_ROWS(type_src=f16,type_dst=f16,type_idx=i64,ne=[31,5,2,2],nr23=[1,1],r=4,v=0): OK
+  SET_ROWS(type_src=f16,type_dst=f16,type_idx=i64,ne=[31,5,2,2],nr23=[1,1],r=4,v=1): OK
+  SET_ROWS(type_src=f16,type_dst=f16,type_idx=i64,ne=[33,5,2,2],nr23=[1,1],r=4,v=0): OK
+  SET_ROWS(type_src=f16,type_dst=f16,type_idx=i64,ne=[33,5,2,2],nr23=[1,1],r=4,v=1): OK
+  SET_ROWS(type_src=f16,type_dst=f16,type_idx=i64,ne=[64,5,2,2],nr23=[1,1],r=4,v=0): OK
+  SET_ROWS(type_src=f16,type_dst=f16,type_idx=i64,ne=[64,5,2,2],nr23=[1,1],r=4,v=1): OK
+  SET_ROWS(type_src=f16,type_dst=f16,type_idx=i64,ne=[128,5,2,2],nr23=[1,1],r=4,v=0): OK
+  SET_ROWS(type_src=f16,type_dst=f16,type_idx=i64,ne=[128,5,2,2],nr23=[1,1],r=4,v=1): OK
+  SET_ROWS(type_src=f16,type_dst=f16,type_idx=i64,ne=[256,5,2,2],nr23=[1,1],r=4,v=0): OK
+  SET_ROWS(type_src=f16,type_dst=f16,type_idx=i64,ne=[256,5,2,2],nr23=[1,1],r=4,v=1): OK
+  SET_ROWS(type_src=f16,type_dst=f32,type_idx=i32,ne=[31,5,2,2],nr23=[1,1],r=4,v=0): OK
+  SET_ROWS(type_src=f16,type_dst=f32,type_idx=i32,ne=[31,5,2,2],nr23=[1,1],r=4,v=1): OK
+  SET_ROWS(type_src=f16,type_dst=f32,type_idx=i32,ne=[33,5,2,2],nr23=[1,1],r=4,v=0): OK
+  SET_ROWS(type_src=f16,type_dst=f32,type_idx=i32,ne=[33,5,2,2],nr23=[1,1],r=4,v=1): OK
+  SET_ROWS(type_src=f16,type_dst=f32,type_idx=i32,ne=[64,5,2,2],nr23=[1,1],r=4,v=0): OK
+  SET_ROWS(type_src=f16,type_dst=f32,type_idx=i32,ne=[64,5,2,2],nr23=[1,1],r=4,v=1): OK
+  SET_ROWS(type_src=f16,type_dst=f32,type_idx=i32,ne=[128,5,2,2],nr23=[1,1],r=4,v=0): OK
+  SET_ROWS(type_src=f16,type_dst=f32,type_idx=i32,ne=[128,5,2,2],nr23=[1,1],r=4,v=1): OK
+  SET_ROWS(type_src=f16,type_dst=f32,type_idx=i32,ne=[256,5,2,2],nr23=[1,1],r=4,v=0): OK
+  SET_ROWS(type_src=f16,type_dst=f32,type_idx=i32,ne=[256,5,2,2],nr23=[1,1],r=4,v=1): OK
+  SET_ROWS(type_src=f16,type_dst=f32,type_idx=i64,ne=[31,5,2,2],nr23=[1,1],r=4,v=0): OK
+  SET_ROWS(type_src=f16,type_dst=f32,type_idx=i64,ne=[31,5,2,2],nr23=[1,1],r=4,v=1): OK
+  SET_ROWS(type_src=f16,type_dst=f32,type_idx=i64,ne=[33,5,2,2],nr23=[1,1],r=4,v=0): OK
+  SET_ROWS(type_src=f16,type_dst=f32,type_idx=i64,ne=[33,5,2,2],nr23=[1,1],r=4,v=1): OK
+  SET_ROWS(type_src=f16,type_dst=f32,type_idx=i64,ne=[64,5,2,2],nr23=[1,1],r=4,v=0): OK
+  SET_ROWS(type_src=f16,type_dst=f32,type_idx=i64,ne=[64,5,2,2],nr23=[1,1],r=4,v=1): OK
+  SET_ROWS(type_src=f16,type_dst=f32,type_idx=i64,ne=[128,5,2,2],nr23=[1,1],r=4,v=0): OK
+  SET_ROWS(type_src=f16,type_dst=f32,type_idx=i64,ne=[128,5,2,2],nr23=[1,1],r=4,v=1): OK
+  SET_ROWS(type_src=f16,type_dst=f32,type_idx=i64,ne=[256,5,2,2],nr23=[1,1],r=4,v=0): OK
+  SET_ROWS(type_src=f16,type_dst=f32,type_idx=i64,ne=[256,5,2,2],nr23=[1,1],r=4,v=1): OK
+[SET_ROWS] ERR = 5.948419127 > 0.000015259   SET_ROWS(type_src=f16,type_dst=q8_0,type_idx=i32,ne=[64,5,2,2],nr23=[1,1],r=4,v=0): FAIL
+[SET_ROWS] ERR = 1.628988724 > 0.000015259   SET_ROWS(type_src=f16,type_dst=q8_0,type_idx=i32,ne=[64,5,2,2],nr23=[1,1],r=4,v=1): FAIL
+[SET_ROWS] ERR = 5.579163928 > 0.000007629   SET_ROWS(type_src=f16,type_dst=q8_0,type_idx=i32,ne=[128,5,2,2],nr23=[1,1],r=4,v=0): FAIL
+[SET_ROWS] ERR = 1.326768667 > 0.000007629   SET_ROWS(type_src=f16,type_dst=q8_0,type_idx=i32,ne=[128,5,2,2],nr23=[1,1],r=4,v=1): FAIL
+[SET_ROWS] ERR = 5.292382848 > 0.000003815   SET_ROWS(type_src=f16,type_dst=q8_0,type_idx=i32,ne=[256,5,2,2],nr23=[1,1],r=4,v=0): FAIL
+[SET_ROWS] ERR = 1.611917033 > 0.000003815   SET_ROWS(type_src=f16,type_dst=q8_0,type_idx=i32,ne=[256,5,2,2],nr23=[1,1],r=4,v=1): FAIL
+[SET_ROWS] ERR = 5.831341992 > 0.000015259   SET_ROWS(type_src=f16,type_dst=q8_0,type_idx=i64,ne=[64,5,2,2],nr23=[1,1],r=4,v=0): FAIL
+[SET_ROWS] ERR = 1.583234890 > 0.000015259   SET_ROWS(type_src=f16,type_dst=q8_0,type_idx=i64,ne=[64,5,2,2],nr23=[1,1],r=4,v=1): FAIL
+[SET_ROWS] ERR = 6.078153359 > 0.000007629   SET_ROWS(type_src=f16,type_dst=q8_0,type_idx=i64,ne=[128,5,2,2],nr23=[1,1],r=4,v=0): FAIL
+[SET_ROWS] ERR = 1.261426900 > 0.000007629   SET_ROWS(type_src=f16,type_dst=q8_0,type_idx=i64,ne=[128,5,2,2],nr23=[1,1],r=4,v=1): FAIL
+[SET_ROWS] ERR = 6.061748227 > 0.000003815   SET_ROWS(type_src=f16,type_dst=q8_0,type_idx=i64,ne=[256,5,2,2],nr23=[1,1],r=4,v=0): FAIL
+[SET_ROWS] ERR = 1.517064632 > 0.000003815   SET_ROWS(type_src=f16,type_dst=q8_0,type_idx=i64,ne=[256,5,2,2],nr23=[1,1],r=4,v=1): FAIL
+  198/371 tests passed
+
+Failing tests:
+  SET_ROWS(type_src=f32,type_dst=q8_0,type_idx=i32,ne=[256,5,1,3],nr23=[1,1],r=1,v=0)
+  SET_ROWS(type_src=f16,type_dst=q4_0,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=0)
+  SET_ROWS(type_src=f16,type_dst=q4_0,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=0)
+  SET_ROWS(type_src=f16,type_dst=q4_0,type_idx=i64,ne=[96,3,1,1],nr23=[2,3],r=2,v=0)
+  SET_ROWS(type_src=f16,type_dst=q4_0,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=1)
+  SET_ROWS(type_src=f16,type_dst=q4_0,type_idx=i64,ne=[96,3,1,1],nr23=[2,3],r=2,v=1)
+  SET_ROWS(type_src=f16,type_dst=q4_0,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=0)
+  SET_ROWS(type_src=f16,type_dst=q4_0,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=0)
+  SET_ROWS(type_src=f16,type_dst=q4_0,type_idx=i64,ne=[96,3,7,1],nr23=[2,3],r=2,v=0)
+  SET_ROWS(type_src=f16,type_dst=q4_0,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=1)
+  SET_ROWS(type_src=f16,type_dst=q4_0,type_idx=i64,ne=[96,3,7,1],nr23=[2,3],r=2,v=1)
+  SET_ROWS(type_src=f16,type_dst=q4_1,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=0)
+  SET_ROWS(type_src=f16,type_dst=q4_1,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=0)
+  SET_ROWS(type_src=f16,type_dst=q4_1,type_idx=i64,ne=[96,3,1,1],nr23=[2,3],r=2,v=0)
+  SET_ROWS(type_src=f16,type_dst=q4_1,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=1)
+  SET_ROWS(type_src=f16,type_dst=q4_1,type_idx=i64,ne=[96,3,1,1],nr23=[2,3],r=2,v=1)
+  SET_ROWS(type_src=f16,type_dst=q4_1,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=0)
+  SET_ROWS(type_src=f16,type_dst=q4_1,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=0)
+  SET_ROWS(type_src=f16,type_dst=q4_1,type_idx=i64,ne=[96,3,7,1],nr23=[2,3],r=2,v=0)
+  SET_ROWS(type_src=f16,type_dst=q4_1,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=1)
+  SET_ROWS(type_src=f16,type_dst=q4_1,type_idx=i64,ne=[96,3,7,1],nr23=[2,3],r=2,v=1)
+  SET_ROWS(type_src=f16,type_dst=q5_0,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=0)
+  SET_ROWS(type_src=f16,type_dst=q5_0,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=0)
+  SET_ROWS(type_src=f16,type_dst=q5_0,type_idx=i64,ne=[96,3,1,1],nr23=[2,3],r=2,v=0)
+  SET_ROWS(type_src=f16,type_dst=q5_0,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=1)
+  SET_ROWS(type_src=f16,type_dst=q5_0,type_idx=i64,ne=[96,3,1,1],nr23=[2,3],r=2,v=1)
+  SET_ROWS(type_src=f16,type_dst=q5_0,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=0)
+  SET_ROWS(type_src=f16,type_dst=q5_0,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=0)
+  SET_ROWS(type_src=f16,type_dst=q5_0,type_idx=i64,ne=[96,3,7,1],nr23=[2,3],r=2,v=0)
+  SET_ROWS(type_src=f16,type_dst=q5_0,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=1)
+  SET_ROWS(type_src=f16,type_dst=q5_0,type_idx=i64,ne=[96,3,7,1],nr23=[2,3],r=2,v=1)
+  SET_ROWS(type_src=f16,type_dst=q5_1,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=0)
+  SET_ROWS(type_src=f16,type_dst=q5_1,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=0)
+  SET_ROWS(type_src=f16,type_dst=q5_1,type_idx=i64,ne=[96,3,1,1],nr23=[2,3],r=2,v=0)
+  SET_ROWS(type_src=f16,type_dst=q5_1,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=1)
+  SET_ROWS(type_src=f16,type_dst=q5_1,type_idx=i64,ne=[96,3,1,1],nr23=[2,3],r=2,v=1)
+  SET_ROWS(type_src=f16,type_dst=q5_1,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=0)
+  SET_ROWS(type_src=f16,type_dst=q5_1,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=0)
+  SET_ROWS(type_src=f16,type_dst=q5_1,type_idx=i64,ne=[96,3,7,1],nr23=[2,3],r=2,v=0)
+  SET_ROWS(type_src=f16,type_dst=q5_1,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=1)
+  SET_ROWS(type_src=f16,type_dst=q5_1,type_idx=i64,ne=[96,3,7,1],nr23=[2,3],r=2,v=1)
+  SET_ROWS(type_src=f16,type_dst=q8_0,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=0)
+  SET_ROWS(type_src=f16,type_dst=q8_0,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=0)
+  SET_ROWS(type_src=f16,type_dst=q8_0,type_idx=i64,ne=[96,3,1,1],nr23=[2,3],r=2,v=0)
+  SET_ROWS(type_src=f16,type_dst=q8_0,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=1)
+  SET_ROWS(type_src=f16,type_dst=q8_0,type_idx=i64,ne=[96,3,1,1],nr23=[2,3],r=2,v=1)
+  SET_ROWS(type_src=f16,type_dst=q8_0,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=0)
+  SET_ROWS(type_src=f16,type_dst=q8_0,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=0)
+  SET_ROWS(type_src=f16,type_dst=q8_0,type_idx=i64,ne=[96,3,7,1],nr23=[2,3],r=2,v=0)
+  SET_ROWS(type_src=f16,type_dst=q8_0,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=1)
+  SET_ROWS(type_src=f16,type_dst=q8_0,type_idx=i64,ne=[96,3,7,1],nr23=[2,3],r=2,v=1)
+  SET_ROWS(type_src=f16,type_dst=q1_0,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=0)
+  SET_ROWS(type_src=f16,type_dst=q1_0,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=0)
+  SET_ROWS(type_src=f16,type_dst=q1_0,type_idx=i64,ne=[384,3,1,1],nr23=[2,3],r=2,v=0)
+  SET_ROWS(type_src=f16,type_dst=q1_0,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=1)
+  SET_ROWS(type_src=f16,type_dst=q1_0,type_idx=i64,ne=[384,3,1,1],nr23=[2,3],r=2,v=1)
+  SET_ROWS(type_src=f16,type_dst=q1_0,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=0)
+  SET_ROWS(type_src=f16,type_dst=q1_0,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=0)
+  SET_ROWS(type_src=f16,type_dst=q1_0,type_idx=i64,ne=[384,3,7,1],nr23=[2,3],r=2,v=0)
+  SET_ROWS(type_src=f16,type_dst=q1_0,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=1)
+  SET_ROWS(type_src=f16,type_dst=q1_0,type_idx=i64,ne=[384,3,7,1],nr23=[2,3],r=2,v=1)
+  SET_ROWS(type_src=f16,type_dst=q2_0,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=0)
+  SET_ROWS(type_src=f16,type_dst=q2_0,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=0)
+  SET_ROWS(type_src=f16,type_dst=q2_0,type_idx=i64,ne=[192,3,1,1],nr23=[2,3],r=2,v=0)
+  SET_ROWS(type_src=f16,type_dst=q2_0,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=1)
+  SET_ROWS(type_src=f16,type_dst=q2_0,type_idx=i64,ne=[192,3,1,1],nr23=[2,3],r=2,v=1)
+  SET_ROWS(type_src=f16,type_dst=q2_0,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=0)
+  SET_ROWS(type_src=f16,type_dst=q2_0,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=0)
+  SET_ROWS(type_src=f16,type_dst=q2_0,type_idx=i64,ne=[192,3,7,1],nr23=[2,3],r=2,v=0)
+  SET_ROWS(type_src=f16,type_dst=q2_0,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=1)
+  SET_ROWS(type_src=f16,type_dst=q2_0,type_idx=i64,ne=[192,3,7,1],nr23=[2,3],r=2,v=1)
+  SET_ROWS(type_src=f16,type_dst=iq4_nl,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=0)
+  SET_ROWS(type_src=f16,type_dst=iq4_nl,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=0)
+  SET_ROWS(type_src=f16,type_dst=iq4_nl,type_idx=i64,ne=[96,3,1,1],nr23=[2,3],r=2,v=0)
+  SET_ROWS(type_src=f16,type_dst=iq4_nl,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=1)
+  SET_ROWS(type_src=f16,type_dst=iq4_nl,type_idx=i64,ne=[96,3,1,1],nr23=[2,3],r=2,v=1)
+  SET_ROWS(type_src=f16,type_dst=iq4_nl,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=0)
+  SET_ROWS(type_src=f16,type_dst=iq4_nl,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=0)
+  SET_ROWS(type_src=f16,type_dst=iq4_nl,type_idx=i64,ne=[96,3,7,1],nr23=[2,3],r=2,v=0)
+  SET_ROWS(type_src=f16,type_dst=iq4_nl,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=1)
+  SET_ROWS(type_src=f16,type_dst=iq4_nl,type_idx=i64,ne=[96,3,7,1],nr23=[2,3],r=2,v=1)
+  SET_ROWS(type_src=f32,type_dst=q4_0,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=0)
+  SET_ROWS(type_src=f32,type_dst=q4_0,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=0)
+  SET_ROWS(type_src=f32,type_dst=q4_0,type_idx=i64,ne=[96,3,1,1],nr23=[2,3],r=2,v=0)
+  SET_ROWS(type_src=f32,type_dst=q4_0,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=1)
+  SET_ROWS(type_src=f32,type_dst=q4_0,type_idx=i64,ne=[96,3,1,1],nr23=[2,3],r=2,v=1)
+  SET_ROWS(type_src=f32,type_dst=q4_0,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=0)
+  SET_ROWS(type_src=f32,type_dst=q4_0,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=0)
+  SET_ROWS(type_src=f32,type_dst=q4_0,type_idx=i64,ne=[96,3,7,1],nr23=[2,3],r=2,v=0)
+  SET_ROWS(type_src=f32,type_dst=q4_0,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=1)
+  SET_ROWS(type_src=f32,type_dst=q4_0,type_idx=i64,ne=[96,3,7,1],nr23=[2,3],r=2,v=1)
+  SET_ROWS(type_src=f32,type_dst=q4_1,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=0)
+  SET_ROWS(type_src=f32,type_dst=q4_1,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=0)
+  SET_ROWS(type_src=f32,type_dst=q4_1,type_idx=i64,ne=[96,3,1,1],nr23=[2,3],r=2,v=0)
+  SET_ROWS(type_src=f32,type_dst=q4_1,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=1)
+  SET_ROWS(type_src=f32,type_dst=q4_1,type_idx=i64,ne=[96,3,1,1],nr23=[2,3],r=2,v=1)
+  SET_ROWS(type_src=f32,type_dst=q4_1,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=0)
+  SET_ROWS(type_src=f32,type_dst=q4_1,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=0)
+  SET_ROWS(type_src=f32,type_dst=q4_1,type_idx=i64,ne=[96,3,7,1],nr23=[2,3],r=2,v=0)
+  SET_ROWS(type_src=f32,type_dst=q4_1,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=1)
+  SET_ROWS(type_src=f32,type_dst=q4_1,type_idx=i64,ne=[96,3,7,1],nr23=[2,3],r=2,v=1)
+  SET_ROWS(type_src=f32,type_dst=q5_0,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=0)
+  SET_ROWS(type_src=f32,type_dst=q5_0,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=0)
+  SET_ROWS(type_src=f32,type_dst=q5_0,type_idx=i64,ne=[96,3,1,1],nr23=[2,3],r=2,v=0)
+  SET_ROWS(type_src=f32,type_dst=q5_0,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=1)
+  SET_ROWS(type_src=f32,type_dst=q5_0,type_idx=i64,ne=[96,3,1,1],nr23=[2,3],r=2,v=1)
+  SET_ROWS(type_src=f32,type_dst=q5_0,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=0)
+  SET_ROWS(type_src=f32,type_dst=q5_0,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=0)
+  SET_ROWS(type_src=f32,type_dst=q5_0,type_idx=i64,ne=[96,3,7,1],nr23=[2,3],r=2,v=0)
+  SET_ROWS(type_src=f32,type_dst=q5_0,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=1)
+  SET_ROWS(type_src=f32,type_dst=q5_0,type_idx=i64,ne=[96,3,7,1],nr23=[2,3],r=2,v=1)
+  SET_ROWS(type_src=f32,type_dst=q5_1,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=0)
+  SET_ROWS(type_src=f32,type_dst=q5_1,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=0)
+  SET_ROWS(type_src=f32,type_dst=q5_1,type_idx=i64,ne=[96,3,1,1],nr23=[2,3],r=2,v=0)
+  SET_ROWS(type_src=f32,type_dst=q5_1,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=1)
+  SET_ROWS(type_src=f32,type_dst=q5_1,type_idx=i64,ne=[96,3,1,1],nr23=[2,3],r=2,v=1)
+  SET_ROWS(type_src=f32,type_dst=q5_1,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=0)
+  SET_ROWS(type_src=f32,type_dst=q5_1,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=0)
+  SET_ROWS(type_src=f32,type_dst=q5_1,type_idx=i64,ne=[96,3,7,1],nr23=[2,3],r=2,v=0)
+  SET_ROWS(type_src=f32,type_dst=q5_1,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=1)
+  SET_ROWS(type_src=f32,type_dst=q5_1,type_idx=i64,ne=[96,3,7,1],nr23=[2,3],r=2,v=1)
+  SET_ROWS(type_src=f32,type_dst=q8_0,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=0)
+  SET_ROWS(type_src=f32,type_dst=q8_0,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=0)
+  SET_ROWS(type_src=f32,type_dst=q8_0,type_idx=i64,ne=[96,3,1,1],nr23=[2,3],r=2,v=0)
+  SET_ROWS(type_src=f32,type_dst=q8_0,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=1)
+  SET_ROWS(type_src=f32,type_dst=q8_0,type_idx=i64,ne=[96,3,1,1],nr23=[2,3],r=2,v=1)
+  SET_ROWS(type_src=f32,type_dst=q8_0,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=0)
+  SET_ROWS(type_src=f32,type_dst=q8_0,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=0)
+  SET_ROWS(type_src=f32,type_dst=q8_0,type_idx=i64,ne=[96,3,7,1],nr23=[2,3],r=2,v=0)
+  SET_ROWS(type_src=f32,type_dst=q8_0,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=1)
+  SET_ROWS(type_src=f32,type_dst=q8_0,type_idx=i64,ne=[96,3,7,1],nr23=[2,3],r=2,v=1)
+  SET_ROWS(type_src=f32,type_dst=q1_0,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=0)
+  SET_ROWS(type_src=f32,type_dst=q1_0,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=0)
+  SET_ROWS(type_src=f32,type_dst=q1_0,type_idx=i64,ne=[384,3,1,1],nr23=[2,3],r=2,v=0)
+  SET_ROWS(type_src=f32,type_dst=q1_0,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=1)
+  SET_ROWS(type_src=f32,type_dst=q1_0,type_idx=i64,ne=[384,3,1,1],nr23=[2,3],r=2,v=1)
+  SET_ROWS(type_src=f32,type_dst=q1_0,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=0)
+  SET_ROWS(type_src=f32,type_dst=q1_0,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=0)
+  SET_ROWS(type_src=f32,type_dst=q1_0,type_idx=i64,ne=[384,3,7,1],nr23=[2,3],r=2,v=0)
+  SET_ROWS(type_src=f32,type_dst=q1_0,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=1)
+  SET_ROWS(type_src=f32,type_dst=q1_0,type_idx=i64,ne=[384,3,7,1],nr23=[2,3],r=2,v=1)
+  SET_ROWS(type_src=f32,type_dst=q2_0,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=0)
+  SET_ROWS(type_src=f32,type_dst=q2_0,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=0)
+  SET_ROWS(type_src=f32,type_dst=q2_0,type_idx=i64,ne=[192,3,1,1],nr23=[2,3],r=2,v=0)
+  SET_ROWS(type_src=f32,type_dst=q2_0,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=1)
+  SET_ROWS(type_src=f32,type_dst=q2_0,type_idx=i64,ne=[192,3,1,1],nr23=[2,3],r=2,v=1)
+  SET_ROWS(type_src=f32,type_dst=q2_0,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=0)
+  SET_ROWS(type_src=f32,type_dst=q2_0,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=0)
+  SET_ROWS(type_src=f32,type_dst=q2_0,type_idx=i64,ne=[192,3,7,1],nr23=[2,3],r=2,v=0)
+  SET_ROWS(type_src=f32,type_dst=q2_0,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=1)
+  SET_ROWS(type_src=f32,type_dst=q2_0,type_idx=i64,ne=[192,3,7,1],nr23=[2,3],r=2,v=1)
+  SET_ROWS(type_src=f32,type_dst=iq4_nl,type_idx=i64,ne=[256,5,1,3],nr23=[1,1],r=1,v=0)
+  SET_ROWS(type_src=f32,type_dst=iq4_nl,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=0)
+  SET_ROWS(type_src=f32,type_dst=iq4_nl,type_idx=i64,ne=[96,3,1,1],nr23=[2,3],r=2,v=0)
+  SET_ROWS(type_src=f32,type_dst=iq4_nl,type_idx=i64,ne=[256,11,1,1],nr23=[2,3],r=7,v=1)
+  SET_ROWS(type_src=f32,type_dst=iq4_nl,type_idx=i64,ne=[96,3,1,1],nr23=[2,3],r=2,v=1)
+  SET_ROWS(type_src=f32,type_dst=iq4_nl,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=0)
+  SET_ROWS(type_src=f32,type_dst=iq4_nl,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=0)
+  SET_ROWS(type_src=f32,type_dst=iq4_nl,type_idx=i64,ne=[96,3,7,1],nr23=[2,3],r=2,v=0)
+  SET_ROWS(type_src=f32,type_dst=iq4_nl,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=1)
+  SET_ROWS(type_src=f32,type_dst=iq4_nl,type_idx=i64,ne=[96,3,7,1],nr23=[2,3],r=2,v=1)
+  SET_ROWS(type_src=f16,type_dst=q8_0,type_idx=i32,ne=[64,5,2,2],nr23=[1,1],r=4,v=0)
+  SET_ROWS(type_src=f16,type_dst=q8_0,type_idx=i32,ne=[64,5,2,2],nr23=[1,1],r=4,v=1)
+  SET_ROWS(type_src=f16,type_dst=q8_0,type_idx=i32,ne=[128,5,2,2],nr23=[1,1],r=4,v=0)
+  SET_ROWS(type_src=f16,type_dst=q8_0,type_idx=i32,ne=[128,5,2,2],nr23=[1,1],r=4,v=1)
+  SET_ROWS(type_src=f16,type_dst=q8_0,type_idx=i32,ne=[256,5,2,2],nr23=[1,1],r=4,v=0)
+  SET_ROWS(type_src=f16,type_dst=q8_0,type_idx=i32,ne=[256,5,2,2],nr23=[1,1],r=4,v=1)
+  SET_ROWS(type_src=f16,type_dst=q8_0,type_idx=i64,ne=[64,5,2,2],nr23=[1,1],r=4,v=0)
+  SET_ROWS(type_src=f16,type_dst=q8_0,type_idx=i64,ne=[64,5,2,2],nr23=[1,1],r=4,v=1)
+  SET_ROWS(type_src=f16,type_dst=q8_0,type_idx=i64,ne=[128,5,2,2],nr23=[1,1],r=4,v=0)
+  SET_ROWS(type_src=f16,type_dst=q8_0,type_idx=i64,ne=[128,5,2,2],nr23=[1,1],r=4,v=1)
+  SET_ROWS(type_src=f16,type_dst=q8_0,type_idx=i64,ne=[256,5,2,2],nr23=[1,1],r=4,v=0)
+  SET_ROWS(type_src=f16,type_dst=q8_0,type_idx=i64,ne=[256,5,2,2],nr23=[1,1],r=4,v=1)
+  Backend Vulkan0: FAIL
+Backend 2/2: CPU
+  Skipping
+1/2 backends passed
+FAIL

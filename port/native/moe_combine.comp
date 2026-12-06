@@ -1,0 +1,32 @@
+#version 450
+// qwen4exp MoE FFN output: out[i] = sum_{s<8} y[s][i] + sigmoid(logits[p4]) * y[8][i]   (y = down projections of the 8 routed slots (router weights already folded in) and the shared expert;
+//   logits[p4] = the shared-expert gate logit, row 256 of the router GEMV).
+//   P0 = float y[9][2048] (read), P1 = float logits (read), P2 = float out[2048] (write), P3 unused.  p4 = index of the shared gate logit (256).  Launch: 32 workgroups of 64 threads.
+#extension GL_EXT_buffer_reference : require
+#extension GL_EXT_buffer_reference2 : require
+#extension GL_KHR_shader_subgroup_basic : require
+layout(buffer_reference, std430, buffer_reference_align = 4) readonly buffer KB0 { float y[]; };
+layout(buffer_reference, std430, buffer_reference_align = 4) readonly buffer KB1 { float lg[]; };
+layout(buffer_reference, std430, buffer_reference_align = 4) writeonly buffer KB2 { float o[]; };
+layout(buffer_reference, std430, buffer_reference_align = 16) buffer KB3 { vec4 u[]; };
+layout(push_constant) uniform PC {
+    KB0 P0;
+    KB1 P1;
+    KB2 P2;
+    KB3 P3;
+    int p4;
+    int p5;
+    int p6;
+    int p7;
+    int p8;
+    float p9;
+} pc;
+layout(local_size_x = 64) in;
+// q8b_shared 0
+void main() {
+    uint i = gl_GlobalInvocationID.x;
+    if (i >= 2048u) return;
+    float a = 0.0;
+    for (uint s = 0u; s < 8u; s++) a += pc.P0.y[s * 2048u + i];
+    pc.P2.o[i] = a + pc.P0.y[8u * 2048u + i] / (1.0 + exp(-pc.P1.lg[uint(pc.p4)]));
+}

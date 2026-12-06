@@ -1,0 +1,35 @@
+#version 450
+// qwen4exp MoE FFN activation between the gate/up and down GEMVs: hh[s][i] = w[s] * silu(gate[s][i]) * up[s][i] for the 8 routed slots (down is linear, so the router weight
+// can be folded in here), and slot 8 = the shared expert: silu(sg[i]) * su[i] (weight 1; its sigmoid gate is applied in moe_combine).
+//   P0 = float gu[2][8][512] (read; gate slots then up slots, the fused gate+up dispatch), P1 = float w[8] (read), P2 = float sgu[1024] (read; shared gate 512 | shared up 512),
+//   P3 = float hh[9][512] (write).  Launch: 72 workgroups of 64 threads (9 x 512 elements).
+#extension GL_EXT_buffer_reference : require
+#extension GL_EXT_buffer_reference2 : require
+#extension GL_KHR_shader_subgroup_basic : require
+layout(buffer_reference, std430, buffer_reference_align = 4) readonly buffer KB0 { float gu[]; };
+layout(buffer_reference, std430, buffer_reference_align = 4) readonly buffer KB1 { float w[]; };
+layout(buffer_reference, std430, buffer_reference_align = 4) readonly buffer KB2 { float sgu[]; };
+layout(buffer_reference, std430, buffer_reference_align = 4) writeonly buffer KB3 { float hh[]; };
+layout(push_constant) uniform PC {
+    KB0 P0;
+    KB1 P1;
+    KB2 P2;
+    KB3 P3;
+    int p4;
+    int p5;
+    int p6;
+    int p7;
+    int p8;
+    float p9;
+} pc;
+layout(local_size_x = 64) in;
+// q8b_shared 0
+void main() {
+    uint i = gl_GlobalInvocationID.x;
+    if (i >= 4608u) return;
+    uint s = i >> 9, j = i & 511u;
+    float g, u, w = 1.0;
+    if (s < 8u) { g = pc.P0.gu[i]; u = pc.P0.gu[4096u + i]; w = pc.P1.w[s]; }
+    else { g = pc.P2.sgu[j]; u = pc.P2.sgu[512u + j]; }
+    pc.P3.hh[i] = w * (g / (1.0 + exp(-g))) * u;
+}

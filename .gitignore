@@ -3,3 +3,6 @@ build*/
 models/
 logs/raw-big/
 *.pyc
+run/
+logs/correct/*.lg
+logs/correct/*.bin

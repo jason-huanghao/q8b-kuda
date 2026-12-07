@@ -1,0 +1,10 @@
+corpus zh     205118 tokens, weight 1.0
+corpus en     451908 tokens, weight 1.0
+corpus c     1760530 tokens, weight 0.4
+corpus py    1210120 tokens, weight 0.3
+corpus misc  1094352 tokens, weight 0.3
+draft vocabulary: 86240 of 248320 tokens (34.7 %) -> moe/engine/draft-vocab.bin
+coverage  98.96 % of 1536 ids in logs/moe/mtp/q4e-40l-s24.log
+coverage  99.41 % of 1024 ids in logs/moe/mtp/q4e-16l-catchup-new.log
+coverage  97.78 % of 3148 ids in moe/quality/prompts/mtp-prompts-long.ids
+coverage  98.65 % of 148 ids in moe/quality/prompts/mtp-prompts.ids

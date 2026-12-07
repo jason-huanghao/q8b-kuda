@@ -488,3 +488,17 @@ Full 40 layers + MTP (logs/moe/quality/q4e-vs-exact-s27.log, same command as ste
 | 3000 tokens | 53.2 | 3.42 (7.40) | 12.87 | 14.53 | 55/74 (55/74) | identical |
 | all 4 | | | 13.52 | 15.51 (x1.147) | 78.2 % (78.8 %) | |
 Time to first generated token with MTP for the 3000-token prompt: 56.4 s prefill + 3.4 s catch-up (step 26: 56.8 + 7.4 s). Acceptance moved by one draft on one prompt (code); decode rates are within run-to-run noise of step 26. Lowest MemAvailable 3.50 GiB. GPU-memory leak after the full run: Unevictable 0.60 -> 4.37 GiB (reboot needed).
+
+### MoE step 28: MTP draft head over a token subset (2026-12-07)
+The draft's lm_head (248320 x 2048 Q8_0, 9.2 ms of the 13-14 ms draft) now covers only a fixed subset of 86240 tokens (34.7 %): `q4e --draft-vocab moe/engine/draft-vocab.bin` loads a copy of their lm_head rows (179 MiB device memory) and takes the argmax over them; the draft confidence is the softmax over the subset. The target's lm_head is untouched, so every emitted token is still the target's; only drafts of tokens outside the subset are lost.
+Subset (moe/tools/draft_vocab.py, local files only, log logs/moe/mtp/draft-vocab-gen.log): the 16384 most frequent tokens of a local corpus (Chinese UI strings from the zh_CN/zh_TW .mo files, llama.cpp Markdown/C++/JS/shell/JSON, Python stdlib; tokenized with llama-tokenize, vocab only) + pure-ASCII tokens with id < 50000 + ASCII/CJK tokens with id < 131072 + other Latin/symbol tokens with id < 20000 + all special tokens, padded to a multiple of 32. Coverage of earlier model output: 98.96 % (full-model generations of step 24), 99.41 % (16-layer), prompts 97.78 / 98.65 %. Frequency-only subsets of the small corpus were worse (32768 tokens: 92.7 %), so were id-prefix subsets (32768: 80-85 %, the Chinese words sit at ids 96k-131k).
+16 layers + MTP (logs/moe/mtp/q4e-16l-dv.log vs q4e-16l-catchup-new.log): draft 12.3-13.3 -> 6.3-7.3 ms; 4-prompt MTP total 25.95 -> 29.65 tok/s; ids identical.
+Full 40 layers + MTP (logs/moe/quality/q4e-vs-exact-s28.log, same command as step 27 + `--draft-vocab`, gate sweep Q4E_PMIN_LIST=0.5,0.6,0.7): KLD vs exact unchanged at every printed digit (decode 0.007264 / 98.039 %, batched prefill 0.018443 / 95.686 %).
+| prompt | plain tok/s | MTP tok/s (step 27) | accepted / drafts (step 27) | draft ms (step 27) | ids |
+|---|---|---|---|---|---|
+| agent (60) | 13.76 | 16.75 (15.51) | 56/72 (56/72) | 7.5 (13-14) | identical |
+| zh (37) | 13.69 | 16.77 (15.65) | 55/73 (55/74) | 7.5 | identical |
+| code (51) | 13.50 | 17.84 (16.46) | 61/67 (60/69) | 7.8 | identical |
+| 3000 tokens | 13.03 | 15.41 (14.53) | 55/74 (55/74) | 8.0 | identical |
+| all 4 | 13.49 | 16.65 (15.51), x1.234 (x1.147) | 79.4 % (78.2 %) | | |
+Gate: pmin 0.5 16.65, 0.6 16.61, 0.7 16.40 tok/s, so the default stays 0.5 (ids identical at all three). No draft was lost to the subset on these prompts (accepted counts equal or higher). Lowest MemAvailable 3.24 GiB (step 27: 3.50; the subset head adds 0.18 GiB). This full run did not leak GPU memory (Unevictable 0.60 -> 0.16 GiB), unlike most earlier full runs.

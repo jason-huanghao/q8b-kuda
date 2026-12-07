@@ -350,7 +350,9 @@ static void gemv2x(CUdeviceptr w,CUdeviceptr x,CUdeviceptr y,int rows,int K,int 
   LAUNCH(F_v2,(rows+15)/16,128,&w,&x,&y,&rows,&K); }
 static void gemv2(CUdeviceptr w,CUdeviceptr x,CUdeviceptr y,int rows,int K){ gemv2x(w,x,y,rows,K,0); }
 static void vbind(int b){ bind(b); dY=bY+(size_t)b*V_YS*4; dLI=bLI+(size_t)b*V_LIS*4; }   /* token b of a verify pair: GEMV outputs packed at stride rows */
-static void argmax_dev(CUdeviceptr lg,CUdeviceptr part,CUdeviceptr arg){ int n=248320,z=0,per=AM_PER,one=1,G=(n+AM_PER-1)/AM_PER; float zf=0; CUdeviceptr nul=dPAD;
+static void argmax_n(CUdeviceptr lg,CUdeviceptr part,CUdeviceptr arg,int n);
+static void argmax_dev(CUdeviceptr lg,CUdeviceptr part,CUdeviceptr arg){ argmax_n(lg,part,arg,248320); }
+static void argmax_n(CUdeviceptr lg,CUdeviceptr part,CUdeviceptr arg,int n){ int z=0,per=AM_PER,one=1,G=(n+AM_PER-1)/AM_PER; float zf=0; CUdeviceptr nul=dPAD;
   LAUNCH(F_argmax,G,64,&lg,&part,&arg,&nul,&n,&z,&per,&z,&z,&zf); LAUNCH(F_argmax,1,64,&lg,&part,&arg,&nul,&G,&one,&per,&z,&z,&zf); }
 static int GM2_OFF,GD2_OFF; static CUfunction F_gate_mix2,F_gdn_delta2;
 static void hc_mix2(const HCW*h,int head){ int e=E,hc=HC,z=0,rows=head?256:260,K=HC*E; float sc=1.0f/HC; V_LIS=rows;
@@ -419,6 +421,16 @@ static void step2(int t,int pos,int*out){
 static void load_mtp(void){ load_layer(ML,0); w_eh=up_q8_1(tgetf(ML,"nextn.eh_proj.weight"));
   MTP_EN=malloc(E*4); memcpy(MTP_EN,tdata(tgetf(ML,"nextn.enorm.weight")),E*4); MTP_HN=malloc(HC*E*4); memcpy(MTP_HN,tdata(tgetf(ML,"nextn.hnorm.weight")),HC*E*4);
   MTPH.norm=up_f32(tgetf(ML,"nextn.hc_head_norm.weight")); MTPH.wdi=up_q8_1(tgetf(ML,"nextn.hc_head_down.weight")); MTPH.wup=up_q8_1(tgetf(ML,"nextn.hc_head_up.weight")); dEH=dalloc((size_t)HC*2*E*4); }
+/* --draft-vocab FILE (step 28): the draft head computes logits only for the tokens set in FILE (bitmap of n_vocab bits, moe/tools/draft_vocab.py),
+ * from a copy of their lm_head rows (w_lmd, DV_N rows; DV_N % 32 == 0).  The draft is the argmax over that subset (DV_IDS maps back), its confidence the
+ * softmax over the subset.  The target's lm_head stays full, so the output is unchanged; only drafts of tokens outside the set are lost. */
+static CUdeviceptr w_lmd; static int*DV_IDS,DV_N; static const char*DVFILE;
+static void load_draft_vocab(void){ FILE*f=fopen(DVFILE,"rb"); if(!f){ perror(DVFILE); exit(2);} static uint8_t bm[(248320+7)/8]; if(fread(bm,1,sizeof bm,f)!=sizeof bm||fgetc(f)!=EOF){ fprintf(stderr,"%s: not a %d-bit draft vocabulary\n",DVFILE,248320); exit(2);} fclose(f);
+  DV_IDS=malloc(248320*4); for(int i=0;i<248320;i++) if(bm[i>>3]>>(i&7)&1) DV_IDS[DV_N++]=i; if(DV_N%32||!DV_N){ fprintf(stderr,"%s: %d tokens, need a multiple of 32\n",DVFILE,DV_N); exit(2);}
+  const TI*t=tget("output.weight"); const size_t RB=(size_t)E/32*34; if(t->type!=8||tbytes(t)!=RB*248320){ fprintf(stderr,"output.weight: not Q8_0 %d x 248320\n",E); exit(2);}
+  w_lmd=dalloc(RB*DV_N); const int CR=4096; uint8_t*raw=malloc(RB*CR),*tmp=malloc(RB*CR);
+  for(int r0=0;r0<DV_N;r0+=CR){ int nr=DV_N-r0<CR?DV_N-r0:CR; for(int r=0;r<nr;r++) memcpy(raw+RB*r,tdata(t)+RB*DV_IDS[r0+r],RB); q8_0_repack_units(tmp,raw,RB*nr/272); CHECK(kuMemcpyHtoD(w_lmd+RB*r0,tmp,RB*nr)); }
+  free(raw); free(tmp); printf("draft vocabulary %s: %d of 248320 tokens, draft lm_head %.0f MiB\n",DVFILE,DV_N,RB*DV_N/1048576.0); }
 /* MTP block at position pos on (token tok, target residual h of the previous position; h = NULL -> zeros, as llama.cpp for position 0).
  * Writes the block's KV cell pos; with want, returns the greedy draft token (the block's own hc head, then the shared lm_head). Uses bind slot 2. */
 static int mtp_step(int tok,const float*h,int pos,int want){
@@ -430,7 +442,8 @@ static int mtp_step(int tok,const float*h,int pos,int want){
   gemv2(w_eh,dEH,dX,E,2*E); gemv2(w_eh,dEH+(size_t)2*2*E*4,dX+(size_t)2*E*4,E,2*E);
   run_layer(ML,pos);
   if(!want) return -1;
-  hc_mix(&MTPH,1); gemv_q8(w_lm,dMIX,dLOG,248320,E); argmax_dev(dLOG,dPART,dARG); CHECK(kuCtxSynchronize()); int r2[2]; CHECK(kuMemcpyDtoH(r2,dARG,8)); memcpy(&MTP_P,&r2[1],4); return r2[0]; }
+  hc_mix(&MTPH,1); if(DV_N){ gemv_q8(w_lmd,dMIX,dLOG,DV_N,E); argmax_n(dLOG,dPART,dARG,DV_N); } else { gemv_q8(w_lm,dMIX,dLOG,248320,E); argmax_dev(dLOG,dPART,dARG); }
+  CHECK(kuCtxSynchronize()); int r2[2]; CHECK(kuMemcpyDtoH(r2,dARG,8)); memcpy(&MTP_P,&r2[1],4); return DV_N?DV_IDS[r2[0]]:r2[0]; }
 /* MTP catch-up over the prompt, batched: cells 0..nprompt-1 of the MTP block from (TOKS[q], h_{q-1}) as mtp_step builds them, eh_proj as an int8 GEMM over
  * all streams, then the block through the batched layer path (int8 activations, like the prefill; only the block's KV cells and so the drafts depend on it,
  * the emitted tokens stay those of plain decode).  Chunks of BMAX/2 tokens (bGT holds the inputs, dXQ their quantized form).  Q4E_MTPCU_OLD=1: per token. */
@@ -545,10 +558,10 @@ static void*rdfile(const char*dir,const char*name,size_t*n){ char p[512]; snprin
 int main(int argc,char**argv){
   if(argc<4){ fprintf(stderr,"usage: q4e MODEL IMAGE --ids a,b,c [--gen N] [--layers NL] [--check DIR] [--stream-from L] [--cap-gb G]\n"); return 2; }
   int ntok=0,gen=0; const char*KLDFILES[8]; int NKLD=0,KLDCH=0,BBENCH=0,KBENCH=0,KLDBOTH=0,KLDV2=0; const char*PROMPTS=0; for(int i=3;i<argc;i++){ if(!strcmp(argv[i],"--ids")){ char*s=strdup(argv[++i]); for(char*t=strtok(s,",");t;t=strtok(0,",")) TOKS[ntok++]=atoi(t); } else if(!strcmp(argv[i],"--gen")) gen=atoi(argv[++i]); else if(!strcmp(argv[i],"--layers")) NLAYERS=atoi(argv[++i]);
-    else if(!strcmp(argv[i],"--check")) CHECKDIR=argv[++i]; else if(!strcmp(argv[i],"--ctx")){ MAXCTX=atoi(argv[++i]); if(MAXCTX<64||MAXCTX>CTX_LIMIT){ fprintf(stderr,"--ctx 64..%d\n",CTX_LIMIT); exit(2);} } else if(!strcmp(argv[i],"--stream-from")) STREAM_FROM=atoi(argv[++i]); else if(!strcmp(argv[i],"--nobatch")) NOBATCH=1; else if(!strcmp(argv[i],"--nogroup")) NOGROUP=1; else if(!strcmp(argv[i],"--cmp")) CMPL=atoi(argv[++i]); else if(!strcmp(argv[i],"--bbench")) BBENCH=1; else if(!strcmp(argv[i],"--kbench")) KBENCH=atoi(argv[++i])+1; else if(!strcmp(argv[i],"--kld-both")) KLDBOTH=1; else if(!strcmp(argv[i],"--mtp")) MTP_ON=1; else if(!strcmp(argv[i],"--prompts")) PROMPTS=argv[++i]; else if(!strcmp(argv[i],"--kld-v2")) KLDV2=1; else if(!strcmp(argv[i],"--kld")&&NKLD<8) KLDFILES[NKLD++]=argv[++i]; else if(!strcmp(argv[i],"--kld-chunks")) KLDCH=atoi(argv[++i]); else if(!strcmp(argv[i],"--cap-gb")) CAPBYTES=(size_t)(atof(argv[++i])*1024*1024*1024); }
+    else if(!strcmp(argv[i],"--check")) CHECKDIR=argv[++i]; else if(!strcmp(argv[i],"--ctx")){ MAXCTX=atoi(argv[++i]); if(MAXCTX<64||MAXCTX>CTX_LIMIT){ fprintf(stderr,"--ctx 64..%d\n",CTX_LIMIT); exit(2);} } else if(!strcmp(argv[i],"--stream-from")) STREAM_FROM=atoi(argv[++i]); else if(!strcmp(argv[i],"--nobatch")) NOBATCH=1; else if(!strcmp(argv[i],"--nogroup")) NOGROUP=1; else if(!strcmp(argv[i],"--cmp")) CMPL=atoi(argv[++i]); else if(!strcmp(argv[i],"--bbench")) BBENCH=1; else if(!strcmp(argv[i],"--kbench")) KBENCH=atoi(argv[++i])+1; else if(!strcmp(argv[i],"--kld-both")) KLDBOTH=1; else if(!strcmp(argv[i],"--mtp")) MTP_ON=1; else if(!strcmp(argv[i],"--draft-vocab")) DVFILE=argv[++i]; else if(!strcmp(argv[i],"--prompts")) PROMPTS=argv[++i]; else if(!strcmp(argv[i],"--kld-v2")) KLDV2=1; else if(!strcmp(argv[i],"--kld")&&NKLD<8) KLDFILES[NKLD++]=argv[++i]; else if(!strcmp(argv[i],"--kld-chunks")) KLDCH=atoi(argv[++i]); else if(!strcmp(argv[i],"--cap-gb")) CAPBYTES=(size_t)(atof(argv[++i])*1024*1024*1024); }
   double t0=now(); gguf_open(argv[1]);
   V2_OFF=getenv("Q4E_NOV2")!=0; OLDATT=getenv("Q4E_OLDATT")!=0; PERTOK=getenv("Q4E_PERTOK")!=0; if(getenv("Q4E_GNT")) GNT=atoi(getenv("Q4E_GNT")); if(getenv("Q4E_GRPW")) GRPW=atoi(getenv("Q4E_GRPW")); if(getenv("Q4E_GTH")) GTH=atoi(getenv("Q4E_GTH")); if(getenv("Q4E_GEMM_SWAP")) GEMM_SWAP=atoi(getenv("Q4E_GEMM_SWAP")); if(getenv("Q4E_BMAX")) BMAX=atoi(getenv("Q4E_BMAX")); if(BMAX<16) BMAX=16; if(BMAX>1024) BMAX=1024; ATTCHK=getenv("Q4E_ATTCHK")!=0; if(getenv("Q4E_ATT_NCH")) ATT_NCH=atoi(getenv("Q4E_ATT_NCH")); if(ATT_NCH<1||ATT_NCH>64) ATT_NCH=32; OVL_ON=getenv("Q4E_OVERLAP")!=0; PAIR_OFF=getenv("Q4E_PAIR")==0; GM2_OFF=getenv("Q4E_NOGM2")!=0; GD2_OFF=getenv("Q4E_NOGD2")!=0; if(getenv("Q4E_PMIN")) PMIN=atof(getenv("Q4E_PMIN"));   /* tok2 expert kernels: bit-identical but not faster (step 24), off by default */ if(getenv("Q4E_PGU_RPW")) P_GU_RPW=atoi(getenv("Q4E_PGU_RPW")); if(getenv("Q4E_PDN_RPW")) P_DN_RPW=atoi(getenv("Q4E_PDN_RPW")); if(getenv("Q4E_DN_RPW")) MOE_DN_RPW=atoi(getenv("Q4E_DN_RPW")); if(getenv("Q4E_DN_TH")) MOE_DN_TH=atoi(getenv("Q4E_DN_TH"));
-  { char*e=getenv("Q4E_MEMFLOOR_GB"); if(e) MEMFLOOR_KB=(long)(atof(e)*1048576); double need=CAPBYTES/1073741824.0; if(need>21.8) need=21.8; double nl=1.4+0.52*NLAYERS; /* measured: 8 layers 4.85, 16 layers 8.87, 40 layers 21.6 GiB */ if(nl<need) need=nl; if(MTP_ON) need+=0.95; /* blk.40: Q8_0 experts 0.86 GiB + dense */ need+=(NLAYERS/4+MTP_ON)*(double)(MAXCTX-2048)*4352/1073741824.0; need+=(BMAX-64)*0.40/1024.0; /* batch buffers about 0.4 MB per token */ /* QSA KV cache + rope table beyond the 2048 the measurements had */ double mg=getenv("Q4E_MARGIN_GB")?atof(getenv("Q4E_MARGIN_GB")):3.0; mem_guard_start(need,mg); } TEMB=tget("token_embd.weight"); PLE_TBL=tget("per_layer_token_embd.weight");
+  { char*e=getenv("Q4E_MEMFLOOR_GB"); if(e) MEMFLOOR_KB=(long)(atof(e)*1048576); double need=CAPBYTES/1073741824.0; if(need>21.8) need=21.8; double nl=1.4+0.52*NLAYERS; /* measured: 8 layers 4.85, 16 layers 8.87, 40 layers 21.6 GiB */ if(nl<need) need=nl; if(MTP_ON) need+=0.95+(DVFILE?0.19:0); /* + draft lm_head copy, 86240 rows 0.17 GiB */ /* blk.40: Q8_0 experts 0.86 GiB + dense */ need+=(NLAYERS/4+MTP_ON)*(double)(MAXCTX-2048)*4352/1073741824.0; need+=(BMAX-64)*0.40/1024.0; /* batch buffers about 0.4 MB per token */ /* QSA KV cache + rope table beyond the 2048 the measurements had */ double mg=getenv("Q4E_MARGIN_GB")?atof(getenv("Q4E_MARGIN_GB")):3.0; mem_guard_start(need,mg); } TEMB=tget("token_embd.weight"); PLE_TBL=tget("per_layer_token_embd.weight");
   CHECK(kuInit(0)); CUdevice dev; CHECK(kuDeviceGet(&dev,0)); CUcontext ctx; CHECK(kuCtxCreate(&ctx,0,dev)); CHECK(kuModuleLoad(&MOD,argv[2]));
   #define GF(var,name) CHECK(kuModuleGetFunction(&var,MOD,name))
   GF(F_norm,"hc_norm"); GF(F_gemv_tk,"q8_0p_gemv_tk"); GF(F_gate_mix,"hc_gate_mix"); GF(F_combine,"hc_combine"); GF(F_q8,"q8_0p_gemv"); GF(F_q8s2,"q8_0p_gemv_s2"); GF(F_gdn_pre,"gdn_pre"); GF(F_gdn_delta,"gdn_delta"); GF(F_gdn_post,"gdn_post");
@@ -571,7 +584,7 @@ int main(int argc,char**argv){
     if(!stream&&STREAM_FROM==NLAY&&DEVBYTES+need+(size_t)(NLAYERS-L)*60000000ul>CAPBYTES) stream=1;
     load_layer(L,stream); if(!stream) layer_io(L,1); if(L%8==7||L==NLAYERS-1) printf("loaded layer %d, device %.2f GiB, %.1f s\n",L,DEVBYTES/1073741824.0,now()-t0); fflush(stdout); }
   LOAD_AT=NLAYERS; pthread_join(rat,0);
-  if(MTP_ON){ load_mtp(); printf("loaded MTP block (blk.%d), device %.2f GiB\n",ML,DEVBYTES/1073741824.0); }
+  if(MTP_ON){ load_mtp(); if(DVFILE) load_draft_vocab(); printf("loaded MTP block (blk.%d), device %.2f GiB\n",ML,DEVBYTES/1073741824.0); }
   int nstream=0; for(int L=0;L<NLAYERS;L++) nstream+=LY[L].streamed; printf("streamed expert layers: %d of %d; device bytes %.2f GiB; load %.1f s\n",nstream,NLAYERS,DEVBYTES/1073741824.0,now()-t0);
   if((MTP_ON||KLDV2)&&nstream){ fprintf(stderr,"--mtp / --kld-v2 need every expert layer resident (raise --cap-gb or use fewer --layers)\n"); return 2; }
   if(NKLD){ if(NLAYERS!=NLAY) fprintf(stderr,"WARNING: kld with %d of %d layers is meaningless except as a smoke test\n",NLAYERS,NLAY); int nb0=NOBATCH; int*toks0=malloc(sizeof TOKS); memcpy(toks0,TOKS,sizeof TOKS);

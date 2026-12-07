@@ -5,7 +5,7 @@
 # Configs come from the env used for the build ("R TH": Q4MCFG/Q5MCFG gate+up bp4, Q4DCFG/Q5DCFG down bp2, Q6MCFG; defaults as in build-vk-ops-turnip.sh).
 set -uo pipefail; cd ~/q8b-kuda/build-llm-vk
 N=${1:-3000}; I=../build-vk-turnip/ops_vkk.q8b; c4=(${Q4MCFG:-8 64}); c5=(${Q5MCFG:-8 64}); d4=(${Q4DCFG:-8 128}); d5=(${Q5DCFG:-8 128}); c6=(${Q6MCFG:-8 128})
-run(){ local name=$1; shift; out=$("$@" 2>&1); us=$(echo "$out" | grep -a "PROF kernel" | sed 's/.*avg= *\([0-9.]*\) us.*/\1/'); mb=$(echo "$out" | grep -a "bytes read" | awk '{print $5}')
+run(){ local name=$1; shift; out=$(bash ../scripts/gpu-run.sh -n 3 -- "$@" 2>&1); us=$(echo "$out" | grep -a "PROF kernel" | sed 's/.*avg= *\([0-9.]*\) us.*/\1/'); mb=$(echo "$out" | grep -a "bytes read" | awk '{print $5}')
   echo "$name: $(echo "$out" | grep -ao 'PASS\|FAIL' | head -1) ${us} us  $(python3 -c "print('%.1f GB/s'%($mb/$us*1000))" 2>/dev/null || echo '? GB/s')"; }
 export KUDA_VK_PROF=1
 run "q4 gate+up" env Q4K_BP=4 ./q4kmoe_test $I 512 2048 32 8 1 $N ${c4[0]} ${c4[1]} 1

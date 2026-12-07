@@ -42,7 +42,7 @@ int main(int argc,char**argv){
   double wlo=0,rlo_m=0,wao=0,rao_m=0,llo_d=0,lao_d=0; float*lo=malloc(E*4),*ao=malloc(4096*4);
   for(int t=0;t<nt;t++){
     CHECK(kuMemcpyHtoD(dx,hm+(size_t)t*E,E*4));
-    CHECK(kuLaunchKernel(fg,(R1+31)/32,1,1,128,1,1,0,NULL,a1,NULL)); CHECK(kuLaunchKernel(fp,65,1,1,64,1,1,0,NULL,a2,NULL)); CHECK(kuLaunchKernel(fd,512,1,1,64,1,1,0,NULL,a3,NULL));
+    CHECK(kuLaunchKernel(fg,(R1+31)/32,1,1,128,1,1,0,NULL,a1,NULL)); CHECK(kuLaunchKernel(fp,65,1,1,64,1,1,0,NULL,a2,NULL)); CHECK(kuLaunchKernel(fd,128,1,1,64,1,1,0,NULL,a3,NULL));
     CHECK(kuLaunchKernel(fq,32,1,1,64,1,1,0,NULL,a4,NULL)); CHECK(kuLaunchKernel(fo,(E+31)/32,1,1,128,1,1,0,NULL,a5,NULL)); CHECK(kuCtxSynchronize());
     CHECK(kuMemcpyDtoH(lo,dlo,E*4)); CHECK(kuMemcpyDtoH(ao,dao,4096*4)); double mr;
     double m=mxd(lo,rlo+(size_t)t*E,E,&mr); if(m>wlo)wlo=m; if(mr>rlo_m)rlo_m=mr; m=mxd(ao,rao+(size_t)t*4096,4096,&mr); if(m>wao)wao=m; if(mr>rao_m)rao_m=mr;
@@ -56,6 +56,6 @@ int main(int argc,char**argv){
   enum { NC=8 }; CUdeviceptr cW[NC],cO[NC],cS[NC];
   for(int c=0;c<NC&&iters;c++){ CHECK(kuMemAlloc(&cW[c],n1+n2)); CHECK(kuMemAlloc(&cO[c],n3)); CHECK(kuMemAlloc(&cS[c],(size_t)32*128*128*4)); CHECK(kuMemcpyHtoD(cW[c],pc,n1+n2)); CHECK(kuMemcpyHtoD(cO[c],po,n3)); CHECK(kuMemcpyHtoD(cS[c],zs,(size_t)32*128*128*4)); }
   for(int i=0;i<iters;i++){ int c=i%NC; void*b1[]={&cW[c],&dx,&dy,&R1,&k1}; void*b3[]={&dy,&cS[c],&dao,&dy,&ba,&z,&z,&z,&z,&eps}; void*b5[]={&cO[c],&dfo,&dlo,&r2,&k2};
-    CHECK(kuLaunchKernel(fg,(R1+31)/32,1,1,128,1,1,0,NULL,b1,NULL)); CHECK(kuLaunchKernel(fp,65,1,1,64,1,1,0,NULL,a2,NULL)); CHECK(kuLaunchKernel(fd,512,1,1,64,1,1,0,NULL,b3,NULL));
+    CHECK(kuLaunchKernel(fg,(R1+31)/32,1,1,128,1,1,0,NULL,b1,NULL)); CHECK(kuLaunchKernel(fp,65,1,1,64,1,1,0,NULL,a2,NULL)); CHECK(kuLaunchKernel(fd,128,1,1,64,1,1,0,NULL,b3,NULL));
     CHECK(kuLaunchKernel(fq,32,1,1,64,1,1,0,NULL,a4,NULL)); CHECK(kuLaunchKernel(fo,(E+31)/32,1,1,128,1,1,0,NULL,b5,NULL)); }
   CHECK(kuCtxSynchronize()); CHECK(kuCtxDestroy(ctx)); return ok?0:1; }

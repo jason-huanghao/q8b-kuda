@@ -32,7 +32,9 @@ int main(int argc,char**argv){
   CHECK(kuMemcpyDtoH(y,dy,(size_t)rows*4));
   double maxerr=0; unsigned worst=0; for(unsigned r=0;r<rows;r++){ double e=fabs(y[r]-ref[r]); if(e>maxerr){maxerr=e;worst=r;} }
   printf("%s rows=%u K=%u: max|err|=%.3e (row %u, ref %.4f got %.4f) relative-to-max|y| %.2e -> %s\n",kn,rows,K,maxerr,worst,ref[worst],y[worst],maxerr/maxref,maxerr/maxref<1e-5?"PASS":"FAIL");
-  for(int i=0;i<iters;i++){ dw=rot[i%nrot]; CHECK(kuLaunchKernel(fn,(rows+31)/32,1,1,128,1,1,0,NULL,args,NULL)); } dw=rot[0];
+  /* env ALT=kernel: launch that kernel (same 5-arg ABI, same weights) between the timed launches, as the engine switches pipelines */
+  CUfunction fa=0; if(getenv("ALT")) CHECK(kuModuleGetFunction(&fa,mod,getenv("ALT")));
+  for(int i=0;i<iters;i++){ dw=rot[i%nrot]; CHECK(kuLaunchKernel(fn,(rows+31)/32,1,1,128,1,1,0,NULL,args,NULL)); if(fa) CHECK(kuLaunchKernel(fa,(rows+31)/32,1,1,128,1,1,0,NULL,args,NULL)); } dw=rot[0];
   CHECK(kuCtxSynchronize());
   if(getenv("NV")&&maxerr/maxref<1e-5){ int nv=atoi(getenv("NV")); CUfunction f1; CHECK(kuModuleGetFunction(&f1,mod,getenv("BASE")));
     float*xv=malloc((size_t)nv*K*4),*yv=malloc((size_t)nv*rows*4); for(size_t i=0;i<(size_t)nv*K;i++) xv[i]=i<K?x[i]:((int)(rnd()%2001)-1000)*0.001f;

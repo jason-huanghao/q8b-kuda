@@ -52,3 +52,11 @@
 2026-12-07T18:16:32Z rc=0 unevictable 0.57 -> 0.57 GiB (+0.00) : q4e ../models/Qwen4-35B-A3B-Uncensored-AD-Q4_K_M.gguf ../build-vk-turnip/ops_vkk.q8b --layers 5 --nobatch --ids
 2026-12-07T18:17:01Z rc=0 unevictable 0.59 -> 0.59 GiB (+0.00) : q4e ../models/Qwen4-35B-A3B-Uncensored-AD-Q4_K_M.gguf ../build-vk-turnip/ops_vkk.q8b --layers 16 --nobatch --ids
 2026-12-07T18:23:20Z rc=0 unevictable 0.60 -> 8.27 GiB (+7.67) : q4e ../models/Qwen4-35B-A3B-Uncensored-AD-Q4_K_M.gguf ../build-vk-turnip/ops_vkk.q8b --kld ../logs/moe/quality/kld-exact-512.bin --kld-both --ids
+2026-12-07T19:15:19Z rc=1 unevictable 1.03 -> 1.06 GiB (+0.03) : gdn_test ../build-vk-turnip/ops_vkk.q8b ../logs/moe/w-l0 ../logs/moe/ref-gdn0 ../logs/moe/gdn0-ref.f64 0 12
+2026-12-07T19:16:01Z rc=1 unevictable 1.05 -> 1.05 GiB (+0.00) : gdn_test ../build-vk-turnip/ops_vkk.q8b ../logs/moe/w-l0 ../logs/moe/ref-gdn0 ../logs/moe/gdn0-ref.f64 0 12
+2026-12-07T19:17:01Z rc=0 unevictable 1.03 -> 1.05 GiB (+0.02) : q4e ../models/Qwen4-35B-A3B-Uncensored-AD-Q4_K_M.gguf ../build-vk-turnip/ops_vkk.q8b --layers 16 --nobatch --ids
+2026-12-07T19:17:22Z rc=0 unevictable 1.07 -> 1.05 GiB (+-0.02) : q4e ../models/Qwen4-35B-A3B-Uncensored-AD-Q4_K_M.gguf ../build-vk-turnip/ops_vkk.q8b --layers 16 --nobatch --mtp
+2026-12-07T19:18:12Z rc=0 unevictable 1.06 -> 1.04 GiB (+-0.02) : q4e ../models/Qwen4-35B-A3B-Uncensored-AD-Q4_K_M.gguf ../build-vk-turnip/ops_vkk.q8b --layers 16 --nobatch --kld
+2026-12-07T19:18:38Z rc=0 unevictable 1.03 -> 1.03 GiB (+0.00) : q4e ../models/Qwen4-35B-A3B-Uncensored-AD-Q4_K_M.gguf ../build-vk-turnip/ops_vkk.q8b --layers 16 --kld-v2 --kld
+2026-12-07T19:20:10Z rc=0 unevictable 1.02 -> 1.04 GiB (+0.02) : q4e ../models/Qwen4-35B-A3B-Uncensored-AD-Q4_K_M.gguf ../build-vk-turnip/ops_vkk.q8b --layers 16 --mtp --prompts
+2026-12-07T19:23:08Z rc=0 unevictable 1.03 -> 5.83 GiB (+4.80) : q4e ../models/Qwen4-35B-A3B-Uncensored-AD-Q4_K_M.gguf ../build-vk-turnip/ops_vkk.q8b --mtp --prompts ../moe/quality/prompts/mtp-prompts.ids --gen

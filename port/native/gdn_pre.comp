@@ -3,7 +3,8 @@
 //   workgroups 0..63 (one per 128 channels; 0..15 = q heads, 16..31 = k heads, 32..63 = v heads): causal depthwise conv (4 taps: 3 saved inputs + current), silu,
 //   save the 3 newest inputs, l2-normalize q/k heads (x / sqrt(sum x^2 + p9)), write back over y[0..8191].
 //   workgroup 64: beta = sigmoid(beta_raw), g = softplus(alpha + dt) * a, written over y[p4 .. p4+63] (beta then g).
-//   P0 = float y (rw), P1 = float params (read: conv_w[8192][4], then dt[32], then a[32]), P2 = float conv_state[8192][3] (rw), P3 unused.  p4 = offset of beta_raw in y (12288), p9 = l2 eps.
+//   P0 = float y (rw), P1 = float params (read: conv_w[8192][4], then dt[32], then a[32]), P2 = float conv_state (rw), P3 unused.  p4 = offset of beta_raw in y (12288), p9 = l2 eps.
+//   p6 = offset (floats) of the conv state read, p5 = offset of the conv state written (0/0 = in place; MTP verify double-buffers it to undo a rejected token).
 //   Launch: 65 workgroups of 64 threads (one subgroup, no barriers).
 #extension GL_EXT_buffer_reference : require
 #extension GL_EXT_buffer_reference2 : require
@@ -43,9 +44,10 @@ void main() {
     float r[2];
     for (uint i = 0u; i < 2u; i++) {
         uint c = g * 128u + t + 64u * i;
-        float x = pc.P0.y[c], h0 = pc.P2.cs[c * 3u], h1 = pc.P2.cs[c * 3u + 1u], h2 = pc.P2.cs[c * 3u + 2u];
+        uint cr = uint(pc.p6) + c * 3u, cw = uint(pc.p5) + c * 3u;
+        float x = pc.P0.y[c], h0 = pc.P2.cs[cr], h1 = pc.P2.cs[cr + 1u], h2 = pc.P2.cs[cr + 2u];
         float a = h0 * pc.P1.p[c * 4u] + h1 * pc.P1.p[c * 4u + 1u] + h2 * pc.P1.p[c * 4u + 2u] + x * pc.P1.p[c * 4u + 3u];
-        pc.P2.cs[c * 3u] = h1; pc.P2.cs[c * 3u + 1u] = h2; pc.P2.cs[c * 3u + 2u] = x;
+        pc.P2.cs[cw] = h1; pc.P2.cs[cw + 1u] = h2; pc.P2.cs[cw + 2u] = x;
         r[i] = a / (1.0 + exp(-a));
     }
     if (g < 32u) {

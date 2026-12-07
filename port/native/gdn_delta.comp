@@ -2,7 +2,7 @@
 // qwen4exp GatedDeltaNet decode, stage 2: gated delta rule on the 32 x (128 x 128) fp32 state, fused per state row j (rows are independent):
 //   M[j][:] *= exp(g);  d = (v[j] - M[j].k) * beta;  M[j][:] += d * k;  out[j] = (M[j].q) / sqrt(128).   k/q head = h % 16 (tiled), M[h][j][i] row-major (i contiguous).
 //   P0 = vec4 y (read; q at 0, k at 2048 after stage 1), P1 = vec4 state[32][128][128] (rw), P2 = float out[32][128] (write), P3 = the SAME address as P0 viewed as float (v at 4096, beta/g at p4).
-//   p4 = offset of beta in y (12288).  Launch: 512/GD_R workgroups x 64 threads; 8 lanes per row (4 vec4 each), each 8-lane group GD_R rows (more loads in flight),
+//   p4 = offset of beta in y (12288).  p6 = offset (vec4) of the state read, p5 = offset of the state written (0/0 = in place; MTP verify double-buffers it).  Launch: 512/GD_R workgroups x 64 threads; 8 lanes per row (4 vec4 each), each 8-lane group GD_R rows (more loads in flight),
 //   8*GD_R rows per workgroup, shuffle reductions inside the subgroup.
 #extension GL_EXT_buffer_reference : require
 #extension GL_EXT_buffer_reference2 : require
@@ -40,11 +40,11 @@ void main() {
     for (uint t = 0u; t < GD_R; t++) {                       // issue all state loads first
         uint j = ((wg + t) & 15u) * 8u + r; js[t] = j;
         uint sb = (h * 128u + j) * 32u + l; sbs[t] = sb;
-        m[t][0] = pc.P1.st[sb]; m[t][1] = pc.P1.st[sb + 8u]; m[t][2] = pc.P1.st[sb + 16u]; m[t][3] = pc.P1.st[sb + 24u];
+        uint sr = sb + uint(pc.p6); m[t][0] = pc.P1.st[sr]; m[t][1] = pc.P1.st[sr + 8u]; m[t][2] = pc.P1.st[sr + 16u]; m[t][3] = pc.P1.st[sr + 24u];
     }
     vec4 q0 = pc.P0.y4[qb], q1 = pc.P0.y4[qb + 8u], q2 = pc.P0.y4[qb + 16u], q3 = pc.P0.y4[qb + 24u];
     for (uint t = 0u; t < GD_R; t++) {
-        uint j = js[t], sb = sbs[t];
+        uint j = js[t], sb = sbs[t] + uint(pc.p5);
         float v = pc.P3.yf[4096u + h * 128u + j];
         vec4 m0 = m[t][0] * dec, m1 = m[t][1] * dec, m2 = m[t][2] * dec, m3 = m[t][3] * dec;
         float kd = dot(m0, k0) + dot(m1, k1) + dot(m2, k2) + dot(m3, k3);

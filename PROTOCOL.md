@@ -41,3 +41,11 @@ The user will use the engine as a daily agent, so no speed change may noticeably
   If the current committed engine fails it, that is reported to the user before any further speed work (llama.cpp itself quantizes activations, so part of a difference can be on its side; the fp64 per-kernel references decide which).
 - Relative gate for every optimization commit: mean KLD <= 1.10 x baseline + 0.0005 and same top-1 >= baseline - 0.5 pt on both paths; otherwise the change is not committed.
 - Speculative decoding (MTP) must be lossless w.r.t. the engine's own greedy output: only drafts equal to the verifier's argmax are accepted; checked by comparing generated ids with and without MTP (the verifier runs the batched path, so its numerics are gated by the batched-path numbers above).
+
+### Amendment 2026-12-07 (approved by the user; written AFTER seeing RESULTS.md step 18, so not pre-registered)
+Replaces the absolute gate above. The llama.cpp-based limits were tighter than llama.cpp's own distance from near-exact arithmetic (step 17).
+- Reference: the exact F16 logits (logs/moe/quality/kld-exact-512.bin), same corpus and positions.
+- Absolute gate (each path): mean KLD <= 0.0183 and same top-1 >= 95.16 % (llama.cpp CPU Q4 against that reference). The PPL-ratio limit is dropped; PPL is still reported.
+- Relative gate per optimization commit: unchanged formula, baseline = step 18 (decode 0.0073 / 98.04 %, prefill 0.0180 / 95.29 %). Both gates apply.
+- MTP: the verifier keeps the decode path's fp32 activations; generated ids with MTP must equal the decode-path greedy ids (replaces "the verifier runs the batched path").
+

@@ -249,7 +249,13 @@ static void ffn_block_b(Layer*y,int L,int B){
   if(PERTOK){ for(int b=0;b<B;b++){ bind(b); LAUNCH(F_topk,1,64,&dLG,&dID,&dW,&dPAD,&ne,&nuse,&nrm,&z,&z,&sc1); } }
   else { int ls=272,is=16; LAUNCHB(F_topk,1,B,64,&bLG,&bID,&bW,&dPAD,&ne,&nuse,&nrm,&ls,&is,&sc1); }
   quant_b(bMIX,E,E,B,0,0.0f); gemm_b(y->w_gu_sh,bSGU,2*FFE,2*FFE,E,B);
-  if(!NOGROUP){
+  if(y->tgu==8){   /* MTP block (Q8_0 experts, no grouped kernel): routed experts per token with the decode kernel, the rest batched */
+    int es2q=(int)(eb2/16);
+    for(int b=0;b<B;b++){ bind(b); CUdeviceptr x=dMIX; LAUNCH(F_q8moe,(NUSED*2*FFE+15)/16,128,&gu,&dID,&x,&dGU8,&rpe1,&K1,&es1,&xs0,&ns,&mstride); }
+    { int s1=2*NUSED*FFE,s2=16,s3=2*FFE,s4=9*FFE; LAUNCHB(F_act,72,B,64,&bGU8,&bW,&bSGU,&bHH,&s1,&s2,&s3,&s4,&z,&sc1); }
+    for(int b=0;b<B;b++){ bind(b); LAUNCH(F_q8moe,(NUSED*E+15)/16,128,&dn,&dID,&dHH,&dY9,&rpe2,&K2,&es2q,&xs1,&ns,&z); }
+    quant_b(bHH+(size_t)NUSED*FFE*4,9*FFE,FFE,B,0,0.0f); gemm_b(y->w_dn_sh,bY9+(size_t)NUSED*E*4,9*E,E,FFE,B);
+  } else if(!NOGROUP){
     { int nb=B,ldi=16,bm=BMAX; float zf=0; CUdeviceptr ids=bID,lst=bLST,pad=dPAD; void*a[]={&ids,&lst,&pad,&pad,&nb,&ldi,&bm,&z,&z,&zf}; CHECK(kuLaunchKernel(F_bucket,1,1,1,256,1,1,0,NULL,a,NULL)); }
     { CUfunction f=y->tgu==12?F_mgu4:F_mgu5; int p4=FFE,p5=E,p6=es1,p7=E/256*88,p8=BMAX,p9=mstride; CUdeviceptr lst=bLST,xq=dXQ,out=bGU8; void*a[]={&gu,&lst,&xq,&out,&p4,&p5,&p6,&p7,&p8,&p9}; CHECK(kuLaunchKernel(f,2*FFE/16,256,1,64,1,1,0,NULL,a,NULL)); }
     if(PERTOK){ for(int b=0;b<B;b++){ bind(b); LAUNCH(F_act,72,64,&dGU8,&dW,&dSGU,&dHH,&z,&z,&z,&z,&z,&sc1); } }
@@ -425,6 +431,20 @@ static int mtp_step(int tok,const float*h,int pos,int want){
   run_layer(ML,pos);
   if(!want) return -1;
   hc_mix(&MTPH,1); gemv_q8(w_lm,dMIX,dLOG,248320,E); argmax_dev(dLOG,dPART,dARG); CHECK(kuCtxSynchronize()); int r2[2]; CHECK(kuMemcpyDtoH(r2,dARG,8)); memcpy(&MTP_P,&r2[1],4); return r2[0]; }
+/* MTP catch-up over the prompt, batched: cells 0..nprompt-1 of the MTP block from (TOKS[q], h_{q-1}) as mtp_step builds them, eh_proj as an int8 GEMM over
+ * all streams, then the block through the batched layer path (int8 activations, like the prefill; only the block's KV cells and so the drafts depend on it,
+ * the emitted tokens stay those of plain decode).  Chunks of BMAX/2 tokens (bGT holds the inputs, dXQ their quantized form).  Q4E_MTPCU_OLD=1: per token. */
+static void mtp_catchup_b(int nprompt,const float*HPR){
+  int CB=BMAX/2; float*xb=malloc((size_t)CB*HC*2*E*4), e[E];
+  for(int t0=0;t0<nprompt;t0+=CB){ int B=nprompt-t0<CB?nprompt-t0:CB;
+    for(int b=0;b<B;b++){ int q=t0+b; const float*h=q?HPR+(size_t)(q-1)*HC*E:0; float*x=xb+(size_t)b*HC*2*E; embed(TOKS[q],e);
+      double ss=0; for(int i=0;i<E;i++) ss+=(double)(e[i]*e[i]); float r=1.0f/sqrtf((float)(ss/E)+EPS);
+      double sh=0; if(h) for(int i=0;i<HC*E;i++) sh+=(double)(h[i]*h[i]); float rh=h?1.0f/sqrtf((float)(sh/(HC*E))+EPS):0.f;
+      for(int s=0;s<HC;s++){ float*o=x+(size_t)s*2*E; for(int i=0;i<E;i++) o[i]=e[i]*r*MTP_EN[i]; for(int i=0;i<E;i++) o[E+i]=h?h[s*E+i]*rh*MTP_HN[s*E+i]:0.f; } }
+    CHECK(kuMemcpyHtoD(bGT,xb,(size_t)B*HC*2*E*4));
+    quant_bx(bGT,2*E,2*E,B*HC,0,0.0f,dXQ); gemm_bx(w_eh,dXQ,2*E/256*88,bX,E,E,2*E,B*HC);
+    run_layer_b(ML,t0,B,t0); }
+  free(xb); }
 static void reset_state(void){ for(int L=0;L<NLAYERS;L++) if(LY[L].gdn){ CHECK(kuMemsetD8(LY[L].state,0,2*ST_N*4)); CHECK(kuMemsetD8(LY[L].conv_state,0,2*CV_N*4)); LY[L].cur=0; } memset(PLE_HIST,0,(size_t)10*8192*4); CHECK(kuCtxSynchronize()); }
 /* decode after a prefill: cur = greedy token after the prompt (positions 0..nprompt-1), HPR = target residuals of the prompt (for the MTP catch-up).
  * Plain: one step per token.  MTP (draft 1, greedy): draft d with the MTP block at n+1 on (cur, h_n); verify [cur, d] at n+1, n+2; accept if the target's
@@ -432,7 +452,7 @@ static void reset_state(void){ for(int L=0;L<NLAYERS;L++) if(LY[L].gdn){ CHECK(k
 typedef struct { int n,pos; long ndr,nac,nver,ngate,hd[10],ha[10]; double td,tv,tc,tcu,tp; } GenStat;
 static double gen_tokens(int cur,int nprompt,const float*HPR,int gen,int mtp,int*ids,GenStat*st){
   memset(st,0,sizeof *st); double tg=0; int pos=nprompt;
-  if(mtp){ double c0=now(); for(int q=0;q<nprompt;q++) mtp_step(TOKS[q],q?HPR+(size_t)(q-1)*HC*E:0,q,0); CHECK(kuCtxSynchronize()); st->tcu=now()-c0; printf("mtp catch-up over the prompt: %.3f s\n",st->tcu); }
+  if(mtp){ double c0=now(); if(getenv("Q4E_MTPCU_OLD")||NOBATCH) for(int q=0;q<nprompt;q++) mtp_step(TOKS[q],q?HPR+(size_t)(q-1)*HC*E:0,q,0); else mtp_catchup_b(nprompt,HPR); CHECK(kuCtxSynchronize()); st->tcu=now()-c0; printf("mtp catch-up over the prompt: %.3f s\n",st->tcu); }
   if(mtp&&gen){ int n=nprompt-1; static float*hp,*h2; if(!hp){ hp=malloc(HC*E*4); h2=malloc(2*HC*E*4); } memcpy(hp,HPR+(size_t)n*HC*E,HC*E*4); int g=0; double s0=now();
     while(g<gen&&n+3<MAXCTX){ double a=now(); int d=mtp_step(cur,hp,n+1,1); float pd=MTP_P; int bin=pd>=1.f?9:(int)(pd*10); st->ndr++; st->hd[bin]++; double b=now(); st->td+=b-a; TOKS[n+1]=cur;
       if(pd<PMIN){ /* low draft confidence: one plain decode step instead of the 2-token verify (the draft's KV cell n+1 is already right) */

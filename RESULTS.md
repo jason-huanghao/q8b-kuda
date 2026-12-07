@@ -474,3 +474,17 @@ Both identical to step 25 at every printed digit (the prefill-path absolute-gate
 | 3000 tokens | 52.8 (39.8) | 13.04 | 14.56 | identical |
 | all 4 | | 13.53 | 15.46 (x1.143) | |
 Decode unchanged within run-to-run noise (step 25: 13.50 / 15.55). Short prompts gain only from P2 (they fit in one pass anyway). The MTP block still catches up over the prompt one token at a time: 7.4 s for 3000 tokens (13 % on top of the 56.8 s prefill) - next target, with the dense int8 GEMM kernel itself (about 10 % of the int8-dot peak). Lowest MemAvailable 3.25 GiB. GPU-memory leak after the full run again: Unevictable 0.76 -> 4.15 GiB (reboot needed).
+
+### MoE step 27: batched MTP catch-up over the prompt (2026-12-07)
+After a prefill, the MTP block (blk.40) must fill its KV cells for every prompt position; step 26 did this one token at a time on the decode path (7.4 s for a 3000-token prompt on the full model, 13 % on top of the prefill). New `mtp_catchup_b` (moe/engine/q4e.c): the host builds the block inputs [enorm(embed(tok_q)); hnorm(h_{q-1})] for chunks of BMAX/2 = 256 positions exactly as `mtp_step` does, eh_proj runs as one int8 GEMM over all 4 streams, then the block goes through the batched layer path (`run_layer_b`). Its routed experts are Q8_0 (no grouped prefill kernel), so `ffn_block_b` runs them per token with the decode kernel `q8_0p_moe_gemv`; router, top-k, activation, combine and the shared expert are batched. Q4E_MTPCU_OLD=1 (or --nobatch) keeps the per-token catch-up.
+This changes only the MTP block's KV cells of the prompt (int8 activations, like the target prefill), so only the drafts can change; every emitted token is still the target's (verify), and the target layers' arithmetic is untouched.
+16 layers + MTP block, 4 prompts (logs/moe/mtp/q4e-16l-catchup-new.log vs -old.log): catch-up for 3000 tokens 7.26 -> 3.34 s (3.39 s on a rerun); drafts / verified / accepted counts identical to the per-token catch-up on all 4 prompts; ids identical to plain decode. Profile of the remainder: the per-token Q8_0 expert GEMVs are 1.7 s of it (a grouped Q8_0 kernel would save about 1.2 s, ~2 % of a 3000-token prefill; not done).
+Full 40 layers + MTP (logs/moe/quality/q4e-vs-exact-s27.log, same command as step 25/26): KLD vs exact unchanged at every printed digit (decode 0.007264 / 98.039 %, batched prefill 0.018443 / 95.686 %).
+| prompt | prefill tok/s | catch-up s (step 26) | plain tok/s | MTP tok/s | accepted / drafts (step 26) | ids |
+|---|---|---|---|---|---|---|
+| agent (60) | 45.6 | 0.058 (0.141) | 13.68 | 15.51 | 56/72 (56/72) | identical |
+| zh (37) | 40.9 | 0.040 (0.082) | 13.67 | 15.65 | 55/74 (55/74) | identical |
+| code (51) | 43.0 | 0.050 (0.108) | 13.90 | 16.46 | 60/69 (61/68) | identical |
+| 3000 tokens | 53.2 | 3.42 (7.40) | 12.87 | 14.53 | 55/74 (55/74) | identical |
+| all 4 | | | 13.52 | 15.51 (x1.147) | 78.2 % (78.8 %) | |
+Time to first generated token with MTP for the 3000-token prompt: 56.4 s prefill + 3.4 s catch-up (step 26: 56.8 + 7.4 s). Acceptance moved by one draft on one prompt (code); decode rates are within run-to-run noise of step 26. Lowest MemAvailable 3.50 GiB. GPU-memory leak after the full run: Unevictable 0.60 -> 4.37 GiB (reboot needed).

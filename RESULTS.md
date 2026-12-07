@@ -343,3 +343,17 @@ Full 40 layers after a reboot, same corpus and positions as steps 16-17 (765 pos
 - The llama.cpp-based rows reproduce step 16 exactly (0.0166 / 0.0206).
 - Same run: decode 12.23 tok/s (32 tokens); prefill of the 12-token prompt 29.2 tok/s (after the KLD passes, so warm); lowest MemAvailable 4.14 GiB. Generated ids are the expected counting sequence.
 - After exit MemAvailable was 24.0 GiB (26.45 before the run), Shmem 3.3 GiB: the large leak of steps 13 and 16 did not recur this time. Cause of the difference unknown.
+
+### MoE step 19: 2-vector decode GEMV, and what MTP would gain with it (2026-12-07)
+Decode profile, 16 layers, 33 steps (logs/moe/q4e-decode-prof-16l.log): 36.7 ms of kernel time per step, 21.9 tok/s wall. Dense Q8_0 GEMVs 59 % (lm_head alone 9.2 ms), routed experts 21 %, hc_gate_mix 7 %, hc down_inject 5 %. (The engine's RAM check now scales its need with --layers; it asked for the 40-layer amount before.)
+`q8_0p_gemv_v2` (gen_q8_0p.py NV=2, config `16 8 128 4 2`): weights read once for two fp32 vectors. Synthetic data, GPU timestamps, 3 repeats, clocks not pinned:
+| rows x K | 1 vector, us | 2 vectors, us | median ratio |
+|---|---|---|---|
+| 248320 x 2048 (lm_head) | 9787 / 10006 / 10420 | 12202 / 11390 / 11537 | 1.14 |
+| 12352 x 2048 | 549 / 530 / 552 | 669 / 663 / 584 | 1.22 |
+| 9216 x 2048 | 401 / 420 / 418 | 507 / 528 / 455 | 1.25 |
+| 2048 x 4096 | 233 / 216 / 209 | 284 / 263 / 251 | 1.22 |
+| 260 x 8192 (`16 4 64 4 2` vs _tk) | 90 / 109 / 89 | 153 / 164 / 132 | 1.50 |
+Both vectors are bit-identical to the 1-vector kernel (same S = 4 reduction; S = 2 is not). One earlier run of config `16 4 128 4 2` on 12352 x 2048 printed no timing; the rerun passed; cause unknown.
+Estimate of MTP (draft 1) on the 40-layer model, scaled from the profile, NOT measured end to end: step 78 ms kernel time; verify(2) 121 ms = 1.56 steps (misses the 1.4 target; routed experts and small ops assumed to cost 2x); draft about 12 ms; cycle about 137 ms for 1 + p tokens. Against 12.2 tok/s: p = 0.955 -> +17 %, p = 0.8 -> +7 %, break-even p = 0.68. The only acceptance measured is p = 0.955 on one short code prompt (66 drafts, llama.cpp); the agent and Chinese runs produced no result.
+Slower-than-bandwidth decode kernels, the alternative target: routed experts 29-34 GB/s, hc_gate_mix about 29 GB/s, against 56-58 GB/s for the large Q8_0 GEMVs.

@@ -1,6 +1,7 @@
 /* q8gemv_test: synthetic Q8_0 GEMV check + timing through the KUDA Vulkan backend.
  * usage: q8gemv_test IMAGE.q8b ROWS K [ITERS] [KERNEL]   (K % 256 == 0)
- * Random int8 weights / fp16 scales, random x; reference in double on the CPU. */
+ * Random int8 weights / fp16 scales, random x; reference in double on the CPU.
+ * env NV=n BASE=kernel1: KERNEL takes n vectors; every vector must be bit-identical to the 1-vector kernel BASE on the same x. */
 #include <kuda.h>
 #include "q8_0_repack.h"
 #include <math.h>
@@ -31,5 +32,12 @@ int main(int argc,char**argv){
   printf("%s rows=%u K=%u: max|err|=%.3e (row %u, ref %.4f got %.4f) relative-to-max|y| %.2e -> %s\n",kn,rows,K,maxerr,worst,ref[worst],y[worst],maxerr/maxref,maxerr/maxref<1e-5?"PASS":"FAIL");
   for(int i=0;i<iters;i++) CHECK(kuLaunchKernel(fn,(rows+31)/32,1,1,128,1,1,0,NULL,args,NULL));
   CHECK(kuCtxSynchronize());
+  if(getenv("NV")&&maxerr/maxref<1e-5){ int nv=atoi(getenv("NV")); CUfunction f1; CHECK(kuModuleGetFunction(&f1,mod,getenv("BASE")));
+    float*xv=malloc((size_t)nv*K*4),*yv=malloc((size_t)nv*rows*4); for(size_t i=0;i<(size_t)nv*K;i++) xv[i]=i<K?x[i]:((int)(rnd()%2001)-1000)*0.001f;
+    CHECK(kuMemFree(dx)); CHECK(kuMemFree(dy)); CHECK(kuMemAlloc(&dx,(size_t)nv*K*4)); CHECK(kuMemAlloc(&dy,(size_t)nv*rows*4)); CHECK(kuMemcpyHtoD(dx,xv,(size_t)nv*K*4));
+    CHECK(kuLaunchKernel(fn,(rows+31)/32,1,1,128,1,1,0,NULL,args,NULL)); CHECK(kuCtxSynchronize()); CHECK(kuMemcpyDtoH(yv,dy,(size_t)nv*rows*4));
+    size_t bad=0; for(int v=0;v<nv;v++){ CUdeviceptr x1=dx+(size_t)v*K*4,y1; CHECK(kuMemAlloc(&y1,(size_t)rows*4)); void*a1[]={&dw,&x1,&y1,&n,&k}; CHECK(kuLaunchKernel(f1,(rows+31)/32,1,1,128,1,1,0,NULL,a1,NULL)); CHECK(kuCtxSynchronize()); CHECK(kuMemcpyDtoH(y,y1,(size_t)rows*4));
+      for(unsigned r=0;r<rows;r++) bad+=memcmp(&y[r],&yv[(size_t)v*rows+r],4)!=0; CHECK(kuMemFree(y1)); }
+    printf("%d vectors vs %s: %zu of %zu outputs differ in bits -> %s\n",nv,getenv("BASE"),bad,(size_t)nv*rows,bad?"DIFFERENT":"IDENTICAL"); }
   printf("bytes per launch %.2f MB\n",(double)wbytes/1e6);
   CHECK(kuCtxDestroy(ctx)); return maxerr/maxref<1e-5?0:1; }

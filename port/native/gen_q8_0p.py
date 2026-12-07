@@ -1,11 +1,14 @@
 #!/usr/bin/env python3 -I
 """Native Vulkan Q8_0 GEMV on the unit-planar layout of port/q8_0_repack.h.
-usage: gen_q8_0p.py OUT.comp LG R TH     (LG in 1,2,4,8,16 lanes per row; R rows per thread; TH threads per workgroup)
+usage: gen_q8_0p.py OUT.comp LG R TH [S [NV]]   (LG in 1,2,4,8,16 lanes per row; R rows per thread; TH threads per workgroup;
+NV input vectors per launch, weights read once: x_v = x + v*K floats, y_v = y + v*rows; per vector the arithmetic is that of NV = 1)
 unit = 272 bytes = 17 x 16 B: chunk 0 = 8 fp16 scales, chunks 1..16 = 16 weights each.  Lane l of a row takes chunks l, l+LG, ... of every unit.
 Needs weight pointer 16-byte aligned, x pointer 16-byte aligned, K % 256 == 0."""
 import sys
 out, LG, R, TH = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4])
 S = int(sys.argv[5]) if len(sys.argv) > 5 else 1   # S unit-splitting segments per row (LG must be 16 when S > 1): 16*S lanes cooperate on a row
+NV = int(sys.argv[6]) if len(sys.argv) > 6 else 1
+V = [''] if NV == 1 else ['v%d' % v for v in range(NV)]   # per-vector name suffix
 assert LG in (1, 2, 4, 8, 16) and R >= 1 and S in (1, 2, 4) and (S == 1 or LG == 16) and TH % (LG * S) == 0
 CH = 16 // LG; RPW = TH // (LG * S) * R
 L = []; A = L.append
@@ -25,23 +28,29 @@ A('    uint lane = li %% %du, seg = (li / %du) %% %du, grp = li / %du;' % (LG, L
 A('    uint n = uint(pc.p3), nu = uint(pc.p4) >> 8;')
 A('    uint rb = (gl_WorkGroupID.x * %du + grp) * %du;' % (TH // (LG * S), R))
 A('    uint last = n - 1u;')
-for r in range(R): A('    uint o%d = min(rb + %du, last) * nu * 17u; float a%d = 0.0;' % (r, r, r))
+for r in range(R): A('    uint o%d = min(rb + %du, last) * nu * 17u;%s' % (r, r, ''.join(' float a%d%s = 0.0;' % (r, v) for v in V)))
 A('    for (uint u = seg; u < nu; u += %du) {' % S)
 for k in range(CH):
     A('        uint c%d = lane + %du;                       // chunk within the unit (0..15)' % (k, k * LG))
-    A('        vec4 xa%d = pc.P1.x4[u * 64u + c%d * 4u], xb%d = pc.P1.x4[u * 64u + c%d * 4u + 1u], xc%d = pc.P1.x4[u * 64u + c%d * 4u + 2u], xd%d = pc.P1.x4[u * 64u + c%d * 4u + 3u];' % ((k,) * 8))
+    for i, v in enumerate(V):
+        off = '' if i == 0 else '%du * nu * 64u + ' % i
+        A('        ' + 'vec4 ' + ', '.join('x%s%d%s = pc.P1.x4[%su * 64u + c%d * 4u%s]' % (n, k, v, off, k, '' if j == 0 else ' + %du' % j) for j, n in enumerate('abcd')) + ';')
 for r in range(R):
     A('        {   uvec4 sc = pc.P0.w[o%d + u * 17u];' % r)
     for k in range(CH):
         A('            { uvec4 q = pc.P0.w[o%d + u * 17u + 1u + c%d];' % (r, k))
         A('              uint sw = sc[c%d >> 2];' % k)          # chunk>>1 = block, block>>1 = word
         A('              float d = unpackHalf2x16(sw >> ((c%d & 2u) << 3)).x;' % k)
-        A('              a%d += d * (dot4(q.x, xa%d) + dot4(q.y, xb%d) + dot4(q.z, xc%d) + dot4(q.w, xd%d)); }' % (r, k, k, k, k))
+        for i, v in enumerate(V):
+            tail = ' }' if i == len(V) - 1 else ''
+            A('              a%d%s += d * (dot4(q.x, xa%d%s) + dot4(q.y, xb%d%s) + dot4(q.z, xc%d%s) + dot4(q.w, xd%d%s));%s' % (r, v, k, v, k, v, k, v, k, v, tail))
     A('        }')
 A('    }')
 for r in range(R):
-    for o in [LG >> k for k in range(1, LG.bit_length())] + [LG << k for k in range(S.bit_length() - 1)]: A('    a%d += subgroupShuffleXor(a%d, %du);' % (r, r, o))
+    for v in V:
+        for o in [LG >> k for k in range(1, LG.bit_length())] + [LG << k for k in range(S.bit_length() - 1)]: A('    a%d%s += subgroupShuffleXor(a%d%s, %du);' % (r, v, r, v, o))
 A('    if (lane == 0u && seg == 0u) {')
-for r in range(R): A('        if (rb + %du < n) pc.P2.y[rb + %du] = a%d;' % (r, r, r))
+for r in range(R):
+    for i, v in enumerate(V): A('        if (rb + %du < n) pc.P2.y[%srb + %du] = a%d%s;' % (r, '' if i == 0 else '%du * n + ' % i, r, r, v))
 A('    }'); A('}')
 open(out, 'w').write('\n'.join(L) + '\n')

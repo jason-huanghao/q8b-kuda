@@ -1,16 +1,17 @@
 #version 450
-// Greedy sampling on the GPU: index of the largest logit, ties -> LOWEST index (same as the host loop `if (lg[i] > lg[best]) best = i`).
+// Greedy sampling on the GPU: index of the largest logit, ties -> LOWEST index (same as the host loop `if (lg[i] > lg[best]) best = i`),
+// plus the softmax probability of that token (the MTP draft uses it as its confidence).
 // Two launches of this kernel:
-//   p5 = 0 (partials): P0 = float x[n] (read), P1 = uvec2 part[G] (write: float bits of the max, its index); p4 = n, p6 = elements per workgroup.
-//                      Launch G = ceil(n / p6) workgroups of 64 threads.
-//   p5 = 1 (final):    P1 = uvec2 part[p4] (read), P2 = int out[1] (write).  Launch ONE workgroup of 64 threads.
+//   p5 = 0 (partials): P0 = float x[n] (read), P1 = uvec4 part[G] (write: float bits of the max, its index, float bits of sum exp(x - max), 0);
+//                      p4 = n, p6 = elements per workgroup.  Launch G = ceil(n / p6) workgroups of 64 threads.
+//   p5 = 1 (final):    P1 = uvec4 part[p4] (read), P2 = int out[2] (write: index, float bits of its probability).  Launch ONE workgroup of 64 threads.
 // One workgroup = one subgroup (Turnip A690: 64..128), so reductions are subgroup ops, no shared memory. NaN logits are not handled.
 #extension GL_EXT_buffer_reference : require
 #extension GL_EXT_buffer_reference2 : require
 #extension GL_KHR_shader_subgroup_basic : require
 #extension GL_KHR_shader_subgroup_arithmetic : require
 layout(buffer_reference, std430, buffer_reference_align = 4) readonly buffer KB0 { float x[]; };
-layout(buffer_reference, std430, buffer_reference_align = 8) buffer KB1 { uvec2 part[]; };
+layout(buffer_reference, std430, buffer_reference_align = 16) buffer KB1 { uvec4 part[]; };
 layout(buffer_reference, std430, buffer_reference_align = 4) writeonly buffer KB2 { int o[]; };
 layout(buffer_reference, std430, buffer_reference_align = 16) buffer KB3 { vec4 u[]; };
 layout(push_constant) uniform PC {
@@ -29,18 +30,22 @@ layout(local_size_x = 64) in;
 // q8b_shared 0
 void main() {
     uint t = gl_LocalInvocationID.x;
-    float bv = -3.402823466e38; uint bi = 0xFFFFFFFFu;
+    float bv = -3.402823466e38; uint bi = 0xFFFFFFFFu; float m, se = 0.0;
     if (pc.p5 == 0) {
         uint n = uint(pc.p4), per = uint(pc.p6), b = gl_WorkGroupID.x * per, e = min(n, b + per);
         for (uint i = b + t; i < e; i += 64u) { float v = pc.P0.x[i]; if (v > bv || bi == 0xFFFFFFFFu) { bv = v; bi = i; } }
+        m = subgroupMax(bi == 0xFFFFFFFFu ? -3.402823466e38 : bv);
+        for (uint i = b + t; i < e; i += 64u) se += exp(pc.P0.x[i] - m);
     } else {
-        uint np = uint(pc.p4);
-        for (uint i = t; i < np; i += 64u) { uvec2 p = pc.P1.part[i]; float v = uintBitsToFloat(p.x); if (p.y != 0xFFFFFFFFu && (v > bv || bi == 0xFFFFFFFFu)) { bv = v; bi = p.y; } }
+        uint np = uint(pc.p4); float ms = 0.0;
+        for (uint i = t; i < np; i += 64u) { uvec4 p = pc.P1.part[i]; float v = uintBitsToFloat(p.x); if (p.y != 0xFFFFFFFFu && (v > bv || bi == 0xFFFFFFFFu)) { bv = v; bi = p.y; } }
+        m = subgroupMax(bi == 0xFFFFFFFFu ? -3.402823466e38 : bv);
+        for (uint i = t; i < np; i += 64u) { uvec4 p = pc.P1.part[i]; if (p.y != 0xFFFFFFFFu) se += uintBitsToFloat(p.z) * exp(uintBitsToFloat(p.x) - m); }
     }
-    float m = subgroupMax(bi == 0xFFFFFFFFu ? -3.402823466e38 : bv);
+    float s = subgroupAdd(se);
     uint idx = subgroupMin((bi != 0xFFFFFFFFu && bv == m) ? bi : 0xFFFFFFFFu);
     if (subgroupElect()) {
-        if (pc.p5 == 0) pc.P1.part[gl_WorkGroupID.x] = uvec2(floatBitsToUint(m), idx);
-        else pc.P2.o[0] = int(idx);
+        if (pc.p5 == 0) pc.P1.part[gl_WorkGroupID.x] = uvec4(floatBitsToUint(m), idx, floatBitsToUint(s), 0u);
+        else { pc.P2.o[0] = int(idx); pc.P2.o[1] = floatBitsToInt(1.0 / s); }
     }
 }

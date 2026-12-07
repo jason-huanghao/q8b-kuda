@@ -8,14 +8,19 @@ ABI (clone of the attention_decode_gqa record: 4 pointers, 5 ints, 1 more 32-bit
        y[s*rpe + r] = gate, y[(nslots+s)*rpe + r] = up. The caller launches 2*nslots*rpe rows.
 Launch: groups = ceil(nslots*(p9?2:1)*rpe / (TH/(8*BP)*R)) workgroups of TH threads; rpe % R == 0.
 8*BP lanes per row (bpN, default 2): lane = 8*block_group + chunk (chunk = 16 qs bytes = 32 weights of two sub-blocks); block group j takes blocks j, j+BP, ...
-Each thread reuses its x registers for R rows, so a large R cuts x loads per weight byte; a larger BP keeps the thread count up (K=2048: bp4 R8, K=512: bp2 R8)."""
+Each thread reuses its x registers for R rows, so a large R cuts x loads per weight byte; a larger BP keeps the thread count up (K=2048: bp4 R8, K=512: bp2 R8).
+Option tok2 (MTP verify, two tokens A and B, 8 routed slots each): P1 = int items[nitems][3] = (expert or -1 = unused item, slot of token A or -1, slot of token B or -1),
+  built by moe_pair.comp; each item reads its expert's weights ONCE and computes the dot with A's and/or B's x (per-token arithmetic identical to the 1-token kernel).
+  p8 = nitems | (XT/512) << 8 | (YT/512) << 16: token B's x starts XT floats after A's, its y YT floats after A's.  Slot s of a token: x + s*p7, gate y at s*rpe,
+  up (p9 != 0) at (8 + s)*rpe.  Launch as for nslots = nitems."""
 import sys
 out, R, TH = sys.argv[1], int(sys.argv[2]), int(sys.argv[3])
 opts = sys.argv[4:]
 KIND = 'q5' if 'q5' in opts else 'q4'
-PAIR = 'pair' in opts   # each thread computes R rows of BOTH matrices (gate+up share the x loads); p9 must be != 0
+PAIR = 'pair' in opts
+TOK2 = 'tok2' in opts; assert not (PAIR and TOK2)   # each thread computes R rows of BOTH matrices (gate+up share the x loads); p9 must be != 0
 BP = ([int(o[2:]) for o in opts if o.startswith('bp')] or [2])[0]; assert BP in (1, 2, 4, 8)
-assert not [o for o in opts if o not in ('q4', 'q5', 'pair') and not o.startswith('bp')], opts
+assert not [o for o in opts if o not in ('q4', 'q5', 'pair', 'tok2') and not o.startswith('bp')], opts
 MS = (0, 1) if PAIR else (0,)
 CPB = 9 if KIND == 'q4' else 11   # 16-byte chunks per block
 QO = 1 if KIND == 'q4' else 3     # chunk index of the first qs chunk
@@ -41,7 +46,7 @@ A('void main() {')
 A('    uint li = gl_LocalInvocationID.x;')
 A('    uint lane = li %% %du, ch = lane & 7u, bpar = lane >> 3, grp = li / %du;' % (LPR, LPR))
 A('    uint g = ch >> 1, h = ch & 1u;                       // quad of 64 weights, half of its 32-byte qs run')
-A('    uint rpe = uint(pc.p4), nb = uint(pc.p5) >> 8, nslots = uint(pc.p8);')
+A('    uint rpe = uint(pc.p4), nb = uint(pc.p5) >> 8, nslots = uint(pc.p8)%s;' % (' & 255u, XT = (uint(pc.p8) >> 8 & 255u) * 512u, YT = (uint(pc.p8) >> 16) * 512u' if TOK2 else ''))
 A('    uint rb = gl_WorkGroupID.x * %du + grp * %du;' % (RPW, R))
 if PAIR:
     A('    bool live = rb < nslots * rpe;')
@@ -51,16 +56,27 @@ else:
     A('    bool live = rb < nslots * nmat * rpe;')
     A('    uint vs = min(rb / rpe, nslots * nmat - 1u), rin = rb - vs * rpe;      // virtual slot: [0,nslots) = matrix 0, [nslots,2*nslots) = matrix 1')
     A('    uint mt = vs >= nslots ? 1u : 0u, slot = vs - mt * nslots;')
-A('    uint wrow = uint(pc.P1.ids[slot]) * uint(pc.p6) + rin * nb * %du%s;   // 16-byte units (uint wraparound handles a negative p9)' % (CPB, '' if PAIR else ' + mt * uint(pc.p9)'))
-A('    uint xs = slot * uint(pc.p7) / 4u;')
+if TOK2:
+    A('    int ex = pc.P1.ids[3u * slot], sa = pc.P1.ids[3u * slot + 1u], sb = pc.P1.ids[3u * slot + 2u];')
+    A('    if (ex < 0 || !live) return;                          // unused item (expert routed for both tokens is listed once): whole workgroup leaves')
+    A('    bool ua = sa >= 0, ub = sb >= 0;')
+    A('    uint wrow = uint(ex) * uint(pc.p6) + rin * nb * %du + mt * uint(pc.p9);' % CPB)
+    A('    uint xsa = uint(max(sa, 0)) * uint(pc.p7) / 4u, xsb = (XT + uint(max(sb, 0)) * uint(pc.p7)) / 4u;')
+else:
+    A('    uint wrow = uint(pc.P1.ids[slot]) * uint(pc.p6) + rin * nb * %du%s;   // 16-byte units (uint wraparound handles a negative p9)' % (CPB, '' if PAIR else ' + mt * uint(pc.p9)'))
+    A('    uint xs = slot * uint(pc.p7) / 4u;')
 A('    bool glo = g < 2u; uint ssh = (g & 1u) << 4;')
+TS = ('A', 'B') if TOK2 else ('',)
 for r in range(R):
-    for m in MS: A('    float a%d_%d = 0.0;' % (r, m))
+    for m in MS:
+        for t in TS: A('    float a%s%d_%d = 0.0;' % (t, r, m))
 A('    for (uint b = bpar; b < nb; b += %du) {' % BP)
-A('        uint xb = xs + b * 64u + 16u * g + 4u * h;')
-for k in range(4):
-    A('        vec4 xl%d = pc.P2.x4[xb + %du], xh%d = pc.P2.x4[xb + %du + 8u];' % (k, k, k, k))
-A('        float sl = sum4(xl0) + sum4(xl1) + sum4(xl2) + sum4(xl3), sh = sum4(xh0) + sum4(xh1) + sum4(xh2) + sum4(xh3);')
+for t in TS:
+    xs_ = ('xs' + t.lower()) if TOK2 else 'xs'
+    A('        uint xb%s = %s + b * 64u + 16u * g + 4u * h;' % (t, xs_))
+    for k in range(4):
+        A('        vec4 xl%s%d = pc.P2.x4[xb%s + %du], xh%s%d = pc.P2.x4[xb%s + %du + 8u];' % (t, k, t, k, t, k, t, k))
+    A('        float sl%s = sum4(xl%s0) + sum4(xl%s1) + sum4(xl%s2) + sum4(xl%s3), sh%s = sum4(xh%s0) + sum4(xh%s1) + sum4(xh%s2) + sum4(xh%s3);' % ((t,) * 10))
 for r, m in [(r, m) for r in range(R) for m in MS]:
     A('        {   uint o = wrow + %du * nb * %du + b * %du%s;' % (r, CPB, CPB, ' + %du * uint(pc.p9)' % m if m else ''))
     A('            uvec4 hd = pc.P0.w[o]; uvec4 q = pc.P0.w[o + %du + ch];' % QO)
@@ -71,22 +87,32 @@ for r, m in [(r, m) for r in range(R) for m in MS]:
     A('            uint scw = glo ? (hd.y & 0x3F3F3F3Fu) : ((hd.w & 0x0F0F0F0Fu) | ((hd.y >> 2) & 0x30303030u));')
     A('            uint mw = glo ? (hd.z & 0x3F3F3F3Fu) : (((hd.w >> 4) & 0x0F0F0F0Fu) | ((hd.z >> 2) & 0x30303030u));')
     A('            float sc0 = float((scw >> ssh) & 63u), sc1 = float((scw >> (ssh + 8u)) & 63u), m0 = float((mw >> ssh) & 63u), m1 = float((mw >> (ssh + 8u)) & 63u);')
-    if KIND == 'q4':
-        A('            float t0 = dot(lo4(q.x), xl0) + dot(lo4(q.y), xl1) + dot(lo4(q.z), xl2) + dot(lo4(q.w), xl3);')
-        A('            float t1 = dot(hi4(q.x), xh0) + dot(hi4(q.y), xh1) + dot(hi4(q.z), xh2) + dot(hi4(q.w), xh3);')
-    else:
-        A('            uint s0 = 2u * g;   // qh bit of the low / high nibble weights of this 64-weight group')
-        A('            float t0 = dot(lo5(q.x, qh.x, s0), xl0) + dot(lo5(q.y, qh.y, s0), xl1) + dot(lo5(q.z, qh.z, s0), xl2) + dot(lo5(q.w, qh.w, s0), xl3);')
-        A('            float t1 = dot(hi5(q.x, qh.x, s0), xh0) + dot(hi5(q.y, qh.y, s0), xh1) + dot(hi5(q.z, qh.z, s0), xh2) + dot(hi5(q.w, qh.w, s0), xh3);')
-    A('            a%d_%d += dd.x * (sc0 * t0 + sc1 * t1) - dd.y * (m0 * sl + m1 * sh);' % (r, m))
+    if KIND == 'q5': A('            uint s0 = 2u * g;   // qh bit of the low / high nibble weights of this 64-weight group')
+    for t in TS:
+        pre = ''   # tok2: no per-token branch (it splits the basic block and stops the compiler from hoisting the next row's loads); unused dots are discarded
+        if KIND == 'q4':
+            lo = 'dot(lo4(q.x), xl%s0) + dot(lo4(q.y), xl%s1) + dot(lo4(q.z), xl%s2) + dot(lo4(q.w), xl%s3)' % ((t,) * 4)
+            hi = 'dot(hi4(q.x), xh%s0) + dot(hi4(q.y), xh%s1) + dot(hi4(q.z), xh%s2) + dot(hi4(q.w), xh%s3)' % ((t,) * 4)
+        else:
+            lo = 'dot(lo5(q.x, qh.x, s0), xl%s0) + dot(lo5(q.y, qh.y, s0), xl%s1) + dot(lo5(q.z, qh.z, s0), xl%s2) + dot(lo5(q.w, qh.w, s0), xl%s3)' % ((t,) * 4)
+            hi = 'dot(hi5(q.x, qh.x, s0), xh%s0) + dot(hi5(q.y, qh.y, s0), xh%s1) + dot(hi5(q.z, qh.z, s0), xh%s2) + dot(hi5(q.w, qh.w, s0), xh%s3)' % ((t,) * 4)
+        A(pre + '            float t0%s = %s;' % (t, lo))
+        A('            float t1%s = %s;' % (t, hi))
+        A('            a%s%d_%d += dd.x * (sc0 * t0%s + sc1 * t1%s) - dd.y * (m0 * sl%s + m1 * sh%s);' % (t, r, m, t, t, t, t))
     A('        }')
 A('    }')
 for r in range(R):
   for m in MS:
-    for o in [LPR >> k for k in range(1, LPR.bit_length())]: L.append('    a%d_%d += subgroupShuffleXor(a%d_%d, %du);' % (r, m, r, m, o))
+    for t in TS:
+      for o in [LPR >> k for k in range(1, LPR.bit_length())]: L.append('    a%s%d_%d += subgroupShuffleXor(a%s%d_%d, %du);' % (t, r, m, t, r, m, o))
 L.append('    // lanes 0..7 and 8..15 hold different blocks of the same row: the xor tree above reduces all 16 lanes')
 L.append('    if (lane == 0u && live) {')
-for r in range(R):
-  for m in MS: L.append('        pc.P3.y[(vs + %du * nslots) * rpe + rin + %du] = a%d_%d;' % (m, r, r, m) if PAIR else '        pc.P3.y[vs * rpe + rin + %du] = a%d_%d;' % (r, r, m))
+if TOK2:
+    L.append('        uint oa = (mt * 8u + uint(max(sa, 0))) * rpe + rin, ob = YT + (mt * 8u + uint(max(sb, 0))) * rpe + rin;')
+    for r in range(R):
+        L.append('        if (ua) pc.P3.y[oa + %du] = aA%d_0;' % (r, r)); L.append('        if (ub) pc.P3.y[ob + %du] = aB%d_0;' % (r, r))
+else:
+  for r in range(R):
+    for m in MS: L.append('        pc.P3.y[(vs + %du * nslots) * rpe + rin + %du] = a%d_%d;' % (m, r, r, m) if PAIR else '        pc.P3.y[vs * rpe + rin + %du] = a%d_%d;' % (r, r, m))
 L.append('    }'); L.append('}')
 open(out, 'w').write('\n'.join(L) + '\n')

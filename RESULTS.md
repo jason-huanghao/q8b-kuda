@@ -413,3 +413,20 @@ Full 40 layers + MTP block, `q4e --mtp --prompts moe/quality/prompts/mtp-prompts
 | all | 13.37 | 14.87 | 1.112 | 81.6 % | |
 Per cycle: draft 13.9-14.1 ms (lm_head 9.2 ms of it), verify 107-108 ms = 1.44 plain steps (74.8 ms here). Acceptance is close to llama.cpp's (agent 76.7 %, zh 81.7 %, code 95.5 % on a shorter run). Plain decode here is 13.4 tok/s vs 14.16 in step 22: longer prompts (37-60 tokens) and 128 generated tokens; not investigated.
 Memory: device 22.53 GiB (+0.86 GiB for blk.40); lowest MemAvailable 2.78 GiB (start check needed Q4E_MARGIN_GB=2). GPU-memory leak again after the full run: Unevictable 1.03 -> 5.83 GiB.
+
+### MoE step 24: cheaper MTP verify, draft-confidence gate, verify-path quality on the full model (2026-12-07)
+Changes (all bit-identical to the per-token decode arithmetic; checked by `--kld-v2` on 16 layers, one chunk: mean KLD 10.474384 and PPL 63475.0287, the same digits as plain decode, after each change):
+- `argmax.comp` also returns the softmax probability of the chosen token; the MTP draft uses it as its confidence. Q4E_ARGMAX_CHECK=1 (GPU vs CPU argmax every step, 16 layers): no mismatch.
+- Draft-confidence gate (env Q4E_PMIN, now default 0.5): a draft below it is not verified; the engine runs one plain decode step instead (the draft's MTP KV cell is already right). Per-run histogram of confidence vs hit rate.
+- `hc_gate_mix2.comp`: the hc gate+mix for both verify tokens with one read of the 2.2 MB Wup weights. `gdn_delta2.comp`: the state is loaded once, token A's state is stored in the spare half, token B continues from registers. 16 layers: verify 50.7 -> 48.6 ms.
+- Negative: experts routed for both verify tokens are shared a lot (16 layers, per layer 3.6-5.4 of 8 on average, Q4E_OVERLAP=1), but a 2-token expert kernel that reads each expert once (gen_q4k_moe.py `tok2`, item list from `moe_pair.comp`) is not faster: with per-token branches it is ALU/scheduling bound (gate+up 478-555 us vs 2 x 197 us); branch-free it breaks even on gate+up (386 vs 393 us) and loses on down (338 vs 302 us). Kept behind Q4E_PAIR=1, off.
+Full 40 layers + MTP block, one process (logs/moe/mtp/q4e-40l-s24.log):
+- Verify path (`--kld-v2`, the arithmetic MTP decoding emits tokens with) vs exact, 765 positions: mean KLD 0.007264, same top-1 98.039 %, PPL ratio 1.00920, max KLD 0.1967 = identical to the decode path (step 20/22). Passes both gates.
+- 3 prompts x 128 tokens, ids IDENTICAL to plain decode in every run:
+| | agent | zh | code | all 3 |
+|---|---|---|---|---|
+| plain tok/s | 13.40 | 13.54 | 13.80 | 13.58 |
+| MTP, no gate | 14.70 | 15.39 | 15.68 | 15.25 (x1.123) |
+| MTP, gate 0.3 | 14.85 | 15.80 | 15.85 | 15.49 (x1.141) |
+| MTP, gate 0.5 | 15.05 | 15.72 | 15.94 | 15.56 (x1.146) |
+Verify 103-105 ms (step 23: 107-108), draft 14 ms, gated plain step 72 ms. Draft confidence predicts acceptance: drafts with confidence >= 0.9 were right 101 of 102 times (no gate, all prompts), < 0.5 right 18 of 36. Lowest MemAvailable 3.41 GiB; GPU-memory leak after the run again: Unevictable 0.58 -> 4.44 GiB.

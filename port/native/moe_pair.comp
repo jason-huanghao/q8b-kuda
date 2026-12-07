@@ -1,0 +1,38 @@
+#version 450
+// MTP verify: merge the routed experts of two tokens into one item list for the tok2 expert kernels (gen_q4k_moe.py tok2).
+//   P0 = int ids: token A's 8 slots at [0..7], token B's at [p4 .. p4+7] (p4 = 16: the engine's per-token id stride).
+//   P1 = int items[16][3] (write): item i < 8 = (A's expert i, slot i, B's slot with the same expert or -1);
+//        item 8+j = (B's expert j, -1, j) if A does not use it, else (-1, -1, -1) (already covered by A's item).
+//   Launch: 1 workgroup of 64 threads.
+#extension GL_EXT_buffer_reference : require
+#extension GL_EXT_buffer_reference2 : require
+layout(buffer_reference, std430, buffer_reference_align = 4) readonly buffer KB0 { int ids[]; };
+layout(buffer_reference, std430, buffer_reference_align = 4) writeonly buffer KB1 { int it[]; };
+layout(buffer_reference, std430, buffer_reference_align = 4) buffer KB2 { int u2[]; };
+layout(buffer_reference, std430, buffer_reference_align = 16) buffer KB3 { vec4 u3[]; };
+layout(push_constant) uniform PC {
+    KB0 P0;
+    KB1 P1;
+    KB2 P2;
+    KB3 P3;
+    int p4;
+    int p5;
+    int p6;
+    int p7;
+    int p8;
+    float p9;
+} pc;
+layout(local_size_x = 64) in;
+// q8b_shared 0
+void main() {
+    uint t = gl_LocalInvocationID.x, ob = uint(pc.p4);
+    if (t < 8u) {
+        int e = pc.P0.ids[t], sb = -1;
+        for (uint j = 0u; j < 8u; j++) if (pc.P0.ids[ob + j] == e) sb = int(j);
+        pc.P1.it[3u * t] = e; pc.P1.it[3u * t + 1u] = int(t); pc.P1.it[3u * t + 2u] = sb;
+    } else if (t < 16u) {
+        uint j = t - 8u; int e = pc.P0.ids[ob + j]; bool dup = false;
+        for (uint i = 0u; i < 8u; i++) if (pc.P0.ids[i] == e) dup = true;
+        pc.P1.it[3u * t] = dup ? -1 : e; pc.P1.it[3u * t + 1u] = -1; pc.P1.it[3u * t + 2u] = dup ? -1 : int(j);
+    }
+}

@@ -1,0 +1,66 @@
+#version 450
+// TWO-TOKEN copy of gdn_delta.comp (MTP verify): state rows are loaded once (from offset p6), token A is applied and its state stored at offset p5,
+// then token B continues from the registers and its state is stored at offset p6.  Token B: y at +p7 floats (vec4-aligned), out at +p8 floats.
+// Per token the arithmetic is exactly that of gdn_delta.comp.
+// qwen4exp GatedDeltaNet decode, stage 2: gated delta rule on the 32 x (128 x 128) fp32 state, fused per state row j (rows are independent):
+//   M[j][:] *= exp(g);  d = (v[j] - M[j].k) * beta;  M[j][:] += d * k;  out[j] = (M[j].q) / sqrt(128).   k/q head = h % 16 (tiled), M[h][j][i] row-major (i contiguous).
+//   P0 = vec4 y (read; q at 0, k at 2048 after stage 1), P1 = vec4 state[32][128][128] (rw), P2 = float out[32][128] (write), P3 = the SAME address as P0 viewed as float (v at 4096, beta/g at p4).
+//   p4 = offset of beta in y (12288).  p6 = offset (vec4) of the state read, p5 = offset of the state written (0/0 = in place; MTP verify double-buffers it).  Launch: 512/GD_R workgroups x 64 threads; 8 lanes per row (4 vec4 each), each 8-lane group GD_R rows (more loads in flight),
+//   8*GD_R rows per workgroup, shuffle reductions inside the subgroup.
+#extension GL_EXT_buffer_reference : require
+#extension GL_EXT_buffer_reference2 : require
+#extension GL_KHR_shader_subgroup_basic : require
+#extension GL_KHR_shader_subgroup_arithmetic : require
+#extension GL_KHR_shader_subgroup_shuffle : require
+layout(buffer_reference, std430, buffer_reference_align = 16) readonly buffer KB0 { vec4 y4[]; };
+layout(buffer_reference, std430, buffer_reference_align = 16) buffer KB1 { vec4 st[]; };
+layout(buffer_reference, std430, buffer_reference_align = 4) writeonly buffer KB2 { float o[]; };
+layout(buffer_reference, std430, buffer_reference_align = 4) readonly buffer KB3 { float yf[]; };
+layout(push_constant) uniform PC {
+    KB0 P0;
+    KB1 P1;
+    KB2 P2;
+    KB3 P3;
+    int p4;
+    int p5;
+    int p6;
+    int p7;
+    int p8;
+    float p9;
+} pc;
+layout(local_size_x = 64) in;
+// q8b_shared 0
+#define GD_R 4
+void main() {
+    uint tid = gl_LocalInvocationID.x, l = tid & 7u, r = tid >> 3;
+    uint wg = gl_WorkGroupID.x * GD_R;
+    uint h = wg >> 4, kh = h & 15u;
+    uint kb = 512u + kh * 32u + l, qb = kh * 32u + l, yb = uint(pc.p7) / 4u, ybf = uint(pc.p7), ob = uint(pc.p8);
+    vec4 m[GD_R][4]; uint sbs[GD_R], js[GD_R];
+    for (uint t = 0u; t < GD_R; t++) {
+        uint j = ((wg + t) & 15u) * 8u + r; js[t] = j;
+        uint sb = (h * 128u + j) * 32u + l; sbs[t] = sb;
+        uint sr = sb + uint(pc.p6); m[t][0] = pc.P1.st[sr]; m[t][1] = pc.P1.st[sr + 8u]; m[t][2] = pc.P1.st[sr + 16u]; m[t][3] = pc.P1.st[sr + 24u];
+    }
+    for (uint tk = 0u; tk < 2u; tk++) {
+        uint yo = tk * yb, yf = tk * ybf, so = tk == 0u ? uint(pc.p5) : uint(pc.p6);
+        vec4 k0 = pc.P0.y4[yo + kb], k1 = pc.P0.y4[yo + kb + 8u], k2 = pc.P0.y4[yo + kb + 16u], k3 = pc.P0.y4[yo + kb + 24u];
+        float beta = pc.P3.yf[yf + uint(pc.p4) + h], gate = pc.P3.yf[yf + uint(pc.p4) + 32u + h];
+        float dec = exp(gate);
+        vec4 q0 = pc.P0.y4[yo + qb], q1 = pc.P0.y4[yo + qb + 8u], q2 = pc.P0.y4[yo + qb + 16u], q3 = pc.P0.y4[yo + qb + 24u];
+        for (uint t = 0u; t < GD_R; t++) {
+            uint j = js[t], sb = sbs[t] + so;
+            float v = pc.P3.yf[yf + 4096u + h * 128u + j];
+            vec4 m0 = m[t][0] * dec, m1 = m[t][1] * dec, m2 = m[t][2] * dec, m3 = m[t][3] * dec;
+            float kd = dot(m0, k0) + dot(m1, k1) + dot(m2, k2) + dot(m3, k3);
+            kd += subgroupShuffleXor(kd, 4u); kd += subgroupShuffleXor(kd, 2u); kd += subgroupShuffleXor(kd, 1u);
+            float d = (v - kd) * beta;
+            m0 += d * k0; m1 += d * k1; m2 += d * k2; m3 += d * k3;
+            pc.P1.st[sb] = m0; pc.P1.st[sb + 8u] = m1; pc.P1.st[sb + 16u] = m2; pc.P1.st[sb + 24u] = m3;
+            m[t][0] = m0; m[t][1] = m1; m[t][2] = m2; m[t][3] = m3;
+            float o = dot(m0, q0) + dot(m1, q1) + dot(m2, q2) + dot(m3, q3);
+            o += subgroupShuffleXor(o, 4u); o += subgroupShuffleXor(o, 2u); o += subgroupShuffleXor(o, 1u);
+            if (l == 0u) pc.P2.o[tk * ob + h * 128u + j] = o * 0.08838834764831845;
+        }
+    }
+}

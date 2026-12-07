@@ -27,8 +27,9 @@ layout(local_size_x = 64) in;
 void main() {
     uint li = gl_LocalInvocationID.x;
     uint lane = li % 16u, grp = li / 16u;
-    uint n = uint(pc.p4), nu = uint(pc.p5) >> 8, nt = uint(pc.p6), qs = uint(pc.p7);
-    uint rb = (gl_WorkGroupID.x * 4u + grp) * 4u;
+    bool sw = pc.p9 > 0.5; uint wx = sw ? gl_WorkGroupID.y : gl_WorkGroupID.x, wy = sw ? gl_WorkGroupID.x : gl_WorkGroupID.y;
+    uint n = uint(pc.p4), nu = uint(pc.p5) >> 8, qs = uint(pc.p7), tg = wy * 16u, nt = min(uint(pc.p6) - tg, 16u);
+    uint rb = (wx * 4u + grp) * 4u;
     uint last = n - 1u;
     uint o0 = min(rb + 0u, last) * nu * 17u;
     uint o1 = min(rb + 1u, last) * nu * 17u;
@@ -47,7 +48,7 @@ void main() {
         uvec4 q3 = pc.P0.w[o3 + u * 17u + 1u + lane] ^ uvec4(0x80808080u); uvec4 sc3 = pc.P0.w[o3 + u * 17u];
         float d3 = unpackHalf2x16(sc3[lane >> 2] >> ((lane & 2u) << 3)).x;
         if (0u < nt) {
-            uint xb = 0u * qs + u * 88u;
+            uint xb = (tg + 0u) * qs + u * 88u;
             uvec4 xv = pc.P1.x4[(xb >> 2) + lane];
             float dx = uintBitsToFloat(xq.xw[xb + 64u + (lane >> 1)]); int sx = int(xq.xw[xb + 72u + lane]) * 128;
             { int s = dotPacked4x8AccSatEXT(int(xv.x), q0.x, 0); s = dotPacked4x8AccSatEXT(int(xv.y), q0.y, s); s = dotPacked4x8AccSatEXT(int(xv.z), q0.z, s); s = dotPacked4x8AccSatEXT(int(xv.w), q0.w, s);
@@ -60,7 +61,7 @@ void main() {
               a[48] += float(s - sx) * (d3 * dx); }
         }
         if (1u < nt) {
-            uint xb = 1u * qs + u * 88u;
+            uint xb = (tg + 1u) * qs + u * 88u;
             uvec4 xv = pc.P1.x4[(xb >> 2) + lane];
             float dx = uintBitsToFloat(xq.xw[xb + 64u + (lane >> 1)]); int sx = int(xq.xw[xb + 72u + lane]) * 128;
             { int s = dotPacked4x8AccSatEXT(int(xv.x), q0.x, 0); s = dotPacked4x8AccSatEXT(int(xv.y), q0.y, s); s = dotPacked4x8AccSatEXT(int(xv.z), q0.z, s); s = dotPacked4x8AccSatEXT(int(xv.w), q0.w, s);
@@ -73,7 +74,7 @@ void main() {
               a[49] += float(s - sx) * (d3 * dx); }
         }
         if (2u < nt) {
-            uint xb = 2u * qs + u * 88u;
+            uint xb = (tg + 2u) * qs + u * 88u;
             uvec4 xv = pc.P1.x4[(xb >> 2) + lane];
             float dx = uintBitsToFloat(xq.xw[xb + 64u + (lane >> 1)]); int sx = int(xq.xw[xb + 72u + lane]) * 128;
             { int s = dotPacked4x8AccSatEXT(int(xv.x), q0.x, 0); s = dotPacked4x8AccSatEXT(int(xv.y), q0.y, s); s = dotPacked4x8AccSatEXT(int(xv.z), q0.z, s); s = dotPacked4x8AccSatEXT(int(xv.w), q0.w, s);
@@ -86,7 +87,7 @@ void main() {
               a[50] += float(s - sx) * (d3 * dx); }
         }
         if (3u < nt) {
-            uint xb = 3u * qs + u * 88u;
+            uint xb = (tg + 3u) * qs + u * 88u;
             uvec4 xv = pc.P1.x4[(xb >> 2) + lane];
             float dx = uintBitsToFloat(xq.xw[xb + 64u + (lane >> 1)]); int sx = int(xq.xw[xb + 72u + lane]) * 128;
             { int s = dotPacked4x8AccSatEXT(int(xv.x), q0.x, 0); s = dotPacked4x8AccSatEXT(int(xv.y), q0.y, s); s = dotPacked4x8AccSatEXT(int(xv.z), q0.z, s); s = dotPacked4x8AccSatEXT(int(xv.w), q0.w, s);
@@ -99,7 +100,7 @@ void main() {
               a[51] += float(s - sx) * (d3 * dx); }
         }
         if (4u < nt) {
-            uint xb = 4u * qs + u * 88u;
+            uint xb = (tg + 4u) * qs + u * 88u;
             uvec4 xv = pc.P1.x4[(xb >> 2) + lane];
             float dx = uintBitsToFloat(xq.xw[xb + 64u + (lane >> 1)]); int sx = int(xq.xw[xb + 72u + lane]) * 128;
             { int s = dotPacked4x8AccSatEXT(int(xv.x), q0.x, 0); s = dotPacked4x8AccSatEXT(int(xv.y), q0.y, s); s = dotPacked4x8AccSatEXT(int(xv.z), q0.z, s); s = dotPacked4x8AccSatEXT(int(xv.w), q0.w, s);
@@ -112,7 +113,7 @@ void main() {
               a[52] += float(s - sx) * (d3 * dx); }
         }
         if (5u < nt) {
-            uint xb = 5u * qs + u * 88u;
+            uint xb = (tg + 5u) * qs + u * 88u;
             uvec4 xv = pc.P1.x4[(xb >> 2) + lane];
             float dx = uintBitsToFloat(xq.xw[xb + 64u + (lane >> 1)]); int sx = int(xq.xw[xb + 72u + lane]) * 128;
             { int s = dotPacked4x8AccSatEXT(int(xv.x), q0.x, 0); s = dotPacked4x8AccSatEXT(int(xv.y), q0.y, s); s = dotPacked4x8AccSatEXT(int(xv.z), q0.z, s); s = dotPacked4x8AccSatEXT(int(xv.w), q0.w, s);
@@ -125,7 +126,7 @@ void main() {
               a[53] += float(s - sx) * (d3 * dx); }
         }
         if (6u < nt) {
-            uint xb = 6u * qs + u * 88u;
+            uint xb = (tg + 6u) * qs + u * 88u;
             uvec4 xv = pc.P1.x4[(xb >> 2) + lane];
             float dx = uintBitsToFloat(xq.xw[xb + 64u + (lane >> 1)]); int sx = int(xq.xw[xb + 72u + lane]) * 128;
             { int s = dotPacked4x8AccSatEXT(int(xv.x), q0.x, 0); s = dotPacked4x8AccSatEXT(int(xv.y), q0.y, s); s = dotPacked4x8AccSatEXT(int(xv.z), q0.z, s); s = dotPacked4x8AccSatEXT(int(xv.w), q0.w, s);
@@ -138,7 +139,7 @@ void main() {
               a[54] += float(s - sx) * (d3 * dx); }
         }
         if (7u < nt) {
-            uint xb = 7u * qs + u * 88u;
+            uint xb = (tg + 7u) * qs + u * 88u;
             uvec4 xv = pc.P1.x4[(xb >> 2) + lane];
             float dx = uintBitsToFloat(xq.xw[xb + 64u + (lane >> 1)]); int sx = int(xq.xw[xb + 72u + lane]) * 128;
             { int s = dotPacked4x8AccSatEXT(int(xv.x), q0.x, 0); s = dotPacked4x8AccSatEXT(int(xv.y), q0.y, s); s = dotPacked4x8AccSatEXT(int(xv.z), q0.z, s); s = dotPacked4x8AccSatEXT(int(xv.w), q0.w, s);
@@ -151,7 +152,7 @@ void main() {
               a[55] += float(s - sx) * (d3 * dx); }
         }
         if (8u < nt) {
-            uint xb = 8u * qs + u * 88u;
+            uint xb = (tg + 8u) * qs + u * 88u;
             uvec4 xv = pc.P1.x4[(xb >> 2) + lane];
             float dx = uintBitsToFloat(xq.xw[xb + 64u + (lane >> 1)]); int sx = int(xq.xw[xb + 72u + lane]) * 128;
             { int s = dotPacked4x8AccSatEXT(int(xv.x), q0.x, 0); s = dotPacked4x8AccSatEXT(int(xv.y), q0.y, s); s = dotPacked4x8AccSatEXT(int(xv.z), q0.z, s); s = dotPacked4x8AccSatEXT(int(xv.w), q0.w, s);
@@ -164,7 +165,7 @@ void main() {
               a[56] += float(s - sx) * (d3 * dx); }
         }
         if (9u < nt) {
-            uint xb = 9u * qs + u * 88u;
+            uint xb = (tg + 9u) * qs + u * 88u;
             uvec4 xv = pc.P1.x4[(xb >> 2) + lane];
             float dx = uintBitsToFloat(xq.xw[xb + 64u + (lane >> 1)]); int sx = int(xq.xw[xb + 72u + lane]) * 128;
             { int s = dotPacked4x8AccSatEXT(int(xv.x), q0.x, 0); s = dotPacked4x8AccSatEXT(int(xv.y), q0.y, s); s = dotPacked4x8AccSatEXT(int(xv.z), q0.z, s); s = dotPacked4x8AccSatEXT(int(xv.w), q0.w, s);
@@ -177,7 +178,7 @@ void main() {
               a[57] += float(s - sx) * (d3 * dx); }
         }
         if (10u < nt) {
-            uint xb = 10u * qs + u * 88u;
+            uint xb = (tg + 10u) * qs + u * 88u;
             uvec4 xv = pc.P1.x4[(xb >> 2) + lane];
             float dx = uintBitsToFloat(xq.xw[xb + 64u + (lane >> 1)]); int sx = int(xq.xw[xb + 72u + lane]) * 128;
             { int s = dotPacked4x8AccSatEXT(int(xv.x), q0.x, 0); s = dotPacked4x8AccSatEXT(int(xv.y), q0.y, s); s = dotPacked4x8AccSatEXT(int(xv.z), q0.z, s); s = dotPacked4x8AccSatEXT(int(xv.w), q0.w, s);
@@ -190,7 +191,7 @@ void main() {
               a[58] += float(s - sx) * (d3 * dx); }
         }
         if (11u < nt) {
-            uint xb = 11u * qs + u * 88u;
+            uint xb = (tg + 11u) * qs + u * 88u;
             uvec4 xv = pc.P1.x4[(xb >> 2) + lane];
             float dx = uintBitsToFloat(xq.xw[xb + 64u + (lane >> 1)]); int sx = int(xq.xw[xb + 72u + lane]) * 128;
             { int s = dotPacked4x8AccSatEXT(int(xv.x), q0.x, 0); s = dotPacked4x8AccSatEXT(int(xv.y), q0.y, s); s = dotPacked4x8AccSatEXT(int(xv.z), q0.z, s); s = dotPacked4x8AccSatEXT(int(xv.w), q0.w, s);
@@ -203,7 +204,7 @@ void main() {
               a[59] += float(s - sx) * (d3 * dx); }
         }
         if (12u < nt) {
-            uint xb = 12u * qs + u * 88u;
+            uint xb = (tg + 12u) * qs + u * 88u;
             uvec4 xv = pc.P1.x4[(xb >> 2) + lane];
             float dx = uintBitsToFloat(xq.xw[xb + 64u + (lane >> 1)]); int sx = int(xq.xw[xb + 72u + lane]) * 128;
             { int s = dotPacked4x8AccSatEXT(int(xv.x), q0.x, 0); s = dotPacked4x8AccSatEXT(int(xv.y), q0.y, s); s = dotPacked4x8AccSatEXT(int(xv.z), q0.z, s); s = dotPacked4x8AccSatEXT(int(xv.w), q0.w, s);
@@ -216,7 +217,7 @@ void main() {
               a[60] += float(s - sx) * (d3 * dx); }
         }
         if (13u < nt) {
-            uint xb = 13u * qs + u * 88u;
+            uint xb = (tg + 13u) * qs + u * 88u;
             uvec4 xv = pc.P1.x4[(xb >> 2) + lane];
             float dx = uintBitsToFloat(xq.xw[xb + 64u + (lane >> 1)]); int sx = int(xq.xw[xb + 72u + lane]) * 128;
             { int s = dotPacked4x8AccSatEXT(int(xv.x), q0.x, 0); s = dotPacked4x8AccSatEXT(int(xv.y), q0.y, s); s = dotPacked4x8AccSatEXT(int(xv.z), q0.z, s); s = dotPacked4x8AccSatEXT(int(xv.w), q0.w, s);
@@ -229,7 +230,7 @@ void main() {
               a[61] += float(s - sx) * (d3 * dx); }
         }
         if (14u < nt) {
-            uint xb = 14u * qs + u * 88u;
+            uint xb = (tg + 14u) * qs + u * 88u;
             uvec4 xv = pc.P1.x4[(xb >> 2) + lane];
             float dx = uintBitsToFloat(xq.xw[xb + 64u + (lane >> 1)]); int sx = int(xq.xw[xb + 72u + lane]) * 128;
             { int s = dotPacked4x8AccSatEXT(int(xv.x), q0.x, 0); s = dotPacked4x8AccSatEXT(int(xv.y), q0.y, s); s = dotPacked4x8AccSatEXT(int(xv.z), q0.z, s); s = dotPacked4x8AccSatEXT(int(xv.w), q0.w, s);
@@ -242,7 +243,7 @@ void main() {
               a[62] += float(s - sx) * (d3 * dx); }
         }
         if (15u < nt) {
-            uint xb = 15u * qs + u * 88u;
+            uint xb = (tg + 15u) * qs + u * 88u;
             uvec4 xv = pc.P1.x4[(xb >> 2) + lane];
             float dx = uintBitsToFloat(xq.xw[xb + 64u + (lane >> 1)]); int sx = int(xq.xw[xb + 72u + lane]) * 128;
             { int s = dotPacked4x8AccSatEXT(int(xv.x), q0.x, 0); s = dotPacked4x8AccSatEXT(int(xv.y), q0.y, s); s = dotPacked4x8AccSatEXT(int(xv.z), q0.z, s); s = dotPacked4x8AccSatEXT(int(xv.w), q0.w, s);
@@ -264,76 +265,76 @@ void main() {
     if (lane == 0u) {
         uint ldy = uint(pc.p8);
         if (rb + 0u < n) {
-            if (0u < nt) pc.P2.y[0u * ldy + rb + 0u] = a[0];
-            if (1u < nt) pc.P2.y[1u * ldy + rb + 0u] = a[1];
-            if (2u < nt) pc.P2.y[2u * ldy + rb + 0u] = a[2];
-            if (3u < nt) pc.P2.y[3u * ldy + rb + 0u] = a[3];
-            if (4u < nt) pc.P2.y[4u * ldy + rb + 0u] = a[4];
-            if (5u < nt) pc.P2.y[5u * ldy + rb + 0u] = a[5];
-            if (6u < nt) pc.P2.y[6u * ldy + rb + 0u] = a[6];
-            if (7u < nt) pc.P2.y[7u * ldy + rb + 0u] = a[7];
-            if (8u < nt) pc.P2.y[8u * ldy + rb + 0u] = a[8];
-            if (9u < nt) pc.P2.y[9u * ldy + rb + 0u] = a[9];
-            if (10u < nt) pc.P2.y[10u * ldy + rb + 0u] = a[10];
-            if (11u < nt) pc.P2.y[11u * ldy + rb + 0u] = a[11];
-            if (12u < nt) pc.P2.y[12u * ldy + rb + 0u] = a[12];
-            if (13u < nt) pc.P2.y[13u * ldy + rb + 0u] = a[13];
-            if (14u < nt) pc.P2.y[14u * ldy + rb + 0u] = a[14];
-            if (15u < nt) pc.P2.y[15u * ldy + rb + 0u] = a[15];
+            if (0u < nt) pc.P2.y[(tg + 0u) * ldy + rb + 0u] = a[0];
+            if (1u < nt) pc.P2.y[(tg + 1u) * ldy + rb + 0u] = a[1];
+            if (2u < nt) pc.P2.y[(tg + 2u) * ldy + rb + 0u] = a[2];
+            if (3u < nt) pc.P2.y[(tg + 3u) * ldy + rb + 0u] = a[3];
+            if (4u < nt) pc.P2.y[(tg + 4u) * ldy + rb + 0u] = a[4];
+            if (5u < nt) pc.P2.y[(tg + 5u) * ldy + rb + 0u] = a[5];
+            if (6u < nt) pc.P2.y[(tg + 6u) * ldy + rb + 0u] = a[6];
+            if (7u < nt) pc.P2.y[(tg + 7u) * ldy + rb + 0u] = a[7];
+            if (8u < nt) pc.P2.y[(tg + 8u) * ldy + rb + 0u] = a[8];
+            if (9u < nt) pc.P2.y[(tg + 9u) * ldy + rb + 0u] = a[9];
+            if (10u < nt) pc.P2.y[(tg + 10u) * ldy + rb + 0u] = a[10];
+            if (11u < nt) pc.P2.y[(tg + 11u) * ldy + rb + 0u] = a[11];
+            if (12u < nt) pc.P2.y[(tg + 12u) * ldy + rb + 0u] = a[12];
+            if (13u < nt) pc.P2.y[(tg + 13u) * ldy + rb + 0u] = a[13];
+            if (14u < nt) pc.P2.y[(tg + 14u) * ldy + rb + 0u] = a[14];
+            if (15u < nt) pc.P2.y[(tg + 15u) * ldy + rb + 0u] = a[15];
         }
         if (rb + 1u < n) {
-            if (0u < nt) pc.P2.y[0u * ldy + rb + 1u] = a[16];
-            if (1u < nt) pc.P2.y[1u * ldy + rb + 1u] = a[17];
-            if (2u < nt) pc.P2.y[2u * ldy + rb + 1u] = a[18];
-            if (3u < nt) pc.P2.y[3u * ldy + rb + 1u] = a[19];
-            if (4u < nt) pc.P2.y[4u * ldy + rb + 1u] = a[20];
-            if (5u < nt) pc.P2.y[5u * ldy + rb + 1u] = a[21];
-            if (6u < nt) pc.P2.y[6u * ldy + rb + 1u] = a[22];
-            if (7u < nt) pc.P2.y[7u * ldy + rb + 1u] = a[23];
-            if (8u < nt) pc.P2.y[8u * ldy + rb + 1u] = a[24];
-            if (9u < nt) pc.P2.y[9u * ldy + rb + 1u] = a[25];
-            if (10u < nt) pc.P2.y[10u * ldy + rb + 1u] = a[26];
-            if (11u < nt) pc.P2.y[11u * ldy + rb + 1u] = a[27];
-            if (12u < nt) pc.P2.y[12u * ldy + rb + 1u] = a[28];
-            if (13u < nt) pc.P2.y[13u * ldy + rb + 1u] = a[29];
-            if (14u < nt) pc.P2.y[14u * ldy + rb + 1u] = a[30];
-            if (15u < nt) pc.P2.y[15u * ldy + rb + 1u] = a[31];
+            if (0u < nt) pc.P2.y[(tg + 0u) * ldy + rb + 1u] = a[16];
+            if (1u < nt) pc.P2.y[(tg + 1u) * ldy + rb + 1u] = a[17];
+            if (2u < nt) pc.P2.y[(tg + 2u) * ldy + rb + 1u] = a[18];
+            if (3u < nt) pc.P2.y[(tg + 3u) * ldy + rb + 1u] = a[19];
+            if (4u < nt) pc.P2.y[(tg + 4u) * ldy + rb + 1u] = a[20];
+            if (5u < nt) pc.P2.y[(tg + 5u) * ldy + rb + 1u] = a[21];
+            if (6u < nt) pc.P2.y[(tg + 6u) * ldy + rb + 1u] = a[22];
+            if (7u < nt) pc.P2.y[(tg + 7u) * ldy + rb + 1u] = a[23];
+            if (8u < nt) pc.P2.y[(tg + 8u) * ldy + rb + 1u] = a[24];
+            if (9u < nt) pc.P2.y[(tg + 9u) * ldy + rb + 1u] = a[25];
+            if (10u < nt) pc.P2.y[(tg + 10u) * ldy + rb + 1u] = a[26];
+            if (11u < nt) pc.P2.y[(tg + 11u) * ldy + rb + 1u] = a[27];
+            if (12u < nt) pc.P2.y[(tg + 12u) * ldy + rb + 1u] = a[28];
+            if (13u < nt) pc.P2.y[(tg + 13u) * ldy + rb + 1u] = a[29];
+            if (14u < nt) pc.P2.y[(tg + 14u) * ldy + rb + 1u] = a[30];
+            if (15u < nt) pc.P2.y[(tg + 15u) * ldy + rb + 1u] = a[31];
         }
         if (rb + 2u < n) {
-            if (0u < nt) pc.P2.y[0u * ldy + rb + 2u] = a[32];
-            if (1u < nt) pc.P2.y[1u * ldy + rb + 2u] = a[33];
-            if (2u < nt) pc.P2.y[2u * ldy + rb + 2u] = a[34];
-            if (3u < nt) pc.P2.y[3u * ldy + rb + 2u] = a[35];
-            if (4u < nt) pc.P2.y[4u * ldy + rb + 2u] = a[36];
-            if (5u < nt) pc.P2.y[5u * ldy + rb + 2u] = a[37];
-            if (6u < nt) pc.P2.y[6u * ldy + rb + 2u] = a[38];
-            if (7u < nt) pc.P2.y[7u * ldy + rb + 2u] = a[39];
-            if (8u < nt) pc.P2.y[8u * ldy + rb + 2u] = a[40];
-            if (9u < nt) pc.P2.y[9u * ldy + rb + 2u] = a[41];
-            if (10u < nt) pc.P2.y[10u * ldy + rb + 2u] = a[42];
-            if (11u < nt) pc.P2.y[11u * ldy + rb + 2u] = a[43];
-            if (12u < nt) pc.P2.y[12u * ldy + rb + 2u] = a[44];
-            if (13u < nt) pc.P2.y[13u * ldy + rb + 2u] = a[45];
-            if (14u < nt) pc.P2.y[14u * ldy + rb + 2u] = a[46];
-            if (15u < nt) pc.P2.y[15u * ldy + rb + 2u] = a[47];
+            if (0u < nt) pc.P2.y[(tg + 0u) * ldy + rb + 2u] = a[32];
+            if (1u < nt) pc.P2.y[(tg + 1u) * ldy + rb + 2u] = a[33];
+            if (2u < nt) pc.P2.y[(tg + 2u) * ldy + rb + 2u] = a[34];
+            if (3u < nt) pc.P2.y[(tg + 3u) * ldy + rb + 2u] = a[35];
+            if (4u < nt) pc.P2.y[(tg + 4u) * ldy + rb + 2u] = a[36];
+            if (5u < nt) pc.P2.y[(tg + 5u) * ldy + rb + 2u] = a[37];
+            if (6u < nt) pc.P2.y[(tg + 6u) * ldy + rb + 2u] = a[38];
+            if (7u < nt) pc.P2.y[(tg + 7u) * ldy + rb + 2u] = a[39];
+            if (8u < nt) pc.P2.y[(tg + 8u) * ldy + rb + 2u] = a[40];
+            if (9u < nt) pc.P2.y[(tg + 9u) * ldy + rb + 2u] = a[41];
+            if (10u < nt) pc.P2.y[(tg + 10u) * ldy + rb + 2u] = a[42];
+            if (11u < nt) pc.P2.y[(tg + 11u) * ldy + rb + 2u] = a[43];
+            if (12u < nt) pc.P2.y[(tg + 12u) * ldy + rb + 2u] = a[44];
+            if (13u < nt) pc.P2.y[(tg + 13u) * ldy + rb + 2u] = a[45];
+            if (14u < nt) pc.P2.y[(tg + 14u) * ldy + rb + 2u] = a[46];
+            if (15u < nt) pc.P2.y[(tg + 15u) * ldy + rb + 2u] = a[47];
         }
         if (rb + 3u < n) {
-            if (0u < nt) pc.P2.y[0u * ldy + rb + 3u] = a[48];
-            if (1u < nt) pc.P2.y[1u * ldy + rb + 3u] = a[49];
-            if (2u < nt) pc.P2.y[2u * ldy + rb + 3u] = a[50];
-            if (3u < nt) pc.P2.y[3u * ldy + rb + 3u] = a[51];
-            if (4u < nt) pc.P2.y[4u * ldy + rb + 3u] = a[52];
-            if (5u < nt) pc.P2.y[5u * ldy + rb + 3u] = a[53];
-            if (6u < nt) pc.P2.y[6u * ldy + rb + 3u] = a[54];
-            if (7u < nt) pc.P2.y[7u * ldy + rb + 3u] = a[55];
-            if (8u < nt) pc.P2.y[8u * ldy + rb + 3u] = a[56];
-            if (9u < nt) pc.P2.y[9u * ldy + rb + 3u] = a[57];
-            if (10u < nt) pc.P2.y[10u * ldy + rb + 3u] = a[58];
-            if (11u < nt) pc.P2.y[11u * ldy + rb + 3u] = a[59];
-            if (12u < nt) pc.P2.y[12u * ldy + rb + 3u] = a[60];
-            if (13u < nt) pc.P2.y[13u * ldy + rb + 3u] = a[61];
-            if (14u < nt) pc.P2.y[14u * ldy + rb + 3u] = a[62];
-            if (15u < nt) pc.P2.y[15u * ldy + rb + 3u] = a[63];
+            if (0u < nt) pc.P2.y[(tg + 0u) * ldy + rb + 3u] = a[48];
+            if (1u < nt) pc.P2.y[(tg + 1u) * ldy + rb + 3u] = a[49];
+            if (2u < nt) pc.P2.y[(tg + 2u) * ldy + rb + 3u] = a[50];
+            if (3u < nt) pc.P2.y[(tg + 3u) * ldy + rb + 3u] = a[51];
+            if (4u < nt) pc.P2.y[(tg + 4u) * ldy + rb + 3u] = a[52];
+            if (5u < nt) pc.P2.y[(tg + 5u) * ldy + rb + 3u] = a[53];
+            if (6u < nt) pc.P2.y[(tg + 6u) * ldy + rb + 3u] = a[54];
+            if (7u < nt) pc.P2.y[(tg + 7u) * ldy + rb + 3u] = a[55];
+            if (8u < nt) pc.P2.y[(tg + 8u) * ldy + rb + 3u] = a[56];
+            if (9u < nt) pc.P2.y[(tg + 9u) * ldy + rb + 3u] = a[57];
+            if (10u < nt) pc.P2.y[(tg + 10u) * ldy + rb + 3u] = a[58];
+            if (11u < nt) pc.P2.y[(tg + 11u) * ldy + rb + 3u] = a[59];
+            if (12u < nt) pc.P2.y[(tg + 12u) * ldy + rb + 3u] = a[60];
+            if (13u < nt) pc.P2.y[(tg + 13u) * ldy + rb + 3u] = a[61];
+            if (14u < nt) pc.P2.y[(tg + 14u) * ldy + rb + 3u] = a[62];
+            if (15u < nt) pc.P2.y[(tg + 15u) * ldy + rb + 3u] = a[63];
         }
     }
 }

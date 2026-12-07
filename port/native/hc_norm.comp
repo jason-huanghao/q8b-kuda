@@ -1,7 +1,8 @@
 #version 450
 // qwen4exp hyper-connection grouped RMSNorm: xn[s][i] = x[s][i] * rsqrt(mean_i(x[s][i]^2) + eps) * gamma[s][i], one workgroup (= one subgroup) per stream s.
 //   P0 = float x[hc][E] (read), P1 = float gamma[hc][E] (read, already folded to 1+w in the GGUF), P2 = float xn[hc][E] (write), P3 unused (valid pointer).
-//   p4 = E (multiple of 256), p9 = eps.  Launch: hc workgroups of 64 threads.  No shared memory / barriers.
+//   p4 = E (multiple of 256), p9 = eps.  Launch: hc workgroups of 64 threads.
+//   BATCHED: workgroup y = token; p5 = token stride of x and xn in floats (gamma shared).  Decode launches y = 1 (token 0).  No shared memory / barriers.
 #extension GL_EXT_buffer_reference : require
 #extension GL_EXT_buffer_reference2 : require
 #extension GL_KHR_shader_subgroup_basic : require
@@ -26,9 +27,9 @@ layout(push_constant) uniform PC {
 layout(local_size_x = 64) in;
 // q8b_shared 0
 void main() {
-    uint t = gl_LocalInvocationID.x, n4 = uint(pc.p4) >> 2, base = gl_WorkGroupID.x * n4;
+    uint t = gl_LocalInvocationID.x, n4 = uint(pc.p4) >> 2, base = gl_WorkGroupID.x * n4, tb = gl_WorkGroupID.y * (uint(pc.p5) >> 2);
     float ss = 0.0;
-    for (uint i = t; i < n4; i += 64u) { vec4 v = pc.P0.x[base + i]; ss += dot(v, v); }
+    for (uint i = t; i < n4; i += 64u) { vec4 v = pc.P0.x[tb + base + i]; ss += dot(v, v); }
     float r = inversesqrt(subgroupAdd(ss) / float(pc.p4) + pc.p9);
-    for (uint i = t; i < n4; i += 64u) pc.P2.y[base + i] = pc.P0.x[base + i] * r * pc.P1.g[base + i];
+    for (uint i = t; i < n4; i += 64u) pc.P2.y[tb + base + i] = pc.P0.x[tb + base + i] * r * pc.P1.g[base + i];
 }

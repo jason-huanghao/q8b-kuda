@@ -2,7 +2,7 @@
 // qwen4exp MoE FFN activation between the gate/up and down GEMVs: hh[s][i] = w[s] * silu(gate[s][i]) * up[s][i] for the 8 routed slots (down is linear, so the router weight
 // can be folded in here), and slot 8 = the shared expert: silu(sg[i]) * su[i] (weight 1; its sigmoid gate is applied in moe_combine).
 //   P0 = float gu[2][8][512] (read; gate slots then up slots, the fused gate+up dispatch), P1 = float w[8] (read), P2 = float sgu[1024] (read; shared gate 512 | shared up 512),
-//   P3 = float hh[9][512] (write).  Launch: 72 workgroups of 64 threads (9 x 512 elements).
+//   P3 = float hh[9][512] (write).  BATCHED: workgroup y = token, token strides p4 (gu), p5 (w), p6 (sgu), p7 (hh); decode launches y = 1.  Launch: 72 workgroups of 64 threads (9 x 512 elements).
 #extension GL_EXT_buffer_reference : require
 #extension GL_EXT_buffer_reference2 : require
 #extension GL_KHR_shader_subgroup_basic : require
@@ -27,9 +27,9 @@ layout(local_size_x = 64) in;
 void main() {
     uint i = gl_GlobalInvocationID.x;
     if (i >= 4608u) return;
-    uint s = i >> 9, j = i & 511u;
+    uint s = i >> 9, j = i & 511u, tk = gl_WorkGroupID.y, og = tk * uint(pc.p4), ow = tk * uint(pc.p5), os = tk * uint(pc.p6), oh = tk * uint(pc.p7);
     float g, u, w = 1.0;
-    if (s < 8u) { g = pc.P0.gu[i]; u = pc.P0.gu[4096u + i]; w = pc.P1.w[s]; }
-    else { g = pc.P2.sgu[j]; u = pc.P2.sgu[512u + j]; }
-    pc.P3.hh[i] = w * (g / (1.0 + exp(-g))) * u;
+    if (s < 8u) { g = pc.P0.gu[og + i]; u = pc.P0.gu[og + 4096u + i]; w = pc.P1.w[ow + s]; }
+    else { g = pc.P2.sgu[os + j]; u = pc.P2.sgu[os + 512u + j]; }
+    pc.P3.hh[oh + i] = w * (g / (1.0 + exp(-g))) * u;
 }

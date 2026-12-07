@@ -2,6 +2,7 @@
 // qwen4exp GatedDeltaNet decode, stage 3: gated RMSNorm per v head: final[h][j] = o[h][j] * rsqrt(mean_j o^2 + p9) * w[j] * sigmoid(z[h][j]).
 //   P0 = float o[32][128] (read), P1 = float y (read; z at p4 = 8192), P2 = float w[128] (read, ssm_norm), P3 = float final[4096] (write).  p9 = eps.
 //   Launch: 32 workgroups of 64 threads (one subgroup, 2 elements per thread).
+//   BATCHED: workgroup y = token, token strides p5 (o and final), p6 (y); decode launches y = 1.
 #extension GL_EXT_buffer_reference : require
 #extension GL_EXT_buffer_reference2 : require
 #extension GL_KHR_shader_subgroup_basic : require
@@ -26,10 +27,10 @@ layout(push_constant) uniform PC {
 layout(local_size_x = 64) in;
 // q8b_shared 0
 void main() {
-    uint h = gl_WorkGroupID.x, t = gl_LocalInvocationID.x, b = h * 128u + t;
+    uint h = gl_WorkGroupID.x, t = gl_LocalInvocationID.x, tk = gl_WorkGroupID.y, b = tk * uint(pc.p5) + h * 128u + t;
     float a0 = pc.P0.o[b], a1 = pc.P0.o[b + 64u];
     float r = inversesqrt(subgroupAdd(a0 * a0 + a1 * a1) / 128.0 + pc.p9);
-    uint z = uint(pc.p4) + b;
+    uint z = tk * uint(pc.p6) + uint(pc.p4) + h * 128u + t;
     pc.P3.f[b] = a0 * r * pc.P2.w[t] / (1.0 + exp(-pc.P1.y[z]));
     pc.P3.f[b + 64u] = a1 * r * pc.P2.w[t + 64u] / (1.0 + exp(-pc.P1.y[z + 64u]));
 }

@@ -3,6 +3,7 @@
 // (ties -> lowest index), weights = selected probabilities / max(sum, 6.103515625e-5) (if p6 != 0, the qwen4exp norm_w), times p9 if p9 not in {0, 1}.
 //   P0 = float logits[n_expert] (read), P1 = int ids[n_used] (write, descending probability), P2 = float weights[n_used] (write), P3 unused (valid pointer).
 //   p4 = n_expert (<= 256), p5 = n_used (<= 16), p6 = normalize flag, p9 = weight scale.  Launch: ONE workgroup of 64 threads.
+//   BATCHED: workgroup y = token; p7 = logits token stride, p8 = ids / weights token stride.  Decode launches y = 1.
 // The workgroup is one subgroup (Turnip A690 subgroup size is 64..128), so there is no shared memory and no barrier: every reduction is a subgroup op.
 #extension GL_EXT_buffer_reference : require
 #extension GL_EXT_buffer_reference2 : require
@@ -28,11 +29,11 @@ layout(local_size_x = 64) in;
 // q8b_shared 0
 void main() {
     int t = int(gl_LocalInvocationID.x);
-    int ne = min(pc.p4, 256), nu = min(pc.p5, 16);
-    float v0 = t < ne ? pc.P0.lg[t] : -3.402823466e38;
-    float v1 = t + 64 < ne ? pc.P0.lg[t + 64] : -3.402823466e38;
-    float v2 = t + 128 < ne ? pc.P0.lg[t + 128] : -3.402823466e38;
-    float v3 = t + 192 < ne ? pc.P0.lg[t + 192] : -3.402823466e38;
+    int ne = min(pc.p4, 256), nu = min(pc.p5, 16), lo = int(gl_WorkGroupID.y) * pc.p7, io = int(gl_WorkGroupID.y) * pc.p8;
+    float v0 = t < ne ? pc.P0.lg[lo + t] : -3.402823466e38;
+    float v1 = t + 64 < ne ? pc.P0.lg[lo + t + 64] : -3.402823466e38;
+    float v2 = t + 128 < ne ? pc.P0.lg[lo + t + 128] : -3.402823466e38;
+    float v3 = t + 192 < ne ? pc.P0.lg[lo + t + 192] : -3.402823466e38;
     float mx = subgroupMax(max(max(v0, v1), max(v2, v3)));
     float e0 = t < ne ? exp(v0 - mx) : 0.0, e1 = t + 64 < ne ? exp(v1 - mx) : 0.0, e2 = t + 128 < ne ? exp(v2 - mx) : 0.0, e3 = t + 192 < ne ? exp(v3 - mx) : 0.0;
     float inv = 1.0 / subgroupAdd((e0 + e1) + (e2 + e3));
@@ -53,6 +54,6 @@ void main() {
     if (t == 0) {
         float den = pc.p6 != 0 ? max(sum, 6.103515625e-5) : 1.0;
         float sc = (pc.p9 != 0.0 && pc.p9 != 1.0) ? pc.p9 : 1.0;
-        for (int r = 0; r < 16; r++) if (r < nu) { pc.P1.ids[r] = sid[r]; pc.P2.w[r] = sel[r] / den * sc; }
+        for (int r = 0; r < 16; r++) if (r < nu) { pc.P1.ids[io + r] = sid[r]; pc.P2.w[io + r] = sel[r] / den * sc; }
     }
 }

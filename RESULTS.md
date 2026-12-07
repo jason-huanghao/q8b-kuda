@@ -450,3 +450,27 @@ Full 40 layers + MTP block, one process (logs/moe/quality/q4e-vs-exact-s25.log; 
 | 3000 tokens (corpus text twice) | 39.8 | 13.03 | 14.40 | 1.105 | identical |
 | all 4 | | 13.50 | 15.55 | 1.152 | |
 At 3000 tokens of context plain decode keeps 95 % of its short-prompt speed; MTP catch-up over the long prompt takes 7.4 s (per-token MTP steps). Lowest MemAvailable 3.21 GiB.
+
+### MoE step 26: faster batched prefill - 512-token passes, per-token kernels batched, GEMM token groups in one dispatch; bit-identical (2026-12-07)
+Ideas checked against strata (github.com/Niko1221/Strata docs): its MoE prompt kernels read each expert once per chunk and use chunks up to 4096 tokens; ours used 64. Its CPU/GPU expert split, PCIe streaming, route-tail skip (KLD 0.0071 -> 0.0133 in its own docs) and q4 KV cache do not apply or fail the gate.
+Changes (moe/engine/q4e.c and kernels), all with the same per-token arithmetic as before:
+- P1: prefill pass size BMAX 64 -> 512 (env Q4E_BMAX 16..1024; batch buffers about 0.4 MB per token, the start check adds them). Experts are read once per pass (about 16 tokens per expert instead of 2).
+- P2: hc_norm, hc_combine, router_topk, moe_act, moe_combine, gdn_post take the token from workgroup y and per-buffer token strides in unused push constants; the batched path launches each once per layer instead of once per token (decode launches y = 1, unchanged). Q4E_PERTOK=1 restores the per-token launches. 16 layers / 1500 tokens: 239k -> 41k launches.
+- P3: q8_0p_gemm_i8 (gen_q8_0d.py) runs all 16-token groups of a batch in one dispatch, token groups on grid x and row blocks on grid y (p9 = 1), so neighbouring workgroups share weight rows; the 260-row HC down-inject GEMM had only 17 workgroups per launch (1282 -> 383 ms). Q4E_GEMM_SWAP=0 puts token groups on y (slower for the large matrices: qkvz 1430 -> 1748 ms).
+- Tile sweep of q8_0p_gemm_i8 (R NT TH, 16 layers, prefill tok/s): 4 16 64 (kept) 131.7, 8 8 64 133.4, 4 32 64 125.3, 2 32 64 115.8, 4 16 128 131.3 (needs block size 128 from the host, env Q4E_GTH; with 64 it gave wrong ids), 8 16 64 device lost (rc -4, no memory leak). Kept 4 16 64.
+Checks (16 layers): batched-prefill KLD over all 3 chunks identical at every printed digit for BMAX 64, 256 and after P2 (mean KLD 9.788499, PPL 35932.3081); decode and verify paths (one chunk) 10.474384 / 63475.0333 as in step 25; 32 generated ids after the 1500-token prompt identical for BMAX 64 / 256 / 512 and after P2/P3. (The ids in logs/moe/q4e-16l-ctx1500-splitk.log differ from gen 9 on; that binary is gone and a BMAX 64 run of this one reproduces the new ids, so they are not a regression of this step.)
+16 layers, 1500-token prompt, no profiler (logs/moe/q4e-16l-ctx1500-b256.log, -p123.log): prefill BMAX 64 98.8 tok/s -> 256 109.8 -> 512 114.9 -> + P2 124.6 -> + P3 131.8 tok/s (x1.33); decode 27.8-28.3 tok/s unchanged. Profile after (logs/moe/q4e-16l-ctx1500-p123-prof.log): dense int8 GEMMs 4.50 s and expert GEMMs 3.68 s of 11.96 s kernel time, gdn_delta_b 0.57 s, the per-token PLE GEMVs 0.63 s.
+Full 40 layers + MTP block (logs/moe/quality/q4e-vs-exact-s26.log, same command as step 25):
+| path vs exact F16 | mean KLD | top-1 | PPL ratio | max KLD |
+|---|---|---|---|---|
+| decode | 0.007264 | 98.039 % | 1.00920 | 0.1967 |
+| batched prefill | 0.018443 | 95.686 % | 1.00849 | 1.5450 |
+Both identical to step 25 at every printed digit (the prefill-path absolute-gate question from step 25 is unchanged, not made worse).
+| prompt | prefill tok/s (step 25) | plain tok/s | MTP tok/s | ids |
+|---|---|---|---|---|
+| agent (60 tokens) | 45.7 (42.7) | 13.57 | 15.62 | identical |
+| zh (37) | 39.1 (36.2) | 13.61 | 15.27 | identical |
+| code (51) | 42.8 (39.0) | 13.94 | 16.53 | identical |
+| 3000 tokens | 52.8 (39.8) | 13.04 | 14.56 | identical |
+| all 4 | | 13.53 | 15.46 (x1.143) | |
+Decode unchanged within run-to-run noise (step 25: 13.50 / 15.55). Short prompts gain only from P2 (they fit in one pass anyway). The MTP block still catches up over the prompt one token at a time: 7.4 s for 3000 tokens (13 % on top of the 56.8 s prefill) - next target, with the dense int8 GEMM kernel itself (about 10 % of the int8-dot peak). Lowest MemAvailable 3.25 GiB. GPU-memory leak after the full run again: Unevictable 0.76 -> 4.15 GiB (reboot needed).

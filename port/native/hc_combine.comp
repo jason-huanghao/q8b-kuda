@@ -1,6 +1,7 @@
 #version 450
 // qwen4exp hyper-connection combine: out[s][i] = x[s][i] + bo[i] * 2*sigmoid(li[p5 + s] * p9)   (li = raw down_inject output, inject rows start at p5 = 256, p9 = 1/hc)
 //   P0 = vec4 x[hc][E] (read), P1 = vec4 bo[E] (read), P2 = float li (read), P3 = vec4 out[hc][E] (write); p4 = E (multiple of 4), p6 = hc.
+//   BATCHED: workgroup y = token; x/out token stride hc*E, bo stride E, li stride p7 floats.  Decode launches y = 1.
 //   Launch: ceil(hc*E/4/64) workgroups of 64 threads (one vec4 per thread).  out may alias x.
 #extension GL_EXT_buffer_reference : require
 #extension GL_EXT_buffer_reference2 : require
@@ -28,7 +29,7 @@ layout(local_size_x = 64) in;
 void main() {
     uint v = gl_GlobalInvocationID.x, n4 = uint(pc.p4) >> 2;
     if (v >= n4 * uint(pc.p6)) return;
-    uint s = v / n4, i = v - s * n4;
-    float w = 2.0 / (1.0 + exp(-pc.P2.li[uint(pc.p5) + s] * pc.p9));
-    pc.P3.y[v] = pc.P0.x[v] + pc.P1.bo[i] * w;
+    uint s = v / n4, i = v - s * n4, tk = gl_WorkGroupID.y, tx = tk * n4 * uint(pc.p6);
+    float w = 2.0 / (1.0 + exp(-pc.P2.li[tk * uint(pc.p7) + uint(pc.p5) + s] * pc.p9));
+    pc.P3.y[tx + v] = pc.P0.x[tx + v] + pc.P1.bo[tk * n4 + i] * w;
 }

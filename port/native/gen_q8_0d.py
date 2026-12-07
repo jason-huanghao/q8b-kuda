@@ -2,7 +2,8 @@
 """Multi-token Q8_0 GEMM on packed int8 dot products (OpSUDot, VK_KHR_shader_integer_dot_product): weights (unit-planar, port/q8_0_repack.h) are XORed with 0x80 to unsigned,
 activations come from q8_quant.comp (int8 per 32-block + scale + per-16 sums).  sum(w*x) = sum((w+128)*x) - 128*sum(x).
 usage: gen_q8_0d.py OUT.comp R NT TH
-P0 = W, P1 = XQ (token stride p7 words), P2 = Y (token stride p8 floats), P3 unused, p4 = rows, p5 = K, p6 = active tokens (<= NT).  Rows per workgroup = R * TH / 16."""
+P0 = W, P1 = XQ (token stride p7 words), P2 = Y (token stride p8 floats), P3 unused, p4 = rows, p5 = K, p6 = active tokens.  Rows per workgroup = R * TH / 16.
+Grid: x = row blocks, y = groups of NT tokens (p9 > 0.5: swapped, x = token groups, y = row blocks, so neighbouring workgroups share weight rows) (group y handles tokens y*NT .. y*NT+NT-1 with the same per-token arithmetic as a lone launch)."""
 import sys
 out, R, NT, TH = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4]); G = TH // 16
 L = []; A = L.append
@@ -19,8 +20,9 @@ A('layout(local_size_x = %d) in;' % TH); A('// q8b_shared 0')
 A('void main() {')
 A('    uint li = gl_LocalInvocationID.x;')
 A('    uint lane = li % 16u, grp = li / 16u;')
-A('    uint n = uint(pc.p4), nu = uint(pc.p5) >> 8, nt = uint(pc.p6), qs = uint(pc.p7);')
-A('    uint rb = (gl_WorkGroupID.x * %du + grp) * %du;' % (G, R))
+A('    bool sw = pc.p9 > 0.5; uint wx = sw ? gl_WorkGroupID.y : gl_WorkGroupID.x, wy = sw ? gl_WorkGroupID.x : gl_WorkGroupID.y;')
+A('    uint n = uint(pc.p4), nu = uint(pc.p5) >> 8, qs = uint(pc.p7), tg = wy * %du, nt = min(uint(pc.p6) - tg, %du);' % (NT, NT))
+A('    uint rb = (wx * %du + grp) * %du;' % (G, R))
 A('    uint last = n - 1u;')
 for r in range(R): A('    uint o%d = min(rb + %du, last) * nu * 17u;' % (r, r))
 A('    float a[%d];' % (R * NT))
@@ -32,7 +34,7 @@ for r in range(R):
     A('        float d%d = unpackHalf2x16(sc%d[lane >> 2] >> ((lane & 2u) << 3)).x;' % (r, r))
 for t in range(NT):
     A('        if (%du < nt) {' % t)
-    A('            uint xb = %du * qs + u * 88u;' % t)
+    A('            uint xb = (tg + %du) * qs + u * 88u;' % t)
     A('            uvec4 xv = pc.P1.x4[(xb >> 2) + lane];')
     A('            float dx = uintBitsToFloat(xq.xw[xb + 64u + (lane >> 1)]); int sx = int(xq.xw[xb + 72u + lane]) * 128;')
     for r in range(R):
@@ -46,7 +48,7 @@ A('    }')
 A('    if (lane == 0u) {'); A('        uint ldy = uint(pc.p8);')
 for r in range(R):
     A('        if (rb + %du < n) {' % r)
-    for t in range(NT): A('            if (%du < nt) pc.P2.y[%du * ldy + rb + %du] = a[%d];' % (t, t, r, r * NT + t))
+    for t in range(NT): A('            if (%du < nt) pc.P2.y[(tg + %du) * ldy + rb + %du] = a[%d];' % (t, t, r, r * NT + t))
     A('        }')
 A('    }'); A('}')
 open(out, 'w').write('\n'.join(L) + '\n')

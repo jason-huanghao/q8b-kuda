@@ -502,3 +502,19 @@ Full 40 layers + MTP (logs/moe/quality/q4e-vs-exact-s28.log, same command as ste
 | 3000 tokens | 13.03 | 15.41 (14.53) | 55/74 (55/74) | 8.0 | identical |
 | all 4 | 13.49 | 16.65 (15.51), x1.234 (x1.147) | 79.4 % (78.2 %) | | |
 Gate: pmin 0.5 16.65, 0.6 16.61, 0.7 16.40 tok/s, so the default stays 0.5 (ids identical at all three). No draft was lost to the subset on these prompts (accepted counts equal or higher). Lowest MemAvailable 3.24 GiB (step 27: 3.50; the subset head adds 0.18 GiB). This full run did not leak GPU memory (Unevictable 0.60 -> 0.16 GiB), unlike most earlier full runs.
+
+### MoE step 29: faster int8 GEMMs in the prefill (2026-12-07)
+Only the dense int8 GEMM kernels changed; both give bit-identical output to the step-28 kernel (all 7 GEMM shapes of the model, 512 tokens: 0 floats differ; port/test/q8g_bench.c).
+* `q8_0p_gemm_i8` (gen_q8_0d.py, new INC=2 option, config "8 8 64 2": 8 rows x 8 tokens per thread, 32 rows per workgroup): incremental indices, branch-free full token groups, named accumulators instead of an array. 12352 x 2048 x 512: 45.6 -> 34.3 ms. The old kernel is Q8DCFG="4 16 64" with Q4E_GNT=16 Q4E_GRPW=16.
+* new `q8_0p_gemm_k1` (gen_q8_0k1.py "2 2 16 4") for K = 256 (HC up-projection 8192 x 256): each thread computes whole outputs instead of reducing 16 lanes with shuffles, same summation tree (`precise`): 12.1 ms (old) / 10.5 ms (8x8) -> 4.0 ms. Q4E_NOK1=1 turns it off.
+16 layers, 1500-token prompt: prefill 131.8 -> 152.3 tok/s (x1.16), 32 ids identical, batched-prefill KLD 9.788499 / PPL 35932.3081 as before (logs/moe/q4e-16l-ctx1500-s29.log, q4e-16l-kld-s29.log). Profile with the 8x8 kernel only (before k1): dense GEMMs 4.50 -> 3.51 s, all kernels 11.96 -> 10.93 s (q4e-16l-ctx1500-s29-prof.log).
+Full 40 layers + MTP (logs/moe/quality/q4e-vs-exact-s29.log, same command as step 28): KLD vs exact unchanged at every printed digit (decode 0.007264 / 98.039 %, batched prefill 0.018443 / 95.686 %).
+| prompt | prefill tok/s (step 28) | plain tok/s | MTP tok/s | ids |
+|---|---|---|---|---|
+| agent (60) | 47.5 (45.4) | 13.49 | 16.47 | identical |
+| zh (37) | 41.7 (37.8) | 13.47 | 16.85 | identical |
+| code (51) | 46.0 (39.6) | 13.52 | 17.39 | identical |
+| 3000 tokens | 58.9 (53.2) | 12.96 | 15.24 | identical |
+| all 4 | | 13.36 (13.49) | 16.45 (16.65) | |
+Decode does not use these kernels; its rates are within run-to-run noise of step 28 and draft/verified/accepted counts are identical. MTP catch-up (3000 tokens) 3.44 -> 3.30 s. Lowest MemAvailable 3.19 GiB; Unevictable 0.23 -> 1.47 GiB.
+Negative results: the shared-memory tiled kernel (gen_q8_0g.py, not in the image) at best equalled the old one (register spills); the same incremental-index change on the expert kernels (gen_moe_i8.py) changed their sum by < 1 % and larger tiles were 2-4x slower, so it was not kept.

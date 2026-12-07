@@ -16,6 +16,6 @@ if awk -v u="$u0" -v m="$LEAKMAX" 'BEGIN{exit !(u>m)}'; then
   echo "gpu-run: Unevictable $u0 GiB > $LEAKMAX GiB (leaked GPU memory); not starting - reboot first" >&2; exit 5; fi
 bash "$D/scripts/memguard-run.sh" -n "$NEED" -f "$FLOOR" -- "$@"; rc=$?
 sleep 2; u1=$(unev)
-printf '%s rc=%d unevictable %s -> %s GiB (+%s) : %s\n' "$(date -u +%FT%TZ)" "$rc" "$u0" "$u1" "$(awk -v a="$u0" -v b="$u1" 'BEGIN{printf "%.2f", b-a}')" "$(basename "$1") ${*:2:6}" >> "$D/logs/moe/gpu-leak.log"
+printf '%s rc=%d unevictable %s -> %s GiB (+%s) : %s\n' "$(date -u +%FT%TZ)" "$rc" "$u0" "$u1" "$(awk -v a="$u0" -v b="$u1" 'BEGIN{printf "%.2f", b-a}')" "$(echo "$(basename "$1") ${*:2:12}" | cut -c1-300)" >> "$D/logs/moe/gpu-leak.log"
 echo "gpu-run: rc=$rc, Unevictable $u0 -> $u1 GiB" >&2
 exit $rc

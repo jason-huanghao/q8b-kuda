@@ -430,3 +430,23 @@ Full 40 layers + MTP block, one process (logs/moe/mtp/q4e-40l-s24.log):
 | MTP, gate 0.3 | 14.85 | 15.80 | 15.85 | 15.49 (x1.141) |
 | MTP, gate 0.5 | 15.05 | 15.72 | 15.94 | 15.56 (x1.146) |
 Verify 103-105 ms (step 23: 107-108), draft 14 ms, gated plain step 72 ms. Draft confidence predicts acceptance: drafts with confidence >= 0.9 were right 101 of 102 times (no gate, all prompts), < 0.5 right 18 of 36. Lowest MemAvailable 3.41 GiB; GPU-memory leak after the run again: Unevictable 0.58 -> 4.44 GiB.
+
+### MoE step 25: split-K decode attention, runtime context length (--ctx), GPU-leak tests (2026-12-07)
+GPU-memory leak tests (each one process, via scripts/gpu-run.sh; logs/moe/mtp/*leaktest.log): no leak with 30 layers (16.8 GiB on the GPU), with 16 layers + a 13 GiB host-RAM balloon (MemAvailable down to 3.6 GiB), or with all 40 layers at `--cap-gb 17` (16.9 GiB, experts streamed). Every full-model run (21.6-22.6 GiB) leaks 4-8 GiB (this step's: 0.60 -> 5.33 GiB). So the trigger is the size of the GPU allocation (threshold between 17 and 21.6 GiB), not RAM pressure and not the 40-layer code path. Not pinned further (each try costs a reboot).
+Changes:
+- `qsa_attn_part.comp` + `qsa_attn_comb.comp` replace the converted `attention_decode_gqa` (one workgroup per q head, 16 workgroups; beyond 2048 positions a single-thread scalar loop) in all three paths (decode, verify, batched prefill). Part: workgroup = kv head x chunk of positions (multiple of 16, <= 32 chunks per kv head, Q4E_ATT_NCH), tiles of 16 positions with an online softmax, q of the 8 heads in shared memory. Comb: chunk stats one chunk per lane, weights through shared memory. Q4E_OLDATT=1 restores the old kernel; Q4E_ATTCHK=1 compares both every 97th position (<= 2048).
+- `--ctx N` (default 2048 as before, up to 32768): KV cache, rope table and token arrays sized at run time; the start check adds the extra KV bytes; prompts that do not fit are refused instead of overrunning the cache.
+- Negative, not kept: subgroupShuffle (dynamic index) in the combine kernel was 7x slower than shared memory; a shuffle-free part kernel (shared-memory partial sums) was 30 % slower; `router_topk` as a rank count over shared memory was bit-identical but 38.8 us vs 18 us.
+Checks (16 layers): new vs old attention output max relative difference 4.5e-6 (72 checks up to 1455 positions). KLD one chunk: old kernel reproduces PPL 63475.0287; new 63475.0333, mean KLD 10.474384 both, decode and verify paths identical to each other.
+16 layers, 1500-token prompt (logs/moe/q4e-16l-ctx1500-prof.log -> -splitk.log): attention 4352 -> 790 ms, prefill 62.6 -> 84.2 tok/s, decode at ~1500 context 20.9 -> 22.5 tok/s (32 tokens, noisy: 22.5-23.8 over runs). 3500-token prompt with --ctx 4096 (logs/moe/q4e-16l-ctx3500-splitk.log): prefill 80.3 tok/s, decode 24.0 tok/s (the old kernel could not run past 2048).
+Full 40 layers + MTP block, one process (logs/moe/quality/q4e-vs-exact-s25.log; `--mtp --ctx 4096 --kld kld-exact-512.bin --kld-both --prompts moe/quality/prompts/mtp-prompts-long.ids --gen 128`):
+- Decode path vs exact: mean KLD 0.007264, top-1 98.039 %, PPL ratio 1.00920, max 0.1967 - identical to step 22/24 at every printed digit. Passes.
+- Batched prefill path vs exact: mean KLD 0.018443 (step 22: 0.017958), top-1 95.686 % (95.294), PPL ratio 1.00849 (1.01224), max KLD 1.545 at pos 401 (1.290). Relative gate passes (<= 0.02025, >= 94.79 %); the ABSOLUTE gate (<= 0.0183) is MISSED by 0.00014. The int8 activation rounding turns the 1e-6 attention differences into larger ones (the decode path, fp32, did not move); top-1 and PPL got better, the mean got worse through a few positions (quarter 2: 0.034). Reported to the user; not decided.
+| prompt | prefill tok/s | plain tok/s | MTP tok/s (gate 0.5) | speed-up | ids |
+|---|---|---|---|---|---|
+| agent (60 tokens) | 42.7 | 13.72 | 15.80 | 1.152 | identical |
+| zh (37) | 36.2 | 13.46 | 15.59 | 1.158 | identical |
+| code (51) | 39.0 | 13.80 | 16.58 | 1.201 | identical |
+| 3000 tokens (corpus text twice) | 39.8 | 13.03 | 14.40 | 1.105 | identical |
+| all 4 | | 13.50 | 15.55 | 1.152 | |
+At 3000 tokens of context plain decode keeps 95 % of its short-prompt speed; MTP catch-up over the long prompt takes 7.4 s (per-token MTP steps). Lowest MemAvailable 3.21 GiB.

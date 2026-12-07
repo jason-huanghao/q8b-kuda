@@ -1,0 +1,72 @@
+#version 450
+// Split-K decode attention, stage 1 (QSA layers: 16 q heads, 2 kv heads, head dim 256, f32 K/V cache [pos][2][256]).
+// One workgroup = one kv head x one chunk of p8 cache positions (p8 a multiple of 16), walked in tiles of 16 with an online softmax:
+//   scores: 4 lanes per position (64 dims each, K tile in registers, q of the 8 heads in shared memory), reduced with 2 shuffles;
+//   softmax stats: 8 lanes per head (2 positions each); P.V: each thread owns 4 of the 256 dims for all 8 heads.
+// Output partial[(chunk*2 + kvh)*8 + j][0..255] = sum_pos exp(s - m) V, [256] = m, [257] = l = sum_pos exp(s - m)   (stride 260 floats).
+//   P0 = float q[16][256], P1 = K cache, P2 = V cache, P3 = float partial.   p7 = number of positions (pos + 1), p8 = positions per chunk, p9 = softmax scale.
+//   Launch: 2 * ceil(p7 / p8) workgroups of 64 threads (x = chunk * 2 + kvh).   qsa_attn_comb merges the chunks.
+#extension GL_EXT_buffer_reference : require
+#extension GL_EXT_buffer_reference2 : require
+#extension GL_KHR_shader_subgroup_basic : require
+#extension GL_KHR_shader_subgroup_shuffle : require
+layout(buffer_reference, std430, buffer_reference_align = 16) readonly buffer KB0 { vec4 q4[]; };
+layout(buffer_reference, std430, buffer_reference_align = 16) readonly buffer KB1 { vec4 k4[]; };
+layout(buffer_reference, std430, buffer_reference_align = 16) readonly buffer KB2 { vec4 v4[]; };
+layout(buffer_reference, std430, buffer_reference_align = 16) writeonly buffer KB3 { float o[]; };
+layout(push_constant) uniform PC { KB0 P0; KB1 P1; KB2 P2; KB3 P3; int p4; int p5; int p6; int p7; int p8; float p9; } pc;
+layout(local_size_x = 64) in;
+// q8b_shared 9248
+shared vec4 sq[512];        // q of this kv head's 8 q heads
+shared float sc[128];       // scores [j][16]
+shared float sp[128];       // exp(s - m_new) [j][16]
+shared float sa[8];         // rescale factor exp(m_old - m_new) per head
+void main() {
+    uint wg = gl_WorkGroupID.x, kvh = wg & 1u, chunk = wg >> 1, t = gl_LocalInvocationID.x;
+    uint npos = uint(pc.p7), cb = chunk * uint(pc.p8), ce = min(npos, cb + uint(pc.p8));
+    for (uint i = t; i < 512u; i += 64u) sq[i] = pc.P0.q4[kvh * 512u + i];
+    uint pl = t >> 2, ln = t & 3u;           // scores: position lane, dim quarter
+    uint hj = t >> 3, hl = t & 7u;           // softmax stats: head, 2 positions
+    float m = -3.0e38, l = 0.0;              // running stats of head hj (identical in its 8 lanes)
+    vec4 acc[8];
+    for (uint j = 0u; j < 8u; j++) acc[j] = vec4(0.0);
+    barrier();
+    for (uint p0 = cb; p0 < ce; p0 += 16u) {
+        uint pos = p0 + pl; bool valid = pos < ce;
+        uint kb = ((min(pos, ce - 1u) * 2u + kvh) * 256u + ln * 64u) >> 2;
+        vec4 kr[16];
+        for (uint i = 0u; i < 16u; i++) kr[i] = pc.P1.k4[kb + i];
+        for (uint j = 0u; j < 8u; j++) {
+            uint qb = j * 64u + ln * 16u;
+            float s = 0.0;
+            for (uint i = 0u; i < 16u; i++) s += dot(kr[i], sq[qb + i]);
+            s += subgroupShuffleXor(s, 1u); s += subgroupShuffleXor(s, 2u);
+            if (ln == 0u) sc[j * 16u + pl] = valid ? s * pc.p9 : -3.0e38;
+        }
+        barrier();
+        float s0 = sc[hj * 16u + hl * 2u], s1 = sc[hj * 16u + hl * 2u + 1u];
+        float tm = max(s0, s1);
+        tm = max(tm, subgroupShuffleXor(tm, 1u)); tm = max(tm, subgroupShuffleXor(tm, 2u)); tm = max(tm, subgroupShuffleXor(tm, 4u));
+        float mn = max(m, tm);
+        float e0 = (p0 + hl * 2u < ce) ? exp(s0 - mn) : 0.0, e1 = (p0 + hl * 2u + 1u < ce) ? exp(s1 - mn) : 0.0;
+        sp[hj * 16u + hl * 2u] = e0; sp[hj * 16u + hl * 2u + 1u] = e1;
+        float es = e0 + e1;
+        es += subgroupShuffleXor(es, 1u); es += subgroupShuffleXor(es, 2u); es += subgroupShuffleXor(es, 4u);
+        float al = exp(m - mn);
+        l = l * al + es; m = mn;
+        if (hl == 0u) sa[hj] = al;
+        barrier();
+        for (uint j = 0u; j < 8u; j++) acc[j] *= sa[j];
+        uint n = min(16u, ce - p0);
+        for (uint i = 0u; i < n; i++) {
+            vec4 v = pc.P2.v4[(((p0 + i) * 2u + kvh) * 256u >> 2) + t];
+            for (uint j = 0u; j < 8u; j++) acc[j] += sp[j * 16u + i] * v;
+        }
+    }
+    uint base = (chunk * 2u + kvh) * 8u * 260u;
+    for (uint j = 0u; j < 8u; j++) {
+        uint ob = base + j * 260u + t * 4u;
+        pc.P3.o[ob] = acc[j].x; pc.P3.o[ob + 1u] = acc[j].y; pc.P3.o[ob + 2u] = acc[j].z; pc.P3.o[ob + 3u] = acc[j].w;
+    }
+    if (hl == 0u) { pc.P3.o[base + hj * 260u + 256u] = m; pc.P3.o[base + hj * 260u + 257u] = l; }
+}

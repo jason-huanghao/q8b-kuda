@@ -1,0 +1,47 @@
+memguard: start, MemAvailable 26.66 GiB, floor 2.0 GiB
+mem guard: MemAvailable 26.66 GiB, need 17.00 + margin 3.00 GiB, floor 1.50 GiB
+loaded layer 7, device 4.89 GiB, 5.1 s
+loaded layer 15, device 8.92 GiB, 9.4 s
+loaded layer 23, device 12.94 GiB, 13.3 s
+loaded layer 31, device 16.52 GiB, 17.0 s
+loaded layer 39, device 16.92 GiB, 17.5 s
+streamed expert layers: 9 of 40; device bytes 16.92 GiB; load 17.5 s
+prefill 60 tokens 10.467 s = 5.73 tok/s (expert streaming 10.132 s)
+prompt done, next token 40
+gen 0: id 3172
+gen 1: id 5313
+gen 2: id 411
+gen 3: id 57710
+gen 4: id 11
+gen 5: id 5732
+gen 6: id 440
+gen 7: id 279
+gen 8: id 2330
+gen 9: id 6588
+gen 10: id 321
+gen 11: id 37282
+gen 12: id 1441
+gen 13: id 1083
+gen 14: id 279
+gen 15: id 3447
+gen 16: id 13
+gen 17: id 271
+gen 18: id 4277
+gen 19: id 271
+gen 20: id 550
+gen 21: id 14392
+gen 22: id 220
+gen 23: id 16
+gen 24: id 25
+gen 25: id 32451
+gen 26: id 279
+gen 27: id 3377
+gen 28: id 321
+gen 29: id 1436
+gen 30: id 279
+gen 31: id 7830
+mem guard: lowest MemAvailable during run 9.20 GiB
+host per step (ms): ple sync wait 1.88, ple host 3.89, final sync wait 10.43, logits readback 0.00, argmax 0.00
+decode 9.98 tok/s (32 tokens, 3.207 s; expert streaming 2.646 s)
+memguard: done rc=0, lowest MemAvailable 9.24 GiB
+gpu-run: rc=0, Unevictable 0.59 -> 0.57 GiB

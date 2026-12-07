@@ -22,7 +22,8 @@
 #define E 2048
 #define HC 4
 #define NLAY 40
-#define MAXCTX 2048
+static int MAXCTX=2048;   /* KV cache positions (--ctx N, up to CTX_LIMIT) */
+#define CTX_LIMIT 32768
 #define NEXP 256
 #define NUSED 8
 #define FFE 512
@@ -185,6 +186,18 @@ static void ffn_block(Layer*y,int L){
   LAUNCH(F_comb,32,64,&dY9,&dLG,&dFFN,&dPAD,&shoff,&z,&z,&z,&z,&sc1); (void)L; }
 static float *HOSTX; static int CUR_T;
 static void check_resid(int L){ if(!(CHECKDIR&&L<NLAY&&REFL[L])) return; CHECK(kuCtxSynchronize()); CHECK(kuMemcpyDtoH(HOSTX,dX,HC*E*4)); double md=0,mr=0; if(L==NLAY-1){ if(CUR_T!=NPROMPT-1) return; } const float*r=REFL[L]+(L==NLAY-1?0:(size_t)CUR_T*8192); for(int i=0;i<8192;i++){ double d=fabs(HOSTX[i]-r[i]); if(d>md)md=d; if(fabs(r[i])>mr)mr=fabs(r[i]); } printf("  tok %2d layer %2d (%s) after attn: residual max|d| %.3e (max %.3e, rel %.2e)\n",CUR_T,L,LY[L].gdn?"GDN":"QSA",md,mr,md/mr); }
+static CUfunction F_attp,F_attc; static CUdeviceptr dATTP; static int OLDATT,ATTCHK,ATT_NCH=32;
+/* QSA decode attention for one token: split-K (qsa_attn_part: <= ATT_NCH chunks per kv head, multiple of 16 positions each; qsa_attn_comb merges them).
+   Q4E_OLDATT=1: the converted single-pass kernel (one workgroup per q head). */
+static void attn(CUdeviceptr q,CUdeviceptr kv,CUdeviceptr at,int plen){
+  int H=16,KVH=2,HD=256,maxpos=MAXCTX,z=0; float sc=1.0f/16.0f; CUdeviceptr kk=kv,vv=kv+(size_t)MAXCTX*512*4,pp=dATTP;
+  if(OLDATT){ LAUNCH(F_attn,16,64,&q,&kk,&vv,&at,&H,&KVH,&HD,&plen,&maxpos,&sc); return; }
+  int ch=(plen+ATT_NCH-1)/ATT_NCH; ch=(ch+15)&~15; int nch=(plen+ch-1)/ch;
+  LAUNCH(F_attp,2*nch,64,&q,&kk,&vv,&pp,&z,&z,&z,&plen,&ch,&sc); LAUNCH(F_attc,16,64,&pp,&pp,&pp,&at,&z,&z,&z,&plen,&ch,&sc);
+  if(ATTCHK&&plen<=2048&&(plen<=3||plen%97==0)){ /* the converted kernel runs one thread per head beyond 2048 */ /* Q4E_ATTCHK=1: compare with the converted kernel */
+    static CUdeviceptr ref; static float a[4096],b[4096]; if(!ref) ref=dalloc(4096*4); LAUNCH(F_attn,16,64,&q,&kk,&vv,&ref,&H,&KVH,&HD,&plen,&maxpos,&sc);
+    CHECK(kuCtxSynchronize()); CHECK(kuMemcpyDtoH(a,at,4096*4)); CHECK(kuMemcpyDtoH(b,ref,4096*4)); double md=0,mr=0; for(int i=0;i<4096;i++){ double d=fabs(a[i]-b[i]); if(d>md)md=d; if(fabs(b[i])>mr)mr=fabs(b[i]); }
+    printf("attn check plen %d chunk %d: max|d| %.3e max|ref| %.3e rel %.2e\n",plen,ch,md,mr,md/mr); } }
 static void run_layer(int L,int pos){
   Layer*y=&LY[L]; int z=0,e=E; float sc=1.0f/16.0f;
   hc_mix(&y->hca,0);
@@ -193,7 +206,7 @@ static void run_layer(int L,int pos){
     gemv_q8(y->w_qkvzba,dMIX,dY,R1,k1); LAUNCH(F_gdn_pre,65,64,&yy,&pr,&cs,&pad,&ba,&co,&co,&z,&z,&l2); LAUNCH(F_gdn_delta,GDN_DELTA_WG,64,&yy,&st,&ao,&yy,&ba,&so,&so,&z,&z,&eps);
     LAUNCH(F_gdn_post,32,64,&ao,&yy,&np,&fin,&zoff,&z,&z,&z,&z,&eps); gemv_q8(y->w_out,fin,dBO,E,k2); }
   else { int R1=9216,k1=E,k2=4096,voff=MAXCTX*512,H=16,KVH=2,HD=256,maxpos=MAXCTX,plen=pos+1,p=pos; float eps=EPS; CUdeviceptr yy=dY,pr=y->qparams,q=dQ,kv=y->kv,kk=y->kv,vv=y->kv+(size_t)MAXCTX*512*4,at=dATT,ga=dGATE,pad=dPAD;
-    gemv_q8(y->w_qkv,dMIX,dY,R1,k1); LAUNCH(F_qsa_prep,20,64,&yy,&pr,&q,&kv,&p,&voff,&z,&z,&z,&eps); LAUNCH(F_attn,16,64,&q,&kk,&vv,&at,&H,&KVH,&HD,&plen,&maxpos,&sc);
+    gemv_q8(y->w_qkv,dMIX,dY,R1,k1); LAUNCH(F_qsa_prep,20,64,&yy,&pr,&q,&kv,&p,&voff,&z,&z,&z,&eps); attn(q,kv,at,plen);
     LAUNCH(F_qsa_gate,64,64,&at,&yy,&ga,&pad,&z,&z,&z,&z,&z,&eps); gemv_q8(y->w_o,dGATE,dBO,E,k2); }
   hc_combine(dBO); check_resid(L);
   hc_mix(&y->hcf,0); ffn_block(y,L); hc_combine(dFFN); (void)e; }
@@ -255,12 +268,12 @@ static void run_layer_b(int L,int pos0,int B,int t0){
   else { int voff=MAXCTX*512,H=16,KVH=2,HD=256,maxpos=MAXCTX; float eps=EPS;
     quant_b(bMIX,E,E,B,0,0.0f); gemm_b(y->w_qkv,bY,12400,9216,E,B);
     for(int b=0;b<B;b++){ bind(b); int p=pos0+b,plen=p+1; CUdeviceptr yy=dY,pr=y->qparams,q=dQ,kv=y->kv,kk=y->kv,vv=y->kv+(size_t)MAXCTX*512*4,at=dATT,ga=dGATE,pad=dPAD;
-      LAUNCH(F_qsa_prep,20,64,&yy,&pr,&q,&kv,&p,&voff,&z,&z,&z,&eps); LAUNCH(F_attn,16,64,&q,&kk,&vv,&at,&H,&KVH,&HD,&plen,&maxpos,&sc); LAUNCH(F_qsa_gate,64,64,&at,&yy,&ga,&pad,&z,&z,&z,&z,&z,&eps); }
+      LAUNCH(F_qsa_prep,20,64,&yy,&pr,&q,&kv,&p,&voff,&z,&z,&z,&eps); attn(q,kv,at,plen); LAUNCH(F_qsa_gate,64,64,&at,&yy,&ga,&pad,&z,&z,&z,&z,&z,&eps); }
     quant_b(bGATE,4096,4096,B,0,0.0f); gemm_b(y->w_o,bBO,E,E,4096,B); }
   for(int b=0;b<B;b++){ bind(b); hc_combine(dBO); if(CHECKDIR){ CUR_T=t0+b; check_resid(L); } }
   hc_mix_b(&y->hcf,B); ffn_block_b(y,L,B);
   for(int b=0;b<B;b++){ bind(b); hc_combine(dFFN); } }
-static int TOKS[4096];
+static int TOKS[CTX_LIMIT+16];
 /* ---------------- quality: KL divergence vs llama.cpp (llama-perplexity --kl-divergence-base file) ----------------
  * Same statistics as llama.cpp's --kl-divergence: per position p >= n_ctx/2 the base log-probs (uint16-compressed) are compared with ours. */
 static int KLD_ON, KLD_FIRST, KLD_LAST; static const uint16_t *KLD_BASE; static int KLD_NV;  /* rows for positions FIRST..LAST of the current chunk */
@@ -369,7 +382,7 @@ static void run_layer2(int L,int pos){
   else { int R1=9216,k2=4096,voff=MAXCTX*512,H=16,KVH=2,HD=256,maxpos=MAXCTX; float eps=EPS; V_YS=R1;
     gemv2(y->w_qkv,bMIX,bY,R1,E);
     for(int b=0;b<2;b++){ vbind(b); int p=pos+b,plen=p+1; CUdeviceptr yy=dY,pr=y->qparams,q=dQ,kv=y->kv,kk=y->kv,vv=y->kv+(size_t)MAXCTX*512*4,at=dATT,ga=dGATE,pad=dPAD;
-      LAUNCH(F_qsa_prep,20,64,&yy,&pr,&q,&kv,&p,&voff,&z,&z,&z,&eps); LAUNCH(F_attn,16,64,&q,&kk,&vv,&at,&H,&KVH,&HD,&plen,&maxpos,&sc); LAUNCH(F_qsa_gate,64,64,&at,&yy,&ga,&pad,&z,&z,&z,&z,&z,&eps); }
+      LAUNCH(F_qsa_prep,20,64,&yy,&pr,&q,&kv,&p,&voff,&z,&z,&z,&eps); attn(q,kv,at,plen); LAUNCH(F_qsa_gate,64,64,&at,&yy,&ga,&pad,&z,&z,&z,&z,&z,&eps); }
     gemv2(y->w_o,bGATE,bBO,E,k2); }
   for(int b=0;b<2;b++){ vbind(b); hc_combine(dBO); }
   hc_mix2(&y->hcf,0); ffn_block2(y);
@@ -430,7 +443,7 @@ static void run_prompts(const char*path,int gen){
   FILE*f=fopen(path,"r"); if(!f){ perror(path); exit(2); } static char line[65536]; int np=0; double pl[8]; int npl=0;
   { const char*e=getenv("Q4E_PMIN_LIST"); char buf[256]; char dflt[32]; snprintf(dflt,sizeof dflt,"%g",PMIN); snprintf(buf,sizeof buf,"%s",e?e:dflt); for(char*t=strtok(buf,",");t&&npl<8;t=strtok(0,",")) pl[npl++]=atof(t); }
   double sum[9]={0},tpl=1; long tdr[9]={0},tac[9]={0},tver[9]={0}; int*a=malloc(gen*4),*b=malloc(gen*4); float*H=0;
-  while(fgets(line,sizeof line,f)){ int n=0; for(char*t=strtok(line,",[] \n");t;t=strtok(0,",[] \n")) TOKS[n++]=atoi(t); if(n<1) continue; int p0[4096]; memcpy(p0,TOKS,n*4); H=realloc(H,(size_t)(n+1)*HC*E*4);
+  while(fgets(line,sizeof line,f)){ int n=0; for(char*t=strtok(line,",[] \n");t;t=strtok(0,",[] \n")) TOKS[n++]=atoi(t); if(n<1) continue; if(n+gen+4>MAXCTX){ fprintf(stderr,"prompt of %d tokens + %d does not fit --ctx %d\n",n,gen,MAXCTX); exit(2); } static int p0[CTX_LIMIT+16]; memcpy(p0,TOKS,n*4); H=realloc(H,(size_t)(n+1)*HC*E*4);
     for(int m=0;m<=npl;m++){ memcpy(TOKS,p0,n*4); reset_state(); int cur=-1; float*lg; double t0=now(); if(m) PMIN=pl[m-1];
       for(int t=0;t<n;){ int B=n-t<BMAX?n-t:BMAX; int last=(t+B==n); cur=step_batch(t,B,last,&lg); CHECK(kuCtxSynchronize()); CHECK(kuMemcpyDtoH(H+(size_t)t*HC*E,bX,(size_t)B*HC*E*4)); t+=B; }
       double tp=now()-t0; GenStat st; double tm=gen_tokens(cur,n,H,gen,m>0,m?b:a,&st); sum[m]+=tm; tdr[m]+=st.ndr; tac[m]+=st.nac; tver[m]+=st.nver;
@@ -502,16 +515,16 @@ static void*rdfile(const char*dir,const char*name,size_t*n){ char p[512]; snprin
 int main(int argc,char**argv){
   if(argc<4){ fprintf(stderr,"usage: q4e MODEL IMAGE --ids a,b,c [--gen N] [--layers NL] [--check DIR] [--stream-from L] [--cap-gb G]\n"); return 2; }
   int ntok=0,gen=0; const char*KLDFILES[8]; int NKLD=0,KLDCH=0,BBENCH=0,KBENCH=0,KLDBOTH=0,KLDV2=0; const char*PROMPTS=0; for(int i=3;i<argc;i++){ if(!strcmp(argv[i],"--ids")){ char*s=strdup(argv[++i]); for(char*t=strtok(s,",");t;t=strtok(0,",")) TOKS[ntok++]=atoi(t); } else if(!strcmp(argv[i],"--gen")) gen=atoi(argv[++i]); else if(!strcmp(argv[i],"--layers")) NLAYERS=atoi(argv[++i]);
-    else if(!strcmp(argv[i],"--check")) CHECKDIR=argv[++i]; else if(!strcmp(argv[i],"--stream-from")) STREAM_FROM=atoi(argv[++i]); else if(!strcmp(argv[i],"--nobatch")) NOBATCH=1; else if(!strcmp(argv[i],"--nogroup")) NOGROUP=1; else if(!strcmp(argv[i],"--cmp")) CMPL=atoi(argv[++i]); else if(!strcmp(argv[i],"--bbench")) BBENCH=1; else if(!strcmp(argv[i],"--kbench")) KBENCH=atoi(argv[++i])+1; else if(!strcmp(argv[i],"--kld-both")) KLDBOTH=1; else if(!strcmp(argv[i],"--mtp")) MTP_ON=1; else if(!strcmp(argv[i],"--prompts")) PROMPTS=argv[++i]; else if(!strcmp(argv[i],"--kld-v2")) KLDV2=1; else if(!strcmp(argv[i],"--kld")&&NKLD<8) KLDFILES[NKLD++]=argv[++i]; else if(!strcmp(argv[i],"--kld-chunks")) KLDCH=atoi(argv[++i]); else if(!strcmp(argv[i],"--cap-gb")) CAPBYTES=(size_t)(atof(argv[++i])*1024*1024*1024); }
+    else if(!strcmp(argv[i],"--check")) CHECKDIR=argv[++i]; else if(!strcmp(argv[i],"--ctx")){ MAXCTX=atoi(argv[++i]); if(MAXCTX<64||MAXCTX>CTX_LIMIT){ fprintf(stderr,"--ctx 64..%d\n",CTX_LIMIT); exit(2);} } else if(!strcmp(argv[i],"--stream-from")) STREAM_FROM=atoi(argv[++i]); else if(!strcmp(argv[i],"--nobatch")) NOBATCH=1; else if(!strcmp(argv[i],"--nogroup")) NOGROUP=1; else if(!strcmp(argv[i],"--cmp")) CMPL=atoi(argv[++i]); else if(!strcmp(argv[i],"--bbench")) BBENCH=1; else if(!strcmp(argv[i],"--kbench")) KBENCH=atoi(argv[++i])+1; else if(!strcmp(argv[i],"--kld-both")) KLDBOTH=1; else if(!strcmp(argv[i],"--mtp")) MTP_ON=1; else if(!strcmp(argv[i],"--prompts")) PROMPTS=argv[++i]; else if(!strcmp(argv[i],"--kld-v2")) KLDV2=1; else if(!strcmp(argv[i],"--kld")&&NKLD<8) KLDFILES[NKLD++]=argv[++i]; else if(!strcmp(argv[i],"--kld-chunks")) KLDCH=atoi(argv[++i]); else if(!strcmp(argv[i],"--cap-gb")) CAPBYTES=(size_t)(atof(argv[++i])*1024*1024*1024); }
   double t0=now(); gguf_open(argv[1]);
-  V2_OFF=getenv("Q4E_NOV2")!=0; OVL_ON=getenv("Q4E_OVERLAP")!=0; PAIR_OFF=getenv("Q4E_PAIR")==0; GM2_OFF=getenv("Q4E_NOGM2")!=0; GD2_OFF=getenv("Q4E_NOGD2")!=0; if(getenv("Q4E_PMIN")) PMIN=atof(getenv("Q4E_PMIN"));   /* tok2 expert kernels: bit-identical but not faster (step 24), off by default */ if(getenv("Q4E_PGU_RPW")) P_GU_RPW=atoi(getenv("Q4E_PGU_RPW")); if(getenv("Q4E_PDN_RPW")) P_DN_RPW=atoi(getenv("Q4E_PDN_RPW")); if(getenv("Q4E_DN_RPW")) MOE_DN_RPW=atoi(getenv("Q4E_DN_RPW")); if(getenv("Q4E_DN_TH")) MOE_DN_TH=atoi(getenv("Q4E_DN_TH"));
-  { char*e=getenv("Q4E_MEMFLOOR_GB"); if(e) MEMFLOOR_KB=(long)(atof(e)*1048576); double need=CAPBYTES/1073741824.0; if(need>21.8) need=21.8; double nl=1.4+0.52*NLAYERS; /* measured: 8 layers 4.85, 16 layers 8.87, 40 layers 21.6 GiB */ if(nl<need) need=nl; if(MTP_ON) need+=0.95; /* blk.40: Q8_0 experts 0.86 GiB + dense */ double mg=getenv("Q4E_MARGIN_GB")?atof(getenv("Q4E_MARGIN_GB")):3.0; mem_guard_start(need,mg); } TEMB=tget("token_embd.weight"); PLE_TBL=tget("per_layer_token_embd.weight");
+  V2_OFF=getenv("Q4E_NOV2")!=0; OLDATT=getenv("Q4E_OLDATT")!=0; ATTCHK=getenv("Q4E_ATTCHK")!=0; if(getenv("Q4E_ATT_NCH")) ATT_NCH=atoi(getenv("Q4E_ATT_NCH")); if(ATT_NCH<1||ATT_NCH>64) ATT_NCH=32; OVL_ON=getenv("Q4E_OVERLAP")!=0; PAIR_OFF=getenv("Q4E_PAIR")==0; GM2_OFF=getenv("Q4E_NOGM2")!=0; GD2_OFF=getenv("Q4E_NOGD2")!=0; if(getenv("Q4E_PMIN")) PMIN=atof(getenv("Q4E_PMIN"));   /* tok2 expert kernels: bit-identical but not faster (step 24), off by default */ if(getenv("Q4E_PGU_RPW")) P_GU_RPW=atoi(getenv("Q4E_PGU_RPW")); if(getenv("Q4E_PDN_RPW")) P_DN_RPW=atoi(getenv("Q4E_PDN_RPW")); if(getenv("Q4E_DN_RPW")) MOE_DN_RPW=atoi(getenv("Q4E_DN_RPW")); if(getenv("Q4E_DN_TH")) MOE_DN_TH=atoi(getenv("Q4E_DN_TH"));
+  { char*e=getenv("Q4E_MEMFLOOR_GB"); if(e) MEMFLOOR_KB=(long)(atof(e)*1048576); double need=CAPBYTES/1073741824.0; if(need>21.8) need=21.8; double nl=1.4+0.52*NLAYERS; /* measured: 8 layers 4.85, 16 layers 8.87, 40 layers 21.6 GiB */ if(nl<need) need=nl; if(MTP_ON) need+=0.95; /* blk.40: Q8_0 experts 0.86 GiB + dense */ need+=(NLAYERS/4+MTP_ON)*(double)(MAXCTX-2048)*4352/1073741824.0; /* QSA KV cache + rope table beyond the 2048 the measurements had */ double mg=getenv("Q4E_MARGIN_GB")?atof(getenv("Q4E_MARGIN_GB")):3.0; mem_guard_start(need,mg); } TEMB=tget("token_embd.weight"); PLE_TBL=tget("per_layer_token_embd.weight");
   CHECK(kuInit(0)); CUdevice dev; CHECK(kuDeviceGet(&dev,0)); CUcontext ctx; CHECK(kuCtxCreate(&ctx,0,dev)); CHECK(kuModuleLoad(&MOD,argv[2]));
   #define GF(var,name) CHECK(kuModuleGetFunction(&var,MOD,name))
   GF(F_norm,"hc_norm"); GF(F_gemv_tk,"q8_0p_gemv_tk"); GF(F_gate_mix,"hc_gate_mix"); GF(F_combine,"hc_combine"); GF(F_q8,"q8_0p_gemv"); GF(F_q8s2,"q8_0p_gemv_s2"); GF(F_gdn_pre,"gdn_pre"); GF(F_gdn_delta,"gdn_delta"); GF(F_gdn_post,"gdn_post");
-  GF(F_qsa_prep,"qsa_prep"); GF(F_attn,"attention_decode_gqa"); GF(F_qsa_gate,"qsa_gate"); GF(F_router,"gemv"); GF(F_topk,"router_topk"); GF(F_act,"moe_act"); GF(F_comb,"moe_combine"); GF(F_k4,"q4k_moe_gemv"); GF(F_k5,"q5k_moe_gemv"); GF(F_k6,"q6k_moe_gemv"); GF(F_d4,"q4k_moe_dn"); GF(F_argmax,"argmax"); GF(F_d5,"q5k_moe_dn"); GF(F_q8moe,"q8_0p_moe_gemv"); GF(F_pair,"moe_pair"); GF(F_gate_mix2,"hc_gate_mix2"); GF(F_gdn_delta2,"gdn_delta2"); GF(F_k4p,"q4k_moe_gemv2"); GF(F_k5p,"q5k_moe_gemv2"); GF(F_d5p,"q5k_moe_dn2"); GF(F_v2,"q8_0p_gemv_v2"); GF(F_quant,"q8_quant"); GF(F_bucket,"moe_bucket"); GF(F_mgu4,"moe_q4_gu_i8"); GF(F_mgu5,"moe_q5_gu_i8"); GF(F_mdn5,"moe_q5_dn_i8"); GF(F_mdn6,"moe_q6_dn_i8"); GF(F_mixout,"hc_mix_out"); GF(F_router_b,"router_b"); GF(F_gdn_pre_b,"gdn_pre_b"); GF(F_gdn_delta_b,"gdn_delta_b"); GF(F_gemm,"q8_0p_gemm_i8"); 
+  GF(F_qsa_prep,"qsa_prep"); GF(F_attn,"attention_decode_gqa"); GF(F_attp,"qsa_attn_part"); GF(F_attc,"qsa_attn_comb"); GF(F_qsa_gate,"qsa_gate"); GF(F_router,"gemv"); GF(F_topk,"router_topk"); GF(F_act,"moe_act"); GF(F_comb,"moe_combine"); GF(F_k4,"q4k_moe_gemv"); GF(F_k5,"q5k_moe_gemv"); GF(F_k6,"q6k_moe_gemv"); GF(F_d4,"q4k_moe_dn"); GF(F_argmax,"argmax"); GF(F_d5,"q5k_moe_dn"); GF(F_q8moe,"q8_0p_moe_gemv"); GF(F_pair,"moe_pair"); GF(F_gate_mix2,"hc_gate_mix2"); GF(F_gdn_delta2,"gdn_delta2"); GF(F_k4p,"q4k_moe_gemv2"); GF(F_k5p,"q5k_moe_gemv2"); GF(F_d5p,"q5k_moe_dn2"); GF(F_v2,"q8_0p_gemv_v2"); GF(F_quant,"q8_quant"); GF(F_bucket,"moe_bucket"); GF(F_mgu4,"moe_q4_gu_i8"); GF(F_mgu5,"moe_q5_gu_i8"); GF(F_mdn5,"moe_q5_dn_i8"); GF(F_mdn6,"moe_q6_dn_i8"); GF(F_mixout,"hc_mix_out"); GF(F_router_b,"router_b"); GF(F_gdn_pre_b,"gdn_pre_b"); GF(F_gdn_delta_b,"gdn_delta_b"); GF(F_gemm,"q8_0p_gemm_i8"); 
   RT=malloc((size_t)MAXCTX*64*4); for(int p=0;p<MAXCTX;p++) for(int i=0;i<32;i++){ double th=p*pow(1e7,-2.0*i/64); RT[p*64+2*i]=(float)cos(th); RT[p*64+2*i+1]=(float)sin(th); }
-  bX=dalloc((size_t)BMAX*HC*E*4); bXN=dalloc((size_t)BMAX*HC*E*4); bLI=dalloc((size_t)BMAX*512*4); bMIX=dalloc((size_t)BMAX*E*4); bY=dalloc((size_t)BMAX*12400*4); bBO=dalloc((size_t)BMAX*E*4); bQ=dalloc((size_t)BMAX*4096*4); bATT=dalloc((size_t)BMAX*4096*4); bGATE=dalloc((size_t)BMAX*4096*4); bFIN=dalloc((size_t)BMAX*4096*4); bLG=dalloc((size_t)BMAX*272*4); bID=dalloc((size_t)BMAX*64); bW=dalloc((size_t)BMAX*64);
+  bX=dalloc((size_t)BMAX*HC*E*4); bXN=dalloc((size_t)BMAX*HC*E*4); bLI=dalloc((size_t)BMAX*512*4); bMIX=dalloc((size_t)BMAX*E*4); bY=dalloc((size_t)BMAX*12400*4); bBO=dalloc((size_t)BMAX*E*4); bQ=dalloc((size_t)BMAX*4096*4); bATT=dalloc((size_t)BMAX*4096*4); dATTP=dalloc((size_t)64*2*8*260*4); bGATE=dalloc((size_t)BMAX*4096*4); bFIN=dalloc((size_t)BMAX*4096*4); bLG=dalloc((size_t)BMAX*272*4); bID=dalloc((size_t)BMAX*64); bW=dalloc((size_t)BMAX*64);
   bGU8=dalloc((size_t)BMAX*2*NUSED*FFE*4); bSGU=dalloc((size_t)BMAX*2*FFE*4); bHH=dalloc((size_t)BMAX*9*FFE*4); bY9=dalloc((size_t)BMAX*9*E*4); bFFN=dalloc((size_t)BMAX*E*4); dXQ=dalloc((size_t)BMAX*(8192/256*88)*4+256); bGT=dalloc((size_t)BMAX*8192*4); bLST=dalloc((size_t)(256+256*BMAX)*4); dXQ2=dalloc((size_t)BMAX*9*176*4+256); dPAD=dalloc(64); dPART=dalloc((248320/AM_PER+1)*16); dPART2=dalloc(2*(((248320/AM_PER+1)*16+255)&~255ul)); dLOG2=dalloc((size_t)2*248320*4); dITEMS=dalloc(256); dARG=dalloc(64); dLOG=dalloc(248320*4); dEMB=dalloc(2048*4); dKEY=dalloc(8192*4); dVAL=dalloc(2048*4); HOSTX=malloc((size_t)BMAX*HC*E*4); bind(0);
   { const TI*a[1]={tget("output.weight")}; w_lm=up_q8(a,1); } w_head_norm=up_f32(tget("output_hc_norm.weight")); w_head_dn=up_q8_1(tget("output_hc_down.weight")); w_head_up=up_q8_1(tget("output_hc_up.weight"));
   { TI*k=tgetf(PLE_LAYER,"ple_key.weight"),*v=tgetf(PLE_LAYER,"ple_value.weight"); PLE_WK=up_q8_1(k); PLE_WV=up_q8_1(v);
@@ -538,6 +551,7 @@ int main(int argc,char**argv){
   if(PROMPTS){ if(!MTP_ON){ fprintf(stderr,"--prompts needs --mtp\n"); return 2; } run_prompts(PROMPTS,gen); printf("mem guard: lowest MemAvailable during run %.2f GiB\n",MEM_MIN_KB/1048576.0); CHECK(kuCtxDestroy(ctx)); return 0; }
   if(CHECKDIR){ REFL=calloc(NLAY,sizeof(float*)); for(int L=0;L<NLAYERS;L++){ char n[64]; snprintf(n,sizeof n,"hc_combine-%d.0.f32",L); REFL[L]=rdfile(CHECKDIR,n,0); } }
   float *ref_lg=CHECKDIR?rdfile(CHECKDIR,"result_output.0.f32",0):0;
+  if(ntok+gen+4>MAXCTX){ fprintf(stderr,"prompt of %d tokens + %d does not fit --ctx %d\n",ntok,gen,MAXCTX); return 2; }
   int cur=-1; double tg=0; int nprompt=ntok; NPROMPT=ntok; float*HPR=MTP_ON?malloc((size_t)(ntok+1)*HC*E*4):0; float*lg=0; double tp0=now();
   int anystream=0; for(int L=0;L<NLAYERS;L++) anystream|=LY[L].streamed;
   if(!NOBATCH&&!anystream){ for(int t=0;t<nprompt;){ int B=nprompt-t<BMAX?nprompt-t:BMAX; int last=(t+B==nprompt); cur=step_batch(t,B,last,&lg); if(MTP_ON){ CHECK(kuCtxSynchronize()); CHECK(kuMemcpyDtoH(HPR+(size_t)t*HC*E,bX,(size_t)B*HC*E*4)); }

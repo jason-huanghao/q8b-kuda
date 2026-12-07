@@ -1,0 +1,30 @@
+#version 450
+// Split-K decode attention, stage 2: out[h][d] = sum_c acc_c[h][d] * exp(m_c - M) / sum_c l_c exp(m_c - M).   One workgroup of 64 threads (one subgroup) per q head: chunk stats one chunk per lane, then 4 dims per thread.
+//   P0 = float partial (stride 260 per (chunk, kvh, j); see qsa_attn_part), P3 = float out[16][256].   p7 = number of positions, p8 = positions per chunk (as in qsa_attn_part).
+#extension GL_EXT_buffer_reference : require
+#extension GL_EXT_buffer_reference2 : require
+#extension GL_KHR_shader_subgroup_basic : require
+#extension GL_KHR_shader_subgroup_arithmetic : require
+layout(buffer_reference, std430, buffer_reference_align = 16) readonly buffer KB0 { float p[]; };
+layout(buffer_reference, std430, buffer_reference_align = 4) readonly buffer KB1 { float z1[]; };
+layout(buffer_reference, std430, buffer_reference_align = 4) readonly buffer KB2 { float z2[]; };
+layout(buffer_reference, std430, buffer_reference_align = 16) writeonly buffer KB3 { float o[]; };
+layout(push_constant) uniform PC { KB0 P0; KB1 P1; KB2 P2; KB3 P3; int p4; int p5; int p6; int p7; int p8; float p9; } pc;
+layout(local_size_x = 64) in;
+// q8b_shared 256
+shared float sw[64];
+void main() {
+    uint h = gl_WorkGroupID.x, t = gl_LocalInvocationID.x, kvh = h >> 3, j = h & 7u;
+    uint nch = (uint(pc.p7) + uint(pc.p8) - 1u) / uint(pc.p8);       // <= 64 (engine: Q4E_ATT_NCH <= 64)
+    uint mb = ((t * 2u + kvh) * 8u + j) * 260u;
+    float mt = t < nch ? pc.P0.p[mb + 256u] : -3.0e38, lt = t < nch ? pc.P0.p[mb + 257u] : 0.0;
+    float M = subgroupMax(mt), wt = t < nch ? exp(mt - M) : 0.0, L = subgroupAdd(lt * wt);
+    sw[t] = wt; barrier();
+    vec4 a = vec4(0.0);
+    for (uint c = 0u; c < nch; c++) {
+        uint ob = ((c * 2u + kvh) * 8u + j) * 260u + t * 4u;
+        a += sw[c] * vec4(pc.P0.p[ob], pc.P0.p[ob + 1u], pc.P0.p[ob + 2u], pc.P0.p[ob + 3u]);
+    }
+    a /= L;
+    pc.P3.o[h * 256u + t * 4u] = a.x; pc.P3.o[h * 256u + t * 4u + 1u] = a.y; pc.P3.o[h * 256u + t * 4u + 2u] = a.z; pc.P3.o[h * 256u + t * 4u + 3u] = a.w;
+}

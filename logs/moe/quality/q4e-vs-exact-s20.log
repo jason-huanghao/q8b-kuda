@@ -1,0 +1,56 @@
+mem guard: MemAvailable 26.40 GiB, need 21.80 + margin 3.00 GiB, floor 1.50 GiB
+loaded layer 7, device 4.87 GiB, 5.4 s
+loaded layer 15, device 8.89 GiB, 9.8 s
+loaded layer 23, device 12.91 GiB, 14.0 s
+loaded layer 31, device 16.92 GiB, 18.2 s
+loaded layer 39, device 21.61 GiB, 23.3 s
+streamed expert layers: 0 of 40; device bytes 21.61 GiB; load 23.3 s
+kld: ../logs/moe/quality/kld-exact-512.bin n_ctx 512 chunks 3 (using 3), scoring positions 256..510, path batched prefill (int8 GEMM)
+kld: chunk 0 done, running mean KLD 0.013722, same top 94.90%, PPL ours 1.8976 base 1.8929 (17.5 s)
+kld: chunk 1 done, running mean KLD 0.017009, same top 94.71%, PPL ours 1.9690 base 1.9536 (34.7 s)
+kld: chunk 2 done, running mean KLD 0.017958, same top 95.29%, PPL ours 2.2938 base 2.2660 (51.8 s)
+KLD RESULT: positions 765 | mean KLD 0.017958 | max KLD 1.2896 (pos 401) | same top-1 95.294% | PPL ours 2.2938 llama.cpp 2.2660 (ratio 1.01224) | RMS dp 4.7089% max |dp| 0.4226
+KLD by position quarter (256..510):  [0] mean 0.012462 top1 97.92%  [1] mean 0.009119 top1 94.79%  [2] mean 0.033934 top1 93.75%  [3] mean 0.016292 top1 94.71%
+kld: ../logs/moe/quality/kld-exact-512.bin n_ctx 512 chunks 3 (using 3), scoring positions 256..510, path decode (per-token GEMV)
+kld: chunk 0 done, running mean KLD 0.003029, same top 98.04%, PPL ours 1.9102 base 1.8929 (36.3 s)
+kld: chunk 1 done, running mean KLD 0.004184, same top 98.63%, PPL ours 1.9701 base 1.9536 (72.4 s)
+kld: chunk 2 done, running mean KLD 0.007264, same top 98.04%, PPL ours 2.2869 base 2.2660 (108.7 s)
+KLD RESULT: positions 765 | mean KLD 0.007264 | max KLD 0.1967 (pos 265) | same top-1 98.039% | PPL ours 2.2869 llama.cpp 2.2660 (ratio 1.00920) | RMS dp 3.1583% max |dp| 0.2746
+KLD by position quarter (256..510):  [0] mean 0.008986 top1 99.48%  [1] mean 0.003672 top1 99.48%  [2] mean 0.009090 top1 97.92%  [3] mean 0.007307 top1 95.24%
+mem guard: lowest MemAvailable during kld 4.42 GiB
+prefill 12 tokens 0.456 s = 26.29 tok/s (expert streaming 0.000 s)
+prompt done, next token 271
+gen 0: id 16
+gen 1: id 11
+gen 2: id 220
+gen 3: id 17
+gen 4: id 11
+gen 5: id 220
+gen 6: id 18
+gen 7: id 11
+gen 8: id 220
+gen 9: id 19
+gen 10: id 11
+gen 11: id 220
+gen 12: id 20
+gen 13: id 11
+gen 14: id 220
+gen 15: id 21
+gen 16: id 11
+gen 17: id 220
+gen 18: id 22
+gen 19: id 11
+gen 20: id 220
+gen 21: id 23
+gen 22: id 11
+gen 23: id 220
+gen 24: id 24
+gen 25: id 11
+gen 26: id 220
+gen 27: id 16
+gen 28: id 15
+gen 29: id 11
+gen 30: id 220
+gen 31: id 16
+mem guard: lowest MemAvailable during run 4.42 GiB
+decode 14.03 tok/s (32 tokens, 2.281 s; expert streaming 0.000 s)

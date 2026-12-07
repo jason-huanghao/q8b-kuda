@@ -374,3 +374,19 @@ New hc_gate_mix output is BIT-IDENTICAL to the old kernel (cmp, 2048 outputs). T
 Engine, 16 layers, 32 decode steps (logs/moe/q4e-decode-prof-16l-s20.log vs step 19): decode 21.94 -> 24.80 tok/s (+13 %); sum of kernel time 1210 -> 1128 ms. In the engine: Q4_K gate+up 275 -> 195 us, Q5_K down 196 -> 151 us, hc_gate_mix 78 -> 48 us. Generated ids identical to step 19.
 Quality, full 40 layers, decode path vs exact (logs/moe/quality/q4e-vs-exact-s20-decode.log): mean KLD 0.007264, top-1 98.039 %, PPL ratio 1.00920, max KLD 0.1967. Step 18 was 0.0073 / 98.04 % / 1.0092 / 0.20. Passes both gates.
 That run streamed 3 expert layers from host (--cap-gb 20.5). About 3.4 GiB of GPU memory was stuck before the run (an earlier device-lost during the ISA dump; unevictable shmem), so the guard refused the normal 21.8 GiB. Its decode figure, 12.70 tok/s, includes host streaming and is NOT a clean 40-layer number (step 18: 12.23 tok/s without streaming). After the run, unevictable memory was 5.1 GiB; a reboot is needed before a clean full-model speed run.
+
+### MoE step 21: clean full-model numbers after step 20, and MTP draft acceptance on agent / Chinese prompts (2026-12-07)
+After a reboot (MemAvailable 26.40 GiB, nothing streamed), 40 layers, logs/moe/quality/q4e-vs-exact-s20.log:
+| path vs exact F16 | mean KLD | top-1 | PPL ratio | max KLD |
+|---|---|---|---|---|
+| decode (per-token GEMV) | 0.007264 | 98.039 % | 1.00920 | 0.1967 |
+| batched prefill (int8 GEMM) | 0.017958 | 95.294 % | 1.01224 | 1.2896 |
+Both equal step 18 to the printed digits, so both gates pass. Decode 14.03 tok/s over 32 tokens (step 18: 12.23 tok/s, so +14.7 %). Prefill of the 12-token prompt 26.29 tok/s (step 18: 29.2 tok/s on the same path, which step 20 did not change numerically; one sample each, warm after the KLD passes). Generated ids are the expected counting sequence. After exit about 5 GiB stayed unevictable again (the driver leak), so only one full run fits per boot.
+Synthetic Q8_0 GEMV, system-cache check: q8gemv_test now takes env ROT=n (time over n weight copies). 2048 x 4096: 170 us hot, 177 us over 8 copies; 1024 x 2048: 48 / 54 us; 12352 x 2048: 479 / 483 us. So the SoC cache explains little of the engine's 218 us for 2048 x 4096 (logs/moe/q4e-decode-prof-16l-s20.log); cause not found. Config sweep for that shape and 1024 x 2048 (scripts/q8-sweep.sh, now 3000 launches): no config better than the current `16 8 128 4` by more than 2 %.
+MTP draft acceptance, llama.cpp CPU `llama-speculative-simple --spec-type draft-mtp --spec-draft-n-max 1 --temp 0 -n 128 --no-repack` (the earlier agent/zh runs had been killed by the RAM guard):
+| prompt | drafted | accepted | rate |
+|---|---|---|---|
+| code (step 19) | 66 | 63 | 95.5 % |
+| agent (logs/moe/mtp/llama-spec-agent-d1.log) | 73 | 56 | 76.7 % |
+| zh (logs/moe/mtp/llama-spec-zh-d1.log) | 71 | 58 | 81.7 % |
+Updated estimate with the step 19 model, NOT measured: decode step 71.3 ms (14.03 tok/s), draft 12 ms, verify of 2 tokens 1.50-1.56 decode steps (1.56 was step 19's figure; cheaper experts should lower it a little). Speed = (1 + p) / (verify + draft): +2 to +6 % at p = 76.7 %, +5 to +9 % at 81.7 %, +13 to +17 % at 95.5 %. Greedy only; sampling at temperature > 0 usually accepts less.

@@ -24,13 +24,15 @@ int main(int argc,char**argv){
   CHECK(kuInit(0)); CUdevice dev; CHECK(kuDeviceGet(&dev,0)); CUcontext ctx; CHECK(kuCtxCreate(&ctx,0,dev)); CUmodule mod; CHECK(kuModuleLoad(&mod,img));
   CUfunction fn; CHECK(kuModuleGetFunction(&fn,mod,kn));
   CUdeviceptr dw,dx,dy; CHECK(kuMemAlloc(&dw,wbytes)); CHECK(kuMemAlloc(&dx,(size_t)K*4)); CHECK(kuMemAlloc(&dy,(size_t)rows*4));
-  if(strchr(kn,'p')&&strstr(kn,"q8_0p")){ uint8_t*pk=malloc(wbytes); q8_0_repack_units(pk,w,wbytes/272); CHECK(kuMemcpyHtoD(dw,pk,wbytes)); free(pk);} else CHECK(kuMemcpyHtoD(dw,w,wbytes)); CHECK(kuMemcpyHtoD(dx,x,(size_t)K*4));
+  const uint8_t*wsrc=w; uint8_t*pk=0; if(strchr(kn,'p')&&strstr(kn,"q8_0p")){ pk=malloc(wbytes); q8_0_repack_units(pk,w,wbytes/272); wsrc=pk; } CHECK(kuMemcpyHtoD(dw,wsrc,wbytes)); CHECK(kuMemcpyHtoD(dx,x,(size_t)K*4));
+  /* env ROT=n: time over n copies of the weights in turn (>= ~64 MB in all), so each launch reads DRAM as in the engine instead of the SoC system cache */
+  int nrot=getenv("ROT")?atoi(getenv("ROT")):1; if(nrot<1) nrot=1; if(nrot>32) nrot=32; CUdeviceptr rot[32]; rot[0]=dw; for(int j=1;j<nrot;j++){ CHECK(kuMemAlloc(&rot[j],wbytes)); CHECK(kuMemcpyHtoD(rot[j],wsrc,wbytes)); } free(pk);
   int n=rows,k=K; void*args[]={&dw,&dx,&dy,&n,&k};
   CHECK(kuLaunchKernel(fn,(rows+31)/32,1,1,128,1,1,0,NULL,args,NULL)); CHECK(kuCtxSynchronize()); /* grid is recomputed from rows_per_group by the backend */
   CHECK(kuMemcpyDtoH(y,dy,(size_t)rows*4));
   double maxerr=0; unsigned worst=0; for(unsigned r=0;r<rows;r++){ double e=fabs(y[r]-ref[r]); if(e>maxerr){maxerr=e;worst=r;} }
   printf("%s rows=%u K=%u: max|err|=%.3e (row %u, ref %.4f got %.4f) relative-to-max|y| %.2e -> %s\n",kn,rows,K,maxerr,worst,ref[worst],y[worst],maxerr/maxref,maxerr/maxref<1e-5?"PASS":"FAIL");
-  for(int i=0;i<iters;i++) CHECK(kuLaunchKernel(fn,(rows+31)/32,1,1,128,1,1,0,NULL,args,NULL));
+  for(int i=0;i<iters;i++){ dw=rot[i%nrot]; CHECK(kuLaunchKernel(fn,(rows+31)/32,1,1,128,1,1,0,NULL,args,NULL)); } dw=rot[0];
   CHECK(kuCtxSynchronize());
   if(getenv("NV")&&maxerr/maxref<1e-5){ int nv=atoi(getenv("NV")); CUfunction f1; CHECK(kuModuleGetFunction(&f1,mod,getenv("BASE")));
     float*xv=malloc((size_t)nv*K*4),*yv=malloc((size_t)nv*rows*4); for(size_t i=0;i<(size_t)nv*K;i++) xv[i]=i<K?x[i]:((int)(rnd()%2001)-1000)*0.001f;

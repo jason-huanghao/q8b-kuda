@@ -357,3 +357,20 @@ Decode profile, 16 layers, 33 steps (logs/moe/q4e-decode-prof-16l.log): 36.7 ms 
 Both vectors are bit-identical to the 1-vector kernel (same S = 4 reduction; S = 2 is not). One earlier run of config `16 4 128 4 2` on 12352 x 2048 printed no timing; the rerun passed; cause unknown.
 Estimate of MTP (draft 1) on the 40-layer model, scaled from the profile, NOT measured end to end: step 78 ms kernel time; verify(2) 121 ms = 1.56 steps (misses the 1.4 target; routed experts and small ops assumed to cost 2x); draft about 12 ms; cycle about 137 ms for 1 + p tokens. Against 12.2 tok/s: p = 0.955 -> +17 %, p = 0.8 -> +7 %, break-even p = 0.68. The only acceptance measured is p = 0.955 on one short code prompt (66 drafts, llama.cpp); the agent and Chinese runs produced no result.
 Slower-than-bandwidth decode kernels, the alternative target: routed experts 29-34 GB/s, hc_gate_mix about 29 GB/s, against 56-58 GB/s for the large Q8_0 GEMVs.
+
+### MoE step 20: faster routed-expert GEMVs and hc_gate_mix (2026-12-07)
+Cause found in the compiled ISA (IR3_SHADER_DEBUG=disasm): the expert kernels were limited by instructions per weight, not DRAM. Q4_K and Q5_K took nearly the same time although Q5_K has 22 % more bytes. The x vector was reloaded for only 4 rows per thread, and the 6-bit scale decode indexed bytes at run time, which compiles to compare/select chains with divergent branches.
+Changes (gen_q4k_moe.py): branch-free scale decode (all 4 scales of a lane's half built as one 32-bit word); new option `bpN` = 8*N lanes per row, so a thread can cover 8 rows without cutting the thread count. Gate+up (K 2048) uses `8 64 bp4`. Down (K 512, only 2 blocks per row) gets its own kernels `q4k_moe_dn` / `q5k_moe_dn` with `8 128 bp2`. The image now has 35 kernels. Tried and dropped: building weights as float bits 1+v/16 instead of int->float conversion (within noise), Q6_K down with the same changes (no gain, 165 us; reverted).
+hc_gate_mix: silu(li/hc) is now computed once per workgroup in shared memory (it was 16 exp per thread), and each 16-lane group computes 2 outputs (HGM_R 2, E/8 workgroups).
+Synthetic timing (scripts/moe-gemv-bench.sh, 3000 launches so the ondemand GPU clock reaches 690 MHz; port/test/hcgm_test.c), all PASS vs a double reference:
+| kernel | before, us | after, us | after, GB/s |
+|---|---|---|---|
+| Q4_K gate+up, 8 experts | 256 | 176 | 53.6 |
+| Q5_K gate+up | 267 | 196 | 58.8 |
+| Q4_K down | 170 | 111 | 42.5 |
+| Q5_K down | 166 | 113 | 50.9 |
+| hc_gate_mix | 65 | 43 | 52 |
+New hc_gate_mix output is BIT-IDENTICAL to the old kernel (cmp, 2048 outputs). The batched prefill path uses none of the changed expert kernels, so prefill numerics are unchanged; prefill KLD was not re-run.
+Engine, 16 layers, 32 decode steps (logs/moe/q4e-decode-prof-16l-s20.log vs step 19): decode 21.94 -> 24.80 tok/s (+13 %); sum of kernel time 1210 -> 1128 ms. In the engine: Q4_K gate+up 275 -> 195 us, Q5_K down 196 -> 151 us, hc_gate_mix 78 -> 48 us. Generated ids identical to step 19.
+Quality, full 40 layers, decode path vs exact (logs/moe/quality/q4e-vs-exact-s20-decode.log): mean KLD 0.007264, top-1 98.039 %, PPL ratio 1.00920, max KLD 0.1967. Step 18 was 0.0073 / 98.04 % / 1.0092 / 0.20. Passes both gates.
+That run streamed 3 expert layers from host (--cap-gb 20.5). About 3.4 GiB of GPU memory was stuck before the run (an earlier device-lost during the ISA dump; unevictable shmem), so the guard refused the normal 21.8 GiB. Its decode figure, 12.70 tok/s, includes host streaming and is NOT a clean 40-layer number (step 18: 12.23 tok/s without streaming). After the run, unevictable memory was 5.1 GiB; a reboot is needed before a clean full-model speed run.

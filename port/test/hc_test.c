@@ -48,7 +48,7 @@ int main(int argc,char**argv){
     CHECK(kuMemcpyHtoD(dx,x,HC*E*4)); CHECK(kuMemcpyHtoD(dbo,bo+(size_t)t*E,E*4));
     CHECK(kuLaunchKernel(fn,HC,1,1,64,1,1,0,NULL,a_n,NULL));
     CHECK(kuLaunchKernel(fk,(nrow+3)/4,1,1,64,1,1,0,NULL,a_k,NULL));
-    CHECK(kuLaunchKernel(fm,E/4,1,1,64,1,1,0,NULL,a_m,NULL));
+    CHECK(kuLaunchKernel(fm,E/8,1,1,64,1,1,0,NULL,a_m,NULL));
     CHECK(kuLaunchKernel(fc,g_c,1,1,64,1,1,0,NULL,a_c,NULL)); CHECK(kuCtxSynchronize());
     CHECK(kuMemcpyDtoH(xn,dxn,HC*E*4)); CHECK(kuMemcpyDtoH(li,dli,(LR+HC)*4)); CHECK(kuMemcpyDtoH(mix,dmix,E*4)); CHECK(kuMemcpyDtoH(out,dout,HC*E*4));
     /* double reference */
@@ -72,5 +72,5 @@ int main(int argc,char**argv){
   enum { NC=32 }; CUdeviceptr cwdi[NC],cwup[NC];
   for(int c=0;c<NC&&iters;c++){ CHECK(kuMemAlloc(&cwdi[c],n1)); CHECK(kuMemAlloc(&cwup[c],n2)); CHECK(kuMemcpyHtoD(cwdi[c],pdi,n1)); CHECK(kuMemcpyHtoD(cwup[c],pup,n2)); }
   for(int i=0;i<iters;i++){ void*ak[]={&cwdi[i%NC],&dxn,&dli,&nrow,&kk}; void*am[]={&cwup[i%NC],&dli,&dxn,&dmix,&Ei,&z,&z,&z,&z,&sc};
-    CHECK(kuLaunchKernel(fn,HC,1,1,64,1,1,0,NULL,a_n,NULL)); CHECK(kuLaunchKernel(fk,(nrow+3)/4,1,1,64,1,1,0,NULL,ak,NULL)); CHECK(kuLaunchKernel(fm,E/4,1,1,64,1,1,0,NULL,am,NULL)); CHECK(kuLaunchKernel(fc,g_c,1,1,64,1,1,0,NULL,a_c,NULL)); }
+    CHECK(kuLaunchKernel(fn,HC,1,1,64,1,1,0,NULL,a_n,NULL)); CHECK(kuLaunchKernel(fk,(nrow+3)/4,1,1,64,1,1,0,NULL,ak,NULL)); CHECK(kuLaunchKernel(fm,E/8,1,1,64,1,1,0,NULL,am,NULL)); CHECK(kuLaunchKernel(fc,g_c,1,1,64,1,1,0,NULL,a_c,NULL)); }
   CHECK(kuCtxSynchronize()); CHECK(kuCtxDestroy(ctx)); return ok?0:1; }

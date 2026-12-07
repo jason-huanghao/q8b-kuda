@@ -104,7 +104,12 @@ static CUfunction F_quant,F_gemm,F_mixout,F_router_b,F_gdn_pre_b,F_gdn_delta_b; 
 static CUmodule MOD; static CUfunction F_norm,F_gemv_tk,F_gate_mix,F_combine,F_q8,F_gdn_pre,F_gdn_delta,F_gdn_post,F_qsa_prep,F_attn,F_qsa_gate,F_router,F_topk,F_act,F_comb,F_k4,F_k5,F_k6;
 static int GRID_UNUSED; static CUdeviceptr NUL;
 #define LAUNCH(f,gx,bx,...) do{ void*a_[]={__VA_ARGS__}; CHECK(kuLaunchKernel(f,gx,1,1,bx,1,1,0,NULL,a_,NULL)); }while(0)
-static CUfunction F_q8s2;
+static CUfunction F_q8s2,F_d4,F_d5;
+/* expert GEMV launch shapes, must match scripts/build-vk-ops-turnip.sh: gate+up (q?k_moe_gemv) bp4 R8 TH64, down (q?k_moe_dn) bp2 R8 TH128, Q6_K down R8 TH128 */
+#define MOE_GU_RPW 16
+#define MOE_GU_TH 64
+#define MOE_DN_RPW 64
+#define MOE_DN_TH 128
 static void gemv_q8(CUdeviceptr w,CUdeviceptr x,CUdeviceptr y,int rows,int K){ CUfunction f=K<=1024?F_q8s2:F_q8; LAUNCH(f,(rows+31)/32,128,&w,&x,&y,&rows,&K); }
 static void gemv_tk(CUdeviceptr w,CUdeviceptr x,CUdeviceptr y,int rows,int K){ LAUNCH(F_gemv_tk,(rows+3)/4,64,&w,&x,&y,&rows,&K); }
 static float EPS=9.999999974752427e-07f;
@@ -112,7 +117,7 @@ static void hc_mix(const HCW*h,int head){  /* x -> mixed in dMIX; li in dLI */
   int e=E,hc=HC,z=0,rows=head?256:260,K=HC*E; float sc=1.0f/HC; CUdeviceptr x=dX,xn=dXN,li=dLI,mix=dMIX,pad=dPAD;
   LAUNCH(F_norm,HC,64,&x,&h->norm,&xn,&pad,&e,&hc,&z,&z,&z,&EPS);
   gemv_tk(h->wdi,xn,li,rows,K);
-  LAUNCH(F_gate_mix,E/4,64,&h->wup,&li,&xn,&mix,&e,&z,&z,&z,&z,&sc); }
+  LAUNCH(F_gate_mix,E/8,64,   /* hc_gate_mix.comp HGM_R 2: 8 outputs per workgroup */ &h->wup,&li,&xn,&mix,&e,&z,&z,&z,&z,&sc); }
 static void hc_combine(CUdeviceptr blk){ int e=E,off=256,hc=HC,z=0; float sc=1.0f/HC; CUdeviceptr x=dX,li=dLI,pad=dPAD; (void)pad; LAUNCH(F_combine,(HC*E/4+63)/64,64,&x,&blk,&li,&x,&e,&off,&hc,&z,&z,&sc); }
 /* ---------------- layer loading ---------------- */
 static float *RT; /* rope table */
@@ -127,7 +132,7 @@ static void load_layer(int L,int stream){
     y->kv=dalloc((size_t)2*MAXCTX*512*4); }
   y->router=up_f32_cat(tgetf(L,"ffn_gate_inp.weight"),tgetf(L,"ffn_gate_inp_shexp.weight"));
   { const TI*a[2]={tgetf(L,"ffn_gate_shexp.weight"),tgetf(L,"ffn_up_shexp.weight")}; y->w_gu_sh=up_q8(a,2); y->w_dn_sh=up_q8_1(tgetf(L,"ffn_down_shexp.weight")); }
-  y->tg=tgetf(L,"ffn_gate_exps.weight"); y->tu=tgetf(L,"ffn_up_exps.weight"); y->td=tgetf(L,"ffn_down_exps.weight"); y->tgu=y->tg->type; y->tdn=y->td->type;
+  y->tg=tgetf(L,"ffn_gate_exps.weight"); y->tu=tgetf(L,"ffn_up_exps.weight"); y->td=tgetf(L,"ffn_down_exps.weight"); y->tgu=y->tg->type; y->tdn=y->td->type; if((y->tgu!=12&&y->tgu!=13)||y->tdn<12||y->tdn>14){ fprintf(stderr,"layer %d: expert types gate/up %d down %d have no kernel\n",L,y->tgu,y->tdn); exit(1); }
   y->eb1=tbytes(y->tg)/NEXP; y->eb2=tbytes(y->td)/NEXP;
   if(!stream){ size_t ng=tbytes(y->tg),nu=tbytes(y->tu),nd=tbytes(y->td); y->gu=dalloc(ng+nu); CHECK(kuMemcpyHtoD(y->gu,tdata(y->tg),ng)); CHECK(kuMemcpyHtoD(y->gu+ng,tdata(y->tu),nu));
     y->dn=dalloc(nd); if(y->tdn==14){ const size_t CH=1680*4096; uint8_t*tmp=malloc(CH); for(size_t o=0;o<nd;o+=CH){ size_t c=nd-o<CH?nd-o:CH; q6k_repack_units(tmp,tdata(y->td)+o,c/1680); CHECK(kuMemcpyHtoD(y->dn+o,tmp,c)); } free(tmp); } else CHECK(kuMemcpyHtoD(y->dn,tdata(y->td),nd)); } }
@@ -165,11 +170,11 @@ static void ffn_block(Layer*y,int L){
     for(int s=0;s<NUSED;s++){ int e=HOSTIDS[s]; CHECK(kuMemcpyHtoD(gu+s*eb1,tdata(y->tg)+(size_t)e*eb1,eb1)); CHECK(kuMemcpyHtoD(gu+NUSED*eb1+s*eb1,tdata(y->tu)+(size_t)e*eb1,eb1));
       if(y->tdn==14){ if(eb2>sizeof tmp){ fprintf(stderr,"tmp too small\n"); exit(1);} q6k_repack_units(tmp,tdata(y->td)+(size_t)e*eb2,eb2/1680); CHECK(kuMemcpyHtoD(dn+s*eb2,tmp,eb2)); } else CHECK(kuMemcpyHtoD(dn+s*eb2,tdata(y->td)+(size_t)e*eb2,eb2)); }
     int seq[NUSED]; for(int s=0;s<NUSED;s++) seq[s]=s; CHECK(kuMemcpyHtoD(dID,seq,sizeof seq)); T_STREAM+=now()-t0; }
-  CUfunction fg=y->tgu==12?F_k4:F_k5, fd=y->tdn==13?F_k5:y->tdn==14?F_k6:F_k4; unsigned rg=y->tgu==14?64:32, rd=y->tdn==14?64:32;
-  LAUNCH(fg,(NUSED*2*FFE+rg-1)/rg,128,&gu,&dID,&x,&dGU8,&rpe1,&K1,&es1,&xs0,&ns,&mstride);
+  CUfunction fg=y->tgu==12?F_k4:F_k5, fd=y->tdn==13?F_d5:y->tdn==14?F_k6:F_d4; unsigned rg=MOE_GU_RPW, rd=MOE_DN_RPW;
+  LAUNCH(fg,(NUSED*2*FFE+rg-1)/rg,MOE_GU_TH,&gu,&dID,&x,&dGU8,&rpe1,&K1,&es1,&xs0,&ns,&mstride);
   gemv_q8(y->w_gu_sh,x,dSGU,sgrows,sgK);
   LAUNCH(F_act,72,64,&dGU8,&dW,&dSGU,&dHH,&z,&z,&z,&z,&z,&sc1);
-  LAUNCH(fd,(NUSED*E+rd-1)/rd,128,&dn,&dID,&dHH,&dY9,&rpe2,&K2,&es2,&xs1,&ns,&z);
+  LAUNCH(fd,(NUSED*E+rd-1)/rd,MOE_DN_TH,&dn,&dID,&dHH,&dY9,&rpe2,&K2,&es2,&xs1,&ns,&z);
   CUdeviceptr hh8=dHH+(size_t)NUSED*FFE*4, y8=dY9+(size_t)NUSED*E*4; gemv_q8(y->w_dn_sh,hh8,y8,sdrows,sdK);
   LAUNCH(F_comb,32,64,&dY9,&dLG,&dFFN,&dPAD,&shoff,&z,&z,&z,&z,&sc1); (void)L; }
 static float *HOSTX; static int CUR_T;
@@ -213,7 +218,7 @@ static void ffn_block_b(Layer*y,int L,int B){
   if(L==CMPL){ ffn_cmp(y,L,B); return; }
   int N=257,K=E,ne=256,nuse=NUSED,nrm=1,z=0,rpe1=FFE,K1=E,rpe2=E,K2=FFE,xs0=0,xs1=FFE,ns=NUSED,shoff=256; float sc1=1.0f; CUdeviceptr nul=0;
   CUdeviceptr gu=y->gu,dn=y->dn; size_t eb1=y->eb1,eb2=y->eb2; int es1=(int)(eb1/16),es2=y->tdn==14?(int)(E*(FFE/256)):(int)(eb2/16),mstride=(int)(tbytes(y->tg)/16);
-  CUfunction fg=y->tgu==12?F_k4:F_k5, fd=y->tdn==13?F_k5:y->tdn==14?F_k6:F_k4; unsigned rg=y->tgu==14?64:32, rd=y->tdn==14?64:32;
+  CUfunction fg=y->tgu==12?F_k4:F_k5, fd=y->tdn==13?F_d5:y->tdn==14?F_k6:F_d4; unsigned rg=MOE_GU_RPW, rd=MOE_DN_RPW;
   for(int g=0;g<B;g+=16){ int nb=B-g<16?B-g:16,ldx=E,ldo=272; CUdeviceptr x=bMIX+(size_t)g*E*4,o=bLG+(size_t)g*272*4; float zf=0; void*a[]={&y->router,&x,&o,&dPAD,&N,&K,&nb,&ldx,&ldo,&zf}; CHECK(kuLaunchKernel(F_router_b,257,1,1,64,1,1,0,NULL,a,NULL)); }
   for(int b=0;b<B;b++){ bind(b); LAUNCH(F_topk,1,64,&dLG,&dID,&dW,&dPAD,&ne,&nuse,&nrm,&z,&z,&sc1); }
   quant_b(bMIX,E,E,B,0,0.0f); gemm_b(y->w_gu_sh,bSGU,2*FFE,2*FFE,E,B);
@@ -226,9 +231,9 @@ static void ffn_block_b(Layer*y,int L,int B){
     gemm_bx(y->w_dn_sh,dXQ2+(size_t)8*176*4,9*176,bY9+(size_t)NUSED*E*4,9*E,E,FFE,B);
   } else {
   for(int b=0;b<B;b++){ bind(b); CUdeviceptr x=dMIX;
-    LAUNCH(fg,(NUSED*2*FFE+rg-1)/rg,128,&gu,&dID,&x,&dGU8,&rpe1,&K1,&es1,&xs0,&ns,&mstride);
+    LAUNCH(fg,(NUSED*2*FFE+rg-1)/rg,MOE_GU_TH,&gu,&dID,&x,&dGU8,&rpe1,&K1,&es1,&xs0,&ns,&mstride);
     LAUNCH(F_act,72,64,&dGU8,&dW,&dSGU,&dHH,&z,&z,&z,&z,&z,&sc1);
-    LAUNCH(fd,(NUSED*E+rd-1)/rd,128,&dn,&dID,&dHH,&dY9,&rpe2,&K2,&es2,&xs1,&ns,&z); }
+    LAUNCH(fd,(NUSED*E+rd-1)/rd,MOE_DN_TH,&dn,&dID,&dHH,&dY9,&rpe2,&K2,&es2,&xs1,&ns,&z); }
   quant_b(bHH+(size_t)NUSED*FFE*4,9*FFE,FFE,B,0,0.0f); gemm_b(y->w_dn_sh,bY9+(size_t)NUSED*E*4,9*E,E,FFE,B); }
   for(int b=0;b<B;b++){ bind(b); LAUNCH(F_comb,32,64,&dY9,&dLG,&dFFN,&dPAD,&shoff,&z,&z,&z,&z,&sc1); } (void)L; }
 static void run_layer_b(int L,int pos0,int B,int t0){
@@ -325,7 +330,7 @@ int main(int argc,char**argv){
   CHECK(kuInit(0)); CUdevice dev; CHECK(kuDeviceGet(&dev,0)); CUcontext ctx; CHECK(kuCtxCreate(&ctx,0,dev)); CHECK(kuModuleLoad(&MOD,argv[2]));
   #define GF(var,name) CHECK(kuModuleGetFunction(&var,MOD,name))
   GF(F_norm,"hc_norm"); GF(F_gemv_tk,"q8_0p_gemv_tk"); GF(F_gate_mix,"hc_gate_mix"); GF(F_combine,"hc_combine"); GF(F_q8,"q8_0p_gemv"); GF(F_q8s2,"q8_0p_gemv_s2"); GF(F_gdn_pre,"gdn_pre"); GF(F_gdn_delta,"gdn_delta"); GF(F_gdn_post,"gdn_post");
-  GF(F_qsa_prep,"qsa_prep"); GF(F_attn,"attention_decode_gqa"); GF(F_qsa_gate,"qsa_gate"); GF(F_router,"gemv"); GF(F_topk,"router_topk"); GF(F_act,"moe_act"); GF(F_comb,"moe_combine"); GF(F_k4,"q4k_moe_gemv"); GF(F_k5,"q5k_moe_gemv"); GF(F_k6,"q6k_moe_gemv"); GF(F_quant,"q8_quant"); GF(F_bucket,"moe_bucket"); GF(F_mgu4,"moe_q4_gu_i8"); GF(F_mgu5,"moe_q5_gu_i8"); GF(F_mdn5,"moe_q5_dn_i8"); GF(F_mdn6,"moe_q6_dn_i8"); GF(F_mixout,"hc_mix_out"); GF(F_router_b,"router_b"); GF(F_gdn_pre_b,"gdn_pre_b"); GF(F_gdn_delta_b,"gdn_delta_b"); GF(F_gemm,"q8_0p_gemm_i8"); 
+  GF(F_qsa_prep,"qsa_prep"); GF(F_attn,"attention_decode_gqa"); GF(F_qsa_gate,"qsa_gate"); GF(F_router,"gemv"); GF(F_topk,"router_topk"); GF(F_act,"moe_act"); GF(F_comb,"moe_combine"); GF(F_k4,"q4k_moe_gemv"); GF(F_k5,"q5k_moe_gemv"); GF(F_k6,"q6k_moe_gemv"); GF(F_d4,"q4k_moe_dn"); GF(F_d5,"q5k_moe_dn"); GF(F_quant,"q8_quant"); GF(F_bucket,"moe_bucket"); GF(F_mgu4,"moe_q4_gu_i8"); GF(F_mgu5,"moe_q5_gu_i8"); GF(F_mdn5,"moe_q5_dn_i8"); GF(F_mdn6,"moe_q6_dn_i8"); GF(F_mixout,"hc_mix_out"); GF(F_router_b,"router_b"); GF(F_gdn_pre_b,"gdn_pre_b"); GF(F_gdn_delta_b,"gdn_delta_b"); GF(F_gemm,"q8_0p_gemm_i8"); 
   RT=malloc((size_t)MAXCTX*64*4); for(int p=0;p<MAXCTX;p++) for(int i=0;i<32;i++){ double th=p*pow(1e7,-2.0*i/64); RT[p*64+2*i]=(float)cos(th); RT[p*64+2*i+1]=(float)sin(th); }
   bX=dalloc((size_t)BMAX*HC*E*4); bXN=dalloc((size_t)BMAX*HC*E*4); bLI=dalloc((size_t)BMAX*512*4); bMIX=dalloc((size_t)BMAX*E*4); bY=dalloc((size_t)BMAX*12400*4); bBO=dalloc((size_t)BMAX*E*4); bQ=dalloc((size_t)BMAX*4096*4); bATT=dalloc((size_t)BMAX*4096*4); bGATE=dalloc((size_t)BMAX*4096*4); bFIN=dalloc((size_t)BMAX*4096*4); bLG=dalloc((size_t)BMAX*272*4); bID=dalloc((size_t)BMAX*64); bW=dalloc((size_t)BMAX*64);
   bGU8=dalloc((size_t)BMAX*2*NUSED*FFE*4); bSGU=dalloc((size_t)BMAX*2*FFE*4); bHH=dalloc((size_t)BMAX*9*FFE*4); bY9=dalloc((size_t)BMAX*9*E*4); bFFN=dalloc((size_t)BMAX*E*4); dXQ=dalloc((size_t)BMAX*(8192/256*88)*4+256); bGT=dalloc((size_t)BMAX*8192*4); bLST=dalloc((size_t)(256+256*BMAX)*4); dXQ2=dalloc((size_t)BMAX*9*176*4+256); dPAD=dalloc(64); dLOG=dalloc(248320*4); dEMB=dalloc(2048*4); dKEY=dalloc(8192*4); dVAL=dalloc(2048*4); HOSTX=malloc((size_t)BMAX*HC*E*4); bind(0);

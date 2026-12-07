@@ -4,7 +4,8 @@
 //   gate[s][i] = sum_k Wup[s*E + i][k] * lo[k]     (Wup: 4E rows x 256 Q8_0 weights, ONE unit-planar unit (272 B) per row, port/q8_0_repack.h)
 //   mixed[i] = (1/4) * sum_s xn[s][i] * sigmoid(gate[s][i])
 //   P0 = uvec4 Wup (read), P1 = float li (read, >= 256 floats, 16-byte aligned), P2 = float xn[4][E] (read), P3 = float mixed[E] (write).
-//   p4 = E (multiple of 4), p9 = 1/hc.  Launch: E/4 workgroups of 64 threads; 16 lanes per output, each lane 16 of the 256 weights of all 4 rows.
+//   p4 = E (multiple of 4*HGM_R), p9 = 1/hc.  Launch: E/(4*HGM_R) workgroups of 64 threads; 16 lanes per output, each lane 16 of the 256 weights of all 4 rows;
+//   each 16-lane group computes HGM_R outputs (4*HGM_R rows) with the same lo registers. lo = silu(li/hc) is computed once per workgroup in shared memory.
 #extension GL_EXT_buffer_reference : require
 #extension GL_EXT_buffer_reference2 : require
 #extension GL_KHR_shader_subgroup_basic : require
@@ -27,27 +28,39 @@ layout(push_constant) uniform PC {
     float p9;
 } pc;
 layout(local_size_x = 64) in;
-// q8b_shared 0
+// q8b_shared 1024
+#define HGM_R 2
+shared vec4 slo[64];
 float sb(uint q, int i) { return float(bitfieldExtract(int(q), 8 * i, 8)); }
 float dot4(uint q, vec4 xv) { return dot(vec4(sb(q, 0), sb(q, 1), sb(q, 2), sb(q, 3)), xv); }
 vec4 silu4(vec4 v) { return v / (1.0 + exp(-v)); }
 void main() {
     uint tid = gl_LocalInvocationID.x, l = tid & 15u, o = tid >> 4;
-    uint E = uint(pc.p4), i = min(gl_WorkGroupID.x * 4u + o, E - 1u);
-    float k = pc.p9;
-    vec4 x0 = silu4(pc.P1.li[l * 4u] * k), x1 = silu4(pc.P1.li[l * 4u + 1u] * k), x2 = silu4(pc.P1.li[l * 4u + 2u] * k), x3 = silu4(pc.P1.li[l * 4u + 3u] * k);
-    float a[4];
-    for (uint s = 0u; s < 4u; s++) {
-        uint b = (s * E + i) * 17u;
-        uvec4 sc = pc.P0.w[b];
-        uvec4 q = pc.P0.w[b + 1u + l];
-        float d = unpackHalf2x16(sc[l >> 2] >> ((l & 2u) << 3)).x;      // chunk l = 16 weights of block l>>1
-        a[s] = d * (dot4(q.x, x0) + dot4(q.y, x1) + dot4(q.z, x2) + dot4(q.w, x3));
+    uint E = uint(pc.p4);
+    slo[tid] = silu4(pc.P1.li[tid] * pc.p9);
+    barrier();
+    vec4 x0 = slo[l * 4u], x1 = slo[l * 4u + 1u], x2 = slo[l * 4u + 2u], x3 = slo[l * 4u + 3u];
+    float a[HGM_R][4];
+    uint cs = (l & 2u) << 3, cw = l >> 2;
+    for (uint r = 0u; r < HGM_R; r++) {
+        uint i = min(gl_WorkGroupID.x * (4u * HGM_R) + r * 4u + o, E - 1u);
+        for (uint s = 0u; s < 4u; s++) {
+            uint b = (s * E + i) * 17u;
+            uvec4 sc = pc.P0.w[b];
+            uvec4 q = pc.P0.w[b + 1u + l];
+            float d = unpackHalf2x16(sc[cw] >> cs).x;      // chunk l = 16 weights of block l>>1
+            a[r][s] = d * (dot4(q.x, x0) + dot4(q.y, x1) + dot4(q.z, x2) + dot4(q.w, x3));
+        }
     }
-    for (uint m = 8u; m >= 1u; m >>= 1) for (int s = 0; s < 4; s++) a[s] += subgroupShuffleXor(a[s], m);
-    if (l == 0u && gl_WorkGroupID.x * 4u + o < E) {
-        float r = 0.0;
-        for (uint s = 0u; s < 4u; s++) r += pc.P2.xn[s * E + i] / (1.0 + exp(-a[s]));
-        pc.P3.m[i] = r * 0.25;
+    for (uint m = 8u; m >= 1u; m >>= 1) for (int r = 0; r < HGM_R; r++) for (int s = 0; s < 4; s++) a[r][s] += subgroupShuffleXor(a[r][s], m);
+    if (l == 0u) {
+        for (uint r = 0u; r < HGM_R; r++) {
+            uint i = gl_WorkGroupID.x * (4u * HGM_R) + r * 4u + o;
+            if (i < E) {
+                float v = 0.0;
+                for (uint s = 0u; s < 4u; s++) v += pc.P2.xn[s * E + i] / (1.0 + exp(-a[r][s]));
+                pc.P3.m[i] = v * 0.25;
+            }
+        }
     }
 }

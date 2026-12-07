@@ -10,7 +10,7 @@ avail() { awk '/MemAvailable/{printf "%.2f", $2/1048576}' /proc/meminfo; }
 for i in $(seq 1 120); do awk -v a="$(avail)" -v n="$NEED" 'BEGIN{exit !(a>=n)}' && break; [ $i = 1 ] && echo "memguard: waiting for RAM ($(avail) < $NEED GiB)" >&2; sleep 0.5; done
 awk -v a="$(avail)" -v n="$NEED" 'BEGIN{exit !(a>=n)}' || { echo "memguard: only $(avail) GiB available, need $NEED; not starting" >&2; exit 4; }
 echo "memguard: start, MemAvailable $(avail) GiB, floor $FLOOR GiB" >&2
-setsid choom -n 1000 -- "$@" & pid=$!
+setsid choom -n 1000 -- "$@" <&0 & pid=$!   # <&0: a background command of a non-interactive shell would otherwise read /dev/null (q4e --serve reads stdin)
 min=999
 while kill -0 $pid 2>/dev/null; do
   a=$(avail); min=$(awk -v a="$a" -v m="$min" 'BEGIN{print (a<m)?a:m}')

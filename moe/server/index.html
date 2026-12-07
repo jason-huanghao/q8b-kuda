@@ -1,0 +1,76 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Qwen4 on Adreno 690</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 15px/1.5 system-ui, sans-serif; max-width: 46rem; margin: 0 auto; padding: 1rem 1rem 11rem; }
+  .msg { white-space: pre-wrap; overflow-wrap: anywhere; margin: .8rem 0; }
+  .user { border-left: 3px solid #4a90d9; padding-left: .7rem; }
+  details { opacity: .65; font-size: 13px; white-space: pre-wrap; }
+  .stat { opacity: .5; font-size: 12px; }
+  form { position: fixed; bottom: 0; left: 0; right: 0; background: Canvas; border-top: 1px solid #8884; padding: .7rem; }
+  form > div { max-width: 46rem; margin: 0 auto; }
+  textarea { width: 100%; box-sizing: border-box; font: inherit; }
+  button, label { font: inherit; margin-right: .8rem; }
+</style>
+<h3>Qwen4-35B-A3B on a Radxa Q8B</h3>
+<div id="log"></div>
+<form id="form"><div>
+  <textarea id="input" rows="3" placeholder="Message (Enter to send, Shift+Enter for a new line)"></textarea>
+  <button id="send">Send</button><button type="button" id="stop" disabled>Stop</button><button type="button" id="clear">New chat</button>
+  <label><input type="checkbox" id="think" checked> think</label>
+  <input type="password" id="key" placeholder="API key, if set" size="14">
+</div></form>
+<script>
+const $ = id => document.getElementById(id);
+let messages = [], abort = null;
+function add(cls) { const d = document.createElement('div'); d.className = 'msg ' + cls; $('log').appendChild(d); return d; }
+$('clear').onclick = () => { if (abort) abort.abort(); messages = []; $('log').textContent = ''; };
+$('stop').onclick = () => abort && abort.abort();
+$('input').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('form').requestSubmit(); } };
+$('form').onsubmit = async e => {
+  e.preventDefault();
+  const text = $('input').value.trim();
+  if (!text || abort) return;
+  $('input').value = ''; add('user').textContent = text;
+  messages.push({role: 'user', content: text});
+  const box = add('assistant'), think = document.createElement('details'), sum = document.createElement('summary'),
+        thought = document.createElement('div'), answer = document.createElement('div'), stat = document.createElement('div');
+  sum.textContent = 'thinking'; think.append(sum, thought); think.hidden = true; stat.className = 'stat'; stat.textContent = 'reading the prompt ...';
+  box.append(think, answer, stat);
+  const reply = {role: 'assistant', content: '', reasoning_content: ''};
+  abort = new AbortController(); $('stop').disabled = false;
+  try {
+    const headers = {'Content-Type': 'application/json'};
+    if ($('key').value) headers.Authorization = 'Bearer ' + $('key').value;
+    const res = await fetch('/v1/chat/completions', {method: 'POST', headers, signal: abort.signal,
+      body: JSON.stringify({messages, stream: true, reasoning_effort: $('think').checked ? 'high' : 'off'})});
+    if (!res.ok) throw new Error((await res.json()).error.message);
+    const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+    let buf = '', t0 = 0, n = 0;
+    for (;;) {
+      const {value, done} = await reader.read();
+      if (done) break;
+      buf += value;
+      const parts = buf.split('\n\n'); buf = parts.pop();
+      for (const p of parts) {
+        if (p.startsWith(': prefill ')) { stat.textContent = 'reading the prompt ' + p.slice(10); continue; }
+        if (!p.startsWith('data: ') || p === 'data: [DONE]') continue;
+        const data = JSON.parse(p.slice(6)), choice = data.choices[0];
+        if (!choice) continue;
+        const d = choice.delta;
+        if (d.reasoning_content) { think.hidden = false; reply.reasoning_content += d.reasoning_content; thought.textContent = reply.reasoning_content; }
+        if (d.content) { reply.content += d.content; answer.textContent = reply.content; }
+        if (d.content || d.reasoning_content) { t0 = t0 || performance.now(); n++; stat.textContent = (n / Math.max(1, (performance.now() - t0) / 1000)).toFixed(1) + ' chunks/s'; }
+        if (data.timings) { const t = data.timings; stat.textContent = `prompt ${t.prefill_seconds.toFixed(1)} s, reply ${t.generate_seconds.toFixed(1)} s, drafts accepted ${t.drafts_accepted}/${t.drafts}`; }
+        window.scrollTo(0, document.body.scrollHeight);
+      }
+    }
+  } catch (err) {
+    if (err.name !== 'AbortError') stat.textContent = 'error: ' + err.message; else stat.textContent = 'stopped';
+  }
+  if (reply.content || reply.reasoning_content) messages.push(reply); else messages.pop();
+  abort = null; $('stop').disabled = true;
+};
+</script>

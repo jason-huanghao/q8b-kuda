@@ -518,3 +518,21 @@ Full 40 layers + MTP (logs/moe/quality/q4e-vs-exact-s29.log, same command as ste
 | all 4 | | 13.36 (13.49) | 16.45 (16.65) | |
 Decode does not use these kernels; its rates are within run-to-run noise of step 28 and draft/verified/accepted counts are identical. MTP catch-up (3000 tokens) 3.44 -> 3.30 s. Lowest MemAvailable 3.19 GiB; Unevictable 0.23 -> 1.47 GiB.
 Negative results: the shared-memory tiled kernel (gen_q8_0g.py, not in the image) at best equalled the old one (register spills); the same incremental-index change on the expert kernels (gen_moe_i8.py) changed their sum by < 1 % and larger tiles were 2-4x slower, so it was not kept.
+
+### MoE step 30: tokenizer, chat server, larger GPU heap for MTP at 16k context (2026-12-08)
+New `moe/server/`: `tokenizer.py` (stdlib BPE, the GGUF's qwen4 pre-tokenizer; 160 cases / 53,110 tokens, 0 differences vs `llama-tokenize --no-escape`), `chat.py` (the GGUF chat template in Python, control tokens only from the template, streaming reply parser for reasoning / content / tool calls), `q4server.py` (OpenAI-compatible `/v1/chat/completions`, streaming, tools, reasoning effort, prompt reuse via GDN state snapshots, exact replay of earlier replies, stop on client disconnect) and `index.html`; engine side `moe/engine/serve.h` (`q4e --serve`, stdin/stdout protocol) plus top-k / top-p sampling in q4e.c.
+
+GPU heap: Turnip (Mesa 26.2.7) offers one heap of 3/4 of RAM = 23.02 GiB and refuses allocations beyond it. Full model + MTP head + draft vocabulary needs 22.96 GiB at --ctx 4096; each 1000 tokens of context adds ~0.045 GiB (11 KV caches x 4352 B per position), so MTP stopped at ~4.5k tokens. `port/heapshim.c` (LD_PRELOAD, engine process only) answers `sysconf(_SC_PHYS_PAGES)` so that the heap is `Q4E_GPU_HEAP_GB` (capped at RAM - 5 GiB = 25.69 GiB); the server uses 24 GiB by default.
+
+Full model, server, --ctx 16384, MTP + draft vocabulary, 24 GiB heap (one run, fresh boot):
+
+| request | prompt | prefill | decode | drafts accepted |
+|---|---|---|---|---|
+| English, 2 sentences, greedy | 36 | 1.37 s | 15.01 tok/s (96 tokens) | 38 / 59 |
+| Python code, greedy | 50 (13 cached) | 1.02 s | 16.85 tok/s (600) | 294 / 306 |
+| Chinese, thinking, temp 1.0 | 28 | 0.95 s | 14.70 tok/s (500) | 198 / 301 |
+| 10,057-token document + question | 10,057 | 234 s = 43.0 tok/s | 13.6 tok/s (113) | 53 / 60 |
+| follow-up question | 10,194 (10,170 cached) | 1.0 s | 13.2 tok/s (133) | 59 / 74 |
+
+Same server without MTP (previous boot): 13.0 tok/s on the first request, and the greedy answer is word for word the same with MTP. Answers about the 10k-token document were correct and grounded (it said MTP is not mentioned: the MTP results lie beyond the first 10k tokens). Lowest MemAvailable during the run 2.58 GiB (memguard floor 2.0). 16-layer serve tests: prompt reuse, replay, streaming, tools, disconnect stop; greedy output identical with and without MTP.
+GPU leak: the no-MTP full server run (22.42 GiB) leaked 4.6 GiB after Ctrl-C, so the one-full-run-per-boot rule holds for the server: start it once per boot and keep it running. Start it in a terminal (Claude Code's `!` prefix kills it after ~2 minutes).

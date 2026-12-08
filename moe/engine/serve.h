@@ -11,8 +11,8 @@
  *
  * Prompt reuse.  The GDN layers hold a recurrent state that cannot be rolled back, so reuse is only possible from a point whose state we still
  * have: the live state (everything processed so far), or one of two snapshots (end of the system prefix; the last prompt except its final token).
- * A snapshot holds the GDN and conv state, the PLE history and the last residual (for the MTP block).  The attention KV caches are indexed by
- * position, so they need no copy; a snapshot beyond the point where a request diverges is dropped because those cells are overwritten. */
+ * A snapshot holds the GDN and conv state, the PLE history and the last residual (for the MTP block).  The attention KV caches and the QSA index
+ * caches are indexed by position, so they need no copy; a snapshot beyond the point where a request diverges is dropped because those cells are overwritten. */
 #include <errno.h>
 #include <poll.h>
 static FILE*PROTO;
@@ -37,11 +37,11 @@ static void snap_take(Snap*s,int n,const float*h){
   if(!s->st){ int g=ngdn(); s->st=malloc((size_t)g*ST_N*4); s->cv=malloc((size_t)g*CV_N*4); s->ple=malloc((size_t)10*8192*4); s->h=malloc((size_t)HC*E*4); s->tok=malloc((size_t)MAXCTX*4); }
   CHECK(kuCtxSynchronize());
   for(int L=0,g=0;L<NLAYERS;L++){ if(!LY[L].gdn) continue; CHECK(kuMemcpyDtoH(s->st+(size_t)g*ST_N,LY[L].state+(size_t)LY[L].cur*ST_N*4,ST_N*4)); CHECK(kuMemcpyDtoH(s->cv+(size_t)g*CV_N,LY[L].conv_state+(size_t)LY[L].cur*CV_N*4,CV_N*4)); g++; }
-  memcpy(s->ple,PLE_HIST,(size_t)10*8192*4); memcpy(s->h,h,(size_t)HC*E*4); memcpy(s->tok,TOKS,(size_t)n*4); s->n=n; }
+  ple_hist_save(s->ple,n); memcpy(s->h,h,(size_t)HC*E*4); memcpy(s->tok,TOKS,(size_t)n*4); s->n=n; }
 static void snap_restore(const Snap*s){
   CHECK(kuCtxSynchronize());
   for(int L=0,g=0;L<NLAYERS;L++){ if(!LY[L].gdn) continue; LY[L].cur=0; CHECK(kuMemcpyHtoD(LY[L].state,s->st+(size_t)g*ST_N,ST_N*4)); CHECK(kuMemcpyHtoD(LY[L].conv_state,s->cv+(size_t)g*CV_N,CV_N*4)); g++; }
-  memcpy(PLE_HIST,s->ple,(size_t)10*8192*4); memcpy(LIVE_H,s->h,(size_t)HC*E*4); LIVE_N=s->n; }
+  ple_hist_load(s->ple,s->n); memcpy(LIVE_H,s->h,(size_t)HC*E*4); LIVE_N=s->n; }
 static int is_prefix(const int*a,int n,const int*b,int nb){ return n>0&&n<nb&&!memcmp(a,b,(size_t)n*4); }   /* n < nb: at least one token is left to run */
 /* ---- prefill ---- */
 /* positions [from, to) in batches; residuals feed the MTP block's KV cells.  Returns 0 if a STOP arrived. */

@@ -1,0 +1,34 @@
+#version 450
+// QSA indexer projections (step 35): y[b][r] = sum_k W[r][k] x[b][k] for r < p4, b < B, with BF16 weights and fp32 activations / accumulation.
+//   P0 = BF16 W[rows][K] (read), P1 = float x[B][p6] (read), P2 = float y[B][p7] (write), P3 unused.  p4 = rows (multiple of 4), p5 = K (multiple of 16), p8 = B.
+//   One thread = 4 rows x 4 tokens (padding tokens repeat the last one).  Launch: ceil(p4/4 * ceil(B/4) / 64) workgroups of 64 threads.
+#extension GL_EXT_buffer_reference : require
+#extension GL_EXT_buffer_reference2 : require
+#extension GL_KHR_shader_subgroup_basic : require
+layout(buffer_reference, std430, buffer_reference_align = 16) readonly buffer KB0 { uvec2 w[]; };   // 4 bf16
+layout(buffer_reference, std430, buffer_reference_align = 16) readonly buffer KB1 { vec4 x[]; };
+layout(buffer_reference, std430, buffer_reference_align = 4) writeonly buffer KB2 { float y[]; };
+layout(buffer_reference, std430, buffer_reference_align = 16) buffer KB3 { vec4 u[]; };
+layout(push_constant) uniform PC { KB0 P0; KB1 P1; KB2 P2; KB3 P3; int p4; int p5; int p6; int p7; int p8; float p9; } pc;
+layout(local_size_x = 64) in;
+// q8b_shared 0
+vec4 bf(uvec2 u) { return uintBitsToFloat(uvec4(u.x << 16, u.x & 0xffff0000u, u.y << 16, u.y & 0xffff0000u)); }
+void main() {
+    uint id = gl_WorkGroupID.x * 64u + gl_LocalInvocationID.x;
+    uint rows = uint(pc.p4), K4 = uint(pc.p5) >> 2, B = uint(pc.p8), nr = rows >> 2, nt = (B + 3u) >> 2;
+    if (id >= nr * nt) return;
+    uint r0 = (id % nr) * 4u, t0 = (id / nr) * 4u;
+    uint xs = uint(pc.p6) >> 2;
+    uint tb0 = t0 * xs, tb1 = min(t0 + 1u, B - 1u) * xs, tb2 = min(t0 + 2u, B - 1u) * xs, tb3 = min(t0 + 3u, B - 1u) * xs;
+    vec4 a0 = vec4(0.0), a1 = vec4(0.0), a2 = vec4(0.0), a3 = vec4(0.0);   // a<row>[token]
+    for (uint k = 0u; k < K4; k++) {
+        vec4 w0 = bf(pc.P0.w[r0 * K4 + k]), w1 = bf(pc.P0.w[(r0 + 1u) * K4 + k]), w2 = bf(pc.P0.w[(r0 + 2u) * K4 + k]), w3 = bf(pc.P0.w[(r0 + 3u) * K4 + k]);
+        mat4 x = mat4(pc.P1.x[tb0 + k], pc.P1.x[tb1 + k], pc.P1.x[tb2 + k], pc.P1.x[tb3 + k]);   // columns = tokens
+        a0 += w0 * x; a1 += w1 * x; a2 += w2 * x; a3 += w3 * x;   // row vector * matrix = dot with each token
+    }
+    uint ys = uint(pc.p7);
+    for (uint t = 0u; t < 4u && t0 + t < B; t++) {
+        uint o = (t0 + t) * ys + r0;
+        pc.P2.y[o] = a0[t]; pc.P2.y[o + 1u] = a1[t]; pc.P2.y[o + 2u] = a2[t]; pc.P2.y[o + 3u] = a3[t];
+    }
+}

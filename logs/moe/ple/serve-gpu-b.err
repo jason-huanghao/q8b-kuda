@@ -1,0 +1,8 @@
+memguard: start, MemAvailable 22.93 GiB, floor 2.0 GiB
+mem guard: MemAvailable 22.93 GiB, need 10.85 + margin 1.00 GiB, floor 1.50 GiB
+loaded layer 7, device 5.11 GiB, 7.0 s
+loaded layer 15, device 9.14 GiB, 11.7 s
+loaded MTP block (blk.40), device 9.99 GiB
+streamed expert layers: 0 of 16; device bytes 9.99 GiB; load 13.1 s
+memguard: done rc=0, lowest MemAvailable 12.93 GiB
+gpu-run: rc=0, Unevictable 0.20 -> 0.08 GiB

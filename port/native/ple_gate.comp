@@ -1,0 +1,52 @@
+#version 450
+// qwen4exp per-layer embedding (PLE), pass 1 of 2 (step 34; replaces the host code of ple_apply): per token b and stream s
+//   gate = sigmoid(sign(v) * sqrt(max(|v|, 1e-6))), v = dot(gnorm(key, NK), gnorm(hid, NQ)) / sqrt(2048); gated = val * gate;
+//   cur = gnorm(gated, NC) goes to the history ring at slot (t0 + b) % R.   gnorm(x, g) = x * rsqrt(mean(x^2) + eps) * g.
+//   P0 = float key[B][8192] then val[B][2048] at p6 (read), P1 = float NK[8192], NQ[8192], NC[8192], CW[8192][4] (read),
+//   P2 = float ring[R][8192] then gated[B][8192] at R*8192 (write), P3 = float hid[B][4][2048] (read, token stride p7).
+//   p4 = t0, p5 = R, p9 = eps.  Launch: grid (4 streams, B tokens) of 64 threads.  No shared memory.
+#extension GL_EXT_buffer_reference : require
+#extension GL_EXT_buffer_reference2 : require
+#extension GL_KHR_shader_subgroup_basic : require
+#extension GL_KHR_shader_subgroup_arithmetic : require
+layout(buffer_reference, std430, buffer_reference_align = 16) readonly buffer KB0 { vec4 k[]; };
+layout(buffer_reference, std430, buffer_reference_align = 16) readonly buffer KB1 { vec4 g[]; };
+layout(buffer_reference, std430, buffer_reference_align = 16) writeonly buffer KB2 { vec4 w[]; };
+layout(buffer_reference, std430, buffer_reference_align = 16) readonly buffer KB3 { vec4 h[]; };
+layout(push_constant) uniform PC {
+    KB0 P0;
+    KB1 P1;
+    KB2 P2;
+    KB3 P3;
+    int p4;
+    int p5;
+    int p6;
+    int p7;
+    int p8;
+    float p9;
+} pc;
+layout(local_size_x = 64) in;
+// q8b_shared 0
+void main() {
+    uint t = gl_LocalInvocationID.x, s = gl_WorkGroupID.x, b = gl_WorkGroupID.y;
+    uint kb = b * 2048u + s * 512u, vb = (uint(pc.p6) >> 2) + b * 512u, hb = b * (uint(pc.p7) >> 2) + s * 512u;   // vec4 offsets
+    float skk = 0.0, sqq = 0.0, skq = 0.0, svv = 0.0;
+    for (uint i = t; i < 512u; i += 64u) {
+        vec4 k = pc.P0.k[kb + i], h = pc.P3.h[hb + i], v = pc.P0.k[vb + i];
+        skk += dot(k, k); sqq += dot(h, h);
+        skq += dot(k * pc.P1.g[s * 512u + i], h * pc.P1.g[2048u + s * 512u + i]);
+        svv += dot(v, v);
+    }
+    skk = subgroupAdd(skk); sqq = subgroupAdd(sqq); skq = subgroupAdd(skq); svv = subgroupAdd(svv);
+    float rk = inversesqrt(skk / 2048.0 + pc.p9), rq = inversesqrt(sqq / 2048.0 + pc.p9);
+    float sv = skq * rk * rq * inversesqrt(2048.0);
+    float gate = 1.0 / (1.0 + exp(-sign(sv) * sqrt(max(abs(sv), 1e-6))));
+    float rg = inversesqrt(svv * gate * gate / 2048.0 + pc.p9);
+    uint R = uint(pc.p5), slot = (uint(pc.p4) + b) % R;
+    uint ob = slot * 2048u + s * 512u, gb = R * 2048u + b * 2048u + s * 512u;
+    for (uint i = t; i < 512u; i += 64u) {
+        vec4 gd = pc.P0.k[vb + i] * gate;
+        pc.P2.w[gb + i] = gd;
+        pc.P2.w[ob + i] = gd * rg * pc.P1.g[4096u + s * 512u + i];
+    }
+}

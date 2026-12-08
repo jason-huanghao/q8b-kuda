@@ -56,3 +56,99 @@ KUDA plan:
 5. Lossless check: generated ids with MTP == ids of the same engine without MTP but with the batched verify numerics; plus the KLD gate (PROTOCOL.md).
 Expected (estimate, to be measured): d=1 at ~95 % acceptance -> ~1.95 tokens per verify(2) step ~ 1.2x a decode step + 1 draft -> ~1.4x decode speed.
 Blocker found 2026-12-06: each full 40-layer run leaks ~8 GiB of GPU memory in the kernel driver (LOG.md), so only one full-model run fits per boot. Before MTP work: find the size threshold of the leak on a fresh boot (--layers 32/36/40) and/or run several jobs in one process.
+
+## Optimization plan after step 32 (2026-12-08): every open option, reranked
+Baseline (step 32, full model + MTP + draft vocabulary): plain decode 13.06 tok/s (a plain step is 72-74 ms at short context), MTP 15.82 tok/s (verify 104 ms, draft 7.8 ms, 73 % accepted);
+prefill 66.1 tok/s at 3k tokens, 54.2 tok/s at 10k (10k time to first token 184.6 s prefill + 11.5 s MTP catch-up).
+Quality: decode KLD 0.0079 / top-1 97.78 % (room to the 0.0183 / 95.16 % absolute gate); batched prefill 0.0174 / 95.163 % (on the edge of both).
+
+### Decode budget per plain step (40 layers, scaled from the 16-layer decode profile, logs/moe/q4e-decode-prof-16l-s22.log)
+| part | ms | GB/s now | note |
+|---|---|---|---|
+| lm_head 248320 x 2048 Q8_0 | 9.0 | 60 | at the bandwidth ceiling; only fewer bytes help |
+| GDN qkvz 12352 x 2048 (30x) + QSA qkv 9216 x 2048 (10x) | 17.4 | 58 | at the ceiling |
+| out-projection 2048 x 4096 (40x) | 8.6 | 41 | 169 us alone, 216 us after gdn_delta's 2 MB state write-back |
+| routed experts gate+up / down (40x) | 13.8 | 50 / 39 | step 20 kernels |
+| HC down-inject (80x), hc_gate_mix (81x), shared expert, F32 router, small ops | ~17 | 35-47 | about 1000 dispatches per step |
+| GDN state update, attention (short context), PLE on the host | ~4 | | QSA attention grows to ~6 ms at 8k context |
+
+### Found while ranking: the engine does dense attention beyond 2048 tokens, the model does not
+qwen4exp's QSA layers (blk 3, 7, ..., 39 and the MTP block 40; compress ratio 4, indexer 4 heads x 128, top_k 2048) attend only to the top 512 pools of 4 cells chosen by a
+lightning indexer, plus the incomplete tail (src/llama.cpp/src/models/qwen4exp.cpp build_qsa_sel). Up to 2048 cells this selects every cell, so it equals dense attention,
+which is why the 512-token KLD gate never saw it. q4e.c loads no indexer tensors and attends to every cell (its header says "contexts <= 2048 (QSA = dense GQA)").
+So for prompts over 2048 tokens (the 3k and 10k tests, the server's 10k document) the engine computes a different function than llama.cpp. The answers looked correct, but the
+size of the difference is not measured.
+
+### Ranked options (estimates, not measured, unless marked)
+| rank | option | decode | prefill | quality | effort |
+|---|---|---|---|---|---|
+| 1 | S. QSA sparse selection beyond 2048 tokens: indexer projections, pooled-key cache (GPU memory, ~90 MB at 16k in f16), indexer scores + per-token top 512 pools, attention over the picked cells | 0 below 2k; +5-7 % at 10k (attention 7 -> ~2 ms) | 10k +8-10 %, 16k +15 % (attention cost capped at 2048 keys) | brings the engine to the model's real function past 2048 tokens; checked with a new long-context KLD test | medium-large |
+| 2 | L. Two-stage output layer (old option 2, generator written): 4-bit approximate lm_head on the GPU, exact Q8_0 rescoring of the top 64 | +5-6 % (9.0 -> ~5 ms); MTP +4-5 % (verify and draft heads too) | 0 | output equals the exact head unless a true top-k token falls outside the top 64: measured miss rate; KLD runs keep the exact head; frees ~0.25 GiB GPU | small-medium |
+| 3 | P. PLE layer on the GPU (n-gram rows are gathered on the CPU before the step; norms, gate, conv1d as kernels; batched in prefill) | +1.5-2 % (0.84 ms host bubble + one sync per step) | +4 % at 10k (per-token GEMV pairs + host work, ~8 s of 185 s) | float instead of the host's double sums; KLD re-run | small-medium |
+| 4 | C. Dense weights Q8_0 -> 6-bit (converted at load in RAM, never a file on the SSD) | +11-13 % (-0.46 GB/token, if the 6-bit GEMV reaches ~55 GB/s); MTP ~+10 % | -5 to +5 % | decode KLD ~0.0079 -> 0.010-0.012 (passes); batched prefill ~0.0174 -> ~0.019-0.021 likely FAILS the absolute gate -> needs Q first or your decision; frees ~0.46 GiB GPU | medium-large; 1-day microbench first (the 6-bit expert kernels run at only 39 GB/s; if dense 6-bit is that slow, C gains nothing) |
+| 5 | Q. Prefill numerics margin: find the GEMMs whose int8 activations cost the most KLD, run those with finer or fp16 activations | 0 | -2 to -5 % | prefill KLD and top-1 back under the gates with margin; unblocks C | medium |
+| 6 | A. NPU prefill (Hexagon V68 HMX, strongtz/llama.cpp sc8280xp-v68 as reference) | 0 | x1.7-3 (fork's numbers on other models, not ours) | fp16 activations may lower prefill KLD | weeks; needs the Hexagon SDK (your Qualcomm account or a Docker install); 1-day feasibility test first; does not touch q4e.c, so it can run in parallel |
+| 7 | Decode polish after a fresh 40-layer profile: expert kernels (D, +2-4 %; earlier sweeps found nothing), out-projection after gdn_delta (+1-2 %), fusing small kernels (+2-4 %), F16 router (+1 %, routing can flip), pinned GPU clocks (+0-3 %, needs sudo) | +5-10 % together | small | bit-identical except the router | small each |
+| 8 | Grouped Q8_0 expert kernel for the MTP catch-up | 0 | 10k time to first token -2 % (catch-up 11.5 s -> ~7 s) | drafts only | small |
+Not recommended: A' (experts to Q4_0: decode quality drops), B (NPU during decode: per-layer sync eats the gain), deeper MTP drafts (-5 to 0 %), fewer experts (quality),
+imatrix requantization (needs the ~70 GB original weights), KV or state snapshots on the SSD (user rule: SSD wear), periodic GDN-state snapshots in RAM (RAM too tight now).
+
+### Projection (estimates)
+Ranks 2+3+7: plain decode 13.1 -> ~15.5 tok/s, MTP 15.8 -> ~18.5. Adding C: plain ~17.5, MTP ~20.5.
+Prefill at 10k: ranks 1+3: 54 -> ~61 tok/s (time to first token 196 -> ~175 s); A would be the only large prefill step (x1.7-3, unproven).
+
+### Order of work (one step = code + 16-layer checks + one full-model KLD/speed run + reboot)
+- Step 33 (measure only, one boot): long-context reference from llama.cpp CPU (perplexity --kl-divergence-base, ctx 4096, 2 chunks of a long local text); the engine's KLD against it
+  (dense, as now) next to its 512-token distance from llama.cpp; a 40-layer decode profile and host time per step. If the engine is clearly further from llama.cpp at 4k, S moves to step 34.
+- Step 34: L (two-stage lm_head) - or S, see step 33.
+- Step 35: P (PLE on the GPU).
+- Step 36: S (QSA sparse selection; prefill, decode, MTP block and verify path; long-context KLD gate added to PROTOCOL.md with your approval).
+- Step 37: 6-bit dense GEMV microbench + offline KLD estimate -> your decision on C (with or without Q first).
+- In parallel, only if you get the SDK: A's 1-day feasibility test (V68 matmul speed on our shapes, DSP mapping of GPU buffers).
+- Afterwards: the rank 7-8 polish.
+
+### Progress (2026-12-08, later)
+Step 33 done (dense vs sparse at 4k: KLD 0.055, so option S went first). Order changed: step 34 = P (PLE on the GPU), step 35 = S (sparse selection): both written, small checks passed
+(RESULTS.md), full-model test scripts/test-full-s35.sh NOT run (user: wait for permission). Not written yet: step 36 = L (two-stage output layer), step 37 = 6-bit dense microbench.
+Closer look at L: expected gain is about 4 %, not 5-6 %, because choosing the top 64 on the CPU costs part of what the smaller head saves.
+Board sharing with the NPU session: scripts/board-lock.sh.
+
+## Whole plan, GPU + NPU (2026-12-08, after the NPU feasibility test)
+Inputs: step-32 baseline (decode 13.06 / MTP 15.82 tok/s, prefill 66.1 tok/s at 3k, 54.2 at 10k; prefill KLD 0.01736 / 95.163 % on the gate's edge), steps 33-35 written but not
+full-model tested, NPU test (dense Q8_0 matmul x6.9 vs GPU, experts x1.7 at 512-token passes / x5.8 at 2048; NPU only reads its own tile layout).
+Facts that decide the shape: (1) prefill time is ~80 % matmuls -> the NPU is the only large prefill lever; decode is memory-bound -> the GPU items are the decode levers.
+(2) q8_0p (port/q8_0_repack.h) is row-major units of 256 weights (16 B scales + 256 int8): an HVX kernel can dequantize it straight into fp16 rows and scatter them into
+HMX tiles (the fork's hmx_interleave_rows_to_tiles), so the NPU reads the GPU copy and GPU decode stays untouched. (3) Every dalloc() is its own VkDeviceMemory: each weight
+tensor can be exported as a dma-buf (VK_KHR_external_memory_fd) and mapped into the DSP (fastrpc_mmap) without a copy; the DSP sees ~3.5 GB at once -> map per layer.
+(4) One full-model run per boot (GPU leak); reboots need the user -> everything else is checked on 16 layers or standalone on the NPU.
+
+### Ranked steps (each: code, small checks, then its full-model run in the next free boot)
+| # | step | depends on | expected | risk / decision |
+|---|---|---|---|---|
+| A | full-model test of steps 34-35 (scripts/test-full-s35.sh); commit 33-35 if the gates pass | - | new baseline incl. 4k KLD vs llama.cpp | gates fail -> fix before anything else |
+| N1 | NPU plumbing: own DSP library (moe/npu/, built from the fork's MIT HMX/HVX code, hexagon-clang under qemu), dma-buf export of Vulkan memory, DSP map of one layer; measure map/unmap cost per 0.5 GB and DSP read bandwidth from GPU memory | - | go/no-go for sharing | D1: map cost x 40 layers must stay < ~10 % of a pass, else keep layers mapped in an LRU window and use bigger passes |
+| N1q | dense matmul from q8_0p on the DSP, standalone on one real layer: speed + error vs fp64 next to the GPU int8-activation error | N1 | x6-7 per dense matmul | D2: if the fp16-HMX error is clearly below the GPU int8 error, prefill KLD gains margin -> Q is not needed and C becomes possible |
+| C0 | 6-bit dense GEMV microbench on the GPU (1 day) | - | decides C | D3 (with D2): C only if 6-bit GEMV >= ~52 GB/s and the prefill KLD has room; C changes the dense format, so it is decided BEFORE N2 freezes the DSP dequantizer |
+| N2 | dense matmuls of the prefill on the NPU (GDN qkvz, QSA qkv/q, out-projections, shared expert, HC up/down); GPU<->NPU hand-off per matmul via host fences + FastRPC | N1, N1q, D3 | prefill 3k ~66 -> ~95-100 tok/s, 10k ~54 -> ~75 | KLD of the batched path (full run) |
+| L | two-stage output layer (4-bit pick + exact Q8_0 rescore of the top 64) | - | decode ~+4 %, MTP ~+4 % | miss rate measured; can be done while waiting for a boot |
+| N3 | routed experts on the NPU: HVX dequant from the GPU's Q4_K / Q5_K / Q6_K layouts, token lists from moe_bucket, passes of 1024 (2048 if memory allows) | N2 | prefill 3k ~170-195 tok/s, 10k ~110-118 | memory (below); dequant cost of the GPU layouts vs the fork's tiles |
+| C | (only if D3 = yes) dense Q8_0 -> 6-bit in RAM at load, GPU GEMV + NPU dequant | C0, D3 | decode +11-13 %, MTP ~+10 %, frees ~0.46 GiB | prefill KLD gate |
+| N4 | GPU/NPU overlap: two half-passes in flight (GPU recurrent/attention part of one while the NPU multiplies the other) | N3 | prefill 3k ~250, 10k ~140 | sync cost |
+| P | decode polish (expert kernels, out-proj after gdn_delta, small-kernel fusion, F16 router) and the grouped Q8_0 MTP catch-up | - | decode +5-10 %, 10k first token -2 % | fill-in work between boots |
+| Q | finer activations in the worst prefill GEMMs | only if N2/N3 leave the prefill KLD on the edge | KLD margin | probably unnecessary once matmuls run in fp16 on the NPU |
+
+### Memory budget (24 GiB GPU heap; memguard stops the engine below 2.0 GiB free)
+Now (ctx 12288, MTP, step 35): lowest free ~2.5 GiB -> ~0.5 GiB headroom. N1/N2: no weight copy, DSP heap + scratch ~0.1 GiB (activations are exported GPU buffers).
+N3 with 1024-token passes: GPU batch buffers +~0.2 GiB, DSP expert scratch ~0.1 -> headroom ~0.2 GiB (tight but inside); 2048-token passes (+0.6 GiB) only after C (-0.46) or
+fp16 batch buffers. L: the 4-bit head copy (+0.14 GiB) is paid back only if the Q8_0 head moves to host RAM for the rescore. Server default ctx stays 12288 until N3 is measured.
+
+### Test schedule (one full-model run per boot, every run batches KLD 512 + KLD 4k long + speed prompts + MTP ids)
+Boot 1 (now): A. Then 16-layer / standalone work: N1, N1q, C0, N2 code, L code. Boot 2: N2 (+ L). Boot 3: N3 (+ C if chosen). Boot 4: N4 + server run.
+Board lock (scripts/board-lock.sh take npu|gpu) before every benchmark or model load; release after.
+
+### Progress (2026-12-08, night): step A done
+Full-model run of steps 34-35 (RESULTS.md "MoE steps 34-35: full-model run"): 512-token gates pass on both paths (prefill 0.01675 / 95.82 %), MTP ids identical on all prompts,
+prefill +4-6 % short / +15 % at 10k. Two open items, both checked on 16 layers / in the next full run before anything else is built on top:
+- A1: decode regressed 4-9 % (MTP up to 14 %) against step 32. Attribute it with a 16-layer KUDA_VK_PROF run toggling Q4E_QSA_DENSE=1 / Q4E_PLE_HOST=1, then fix.
+- A2: the 4k KLD against llama.cpp (0.055) equals llama.cpp's dense-vs-sparse distance. Q4E_KLD_DENSE=1 (new) adds a dense pass in the same process to the next full run;
+  if sparse == dense, the mask has no effect or a wrong selection; then compare the engine's indexer scores with llama.cpp's (dump_tensors, one QSA layer, 3k tokens).

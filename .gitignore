@@ -11,3 +11,4 @@ moe/*.json
 logs/moe/ref-*/
 logs/moe/w-*/
 logs/moe/quality/*.bin
+logs/moe/quality/long/*.bin

@@ -1,0 +1,28 @@
+memguard: start, MemAvailable 23.36 GiB, floor 2.0 GiB
+mem guard: MemAvailable 23.35 GiB, need 3.65 + margin 1.00 GiB, floor 1.50 GiB
+loaded layer 3, device 3.10 GiB, 3.9 s
+streamed expert layers: 0 of 4; device bytes 3.10 GiB; load 3.9 s
+plechk t 0 B 100: max|d| 1.192e-07 / max|ref| 2.279e+00 = 5.23e-08 (worst so far 5.23e-08)
+prefill 100 tokens 1.273 s = 78.55 tok/s (expert streaming 0.000 s)
+prompt done, next token 150050
+plechk t 100 B 1: max|d| 2.980e-08 / max|ref| 9.448e-01 = 3.15e-08 (worst so far 5.23e-08)
+gen 0: id 82026
+plechk t 101 B 1: max|d| 8.941e-08 / max|ref| 4.774e-01 = 1.87e-07 (worst so far 1.87e-07)
+gen 1: id 11657
+plechk t 102 B 1: max|d| 2.980e-08 / max|ref| 4.201e-01 = 7.09e-08 (worst so far 1.87e-07)
+gen 2: id 93349
+plechk t 103 B 1: max|d| 2.980e-08 / max|ref| 8.509e-01 = 3.50e-08 (worst so far 1.87e-07)
+gen 3: id 161153
+plechk t 104 B 1: max|d| 5.960e-08 / max|ref| 4.799e-01 = 1.24e-07 (worst so far 1.87e-07)
+gen 4: id 1326
+plechk t 105 B 1: max|d| 7.451e-08 / max|ref| 6.184e-01 = 1.20e-07 (worst so far 1.87e-07)
+gen 5: id 18974
+plechk t 106 B 1: max|d| 7.451e-08 / max|ref| 6.669e-01 = 1.12e-07 (worst so far 1.87e-07)
+gen 6: id 4672
+plechk t 107 B 1: max|d| 8.941e-08 / max|ref| 5.107e-01 = 1.75e-07 (worst so far 1.87e-07)
+gen 7: id 130518
+mem guard: lowest MemAvailable during run 19.52 GiB
+host per step (ms): ple sync wait 4.04, ple host 14.03, final sync wait 16.06, logits readback 0.00, argmax 0.00
+decode 28.07 tok/s (8 tokens, 0.285 s; expert streaming 0.000 s)
+memguard: done rc=0, lowest MemAvailable 19.52 GiB
+gpu-run: rc=0, Unevictable 0.47 -> 0.19 GiB

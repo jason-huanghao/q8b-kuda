@@ -1,0 +1,42 @@
+#version 450
+// qwen4exp per-layer embedding (PLE), pass 2 of 2 (step 34): dilated conv over the history ring, silu, added to the residual with the gated value:
+//   conv[c] = silu(sum_k CW[c][k] * ring[(t - (3-k)*3) % R][c]) (taps before position 0 skipped); hid[b][c] += gated[b][c] + conv[c].
+//   P0 = float ring[R][8192] then gated[B][8192] at R*8192 (read), P1 = float NK, NQ, NC, CW[8192][4] (read), P2 unused, P3 = float hid (in/out, token stride p7).
+//   p4 = t0, p5 = R.  Launch: grid (32, B) of 64 threads (4 values per thread).  Pass 1 of the whole batch must have run.
+#extension GL_EXT_buffer_reference : require
+#extension GL_EXT_buffer_reference2 : require
+#extension GL_KHR_shader_subgroup_basic : require
+layout(buffer_reference, std430, buffer_reference_align = 16) readonly buffer KB0 { vec4 w[]; };
+layout(buffer_reference, std430, buffer_reference_align = 16) readonly buffer KB1 { vec4 g[]; };
+layout(buffer_reference, std430, buffer_reference_align = 16) buffer KB2 { vec4 u[]; };
+layout(buffer_reference, std430, buffer_reference_align = 16) buffer KB3 { vec4 h[]; };
+layout(push_constant) uniform PC {
+    KB0 P0;
+    KB1 P1;
+    KB2 P2;
+    KB3 P3;
+    int p4;
+    int p5;
+    int p6;
+    int p7;
+    int p8;
+    float p9;
+} pc;
+layout(local_size_x = 64) in;
+// q8b_shared 0
+void main() {
+    uint i = gl_WorkGroupID.x * 64u + gl_LocalInvocationID.x, b = gl_WorkGroupID.y;   // vec4 index 0..2047
+    uint R = uint(pc.p5); int t = pc.p4 + int(b);
+    vec4 acc = vec4(0.0);
+    for (int k = 0; k < 4; k++) {
+        int tt = t - (3 - k) * 3;
+        if (tt < 0) continue;
+        uint hs = (uint(tt) % R) * 2048u + i;
+        // CW is [c][4]: the four values c = 4i..4i+3 of tap k are component k of the vec4s 6144 + 4i .. 4i+3
+        vec4 cw = vec4(pc.P1.g[6144u + 4u * i][k], pc.P1.g[6144u + 4u * i + 1u][k], pc.P1.g[6144u + 4u * i + 2u][k], pc.P1.g[6144u + 4u * i + 3u][k]);
+        acc += cw * pc.P0.w[hs];
+    }
+    vec4 conv = acc / (1.0 + exp(-acc));
+    uint hb = b * (uint(pc.p7) >> 2) + i;
+    pc.P3.h[hb] += pc.P0.w[R * 2048u + b * 2048u + i] + conv;
+}

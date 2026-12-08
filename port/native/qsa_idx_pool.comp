@@ -1,0 +1,32 @@
+#version 450
+// QSA indexer k-pool (step 35): pooled[j] = rope(RMSNorm(mean of raw[4j .. 4j+3], gamma_k), position 4j), stored as f16 (as llama.cpp's index cache).
+//   P0 = f16 raw[pos][128] (read), P1 = the layer's attention params (rope table at float 512, indexer gamma_k at float p6 + 128; read), P2 = f16 pooled[pool][128] (write), P3 unused.
+//   p4 = first pool j, p9 = eps.  Launch: one workgroup of 64 threads per pool.
+#extension GL_EXT_buffer_reference : require
+#extension GL_EXT_buffer_reference2 : require
+#extension GL_KHR_shader_subgroup_basic : require
+#extension GL_KHR_shader_subgroup_arithmetic : require
+#extension GL_KHR_shader_subgroup_shuffle : require
+layout(buffer_reference, std430, buffer_reference_align = 4) readonly buffer KB0 { uint raw[]; };
+layout(buffer_reference, std430, buffer_reference_align = 4) readonly buffer KB1 { float w[]; };
+layout(buffer_reference, std430, buffer_reference_align = 4) writeonly buffer KB2 { uint pk[]; };
+layout(buffer_reference, std430, buffer_reference_align = 16) buffer KB3 { vec4 u[]; };
+layout(push_constant) uniform PC { KB0 P0; KB1 P1; KB2 P2; KB3 P3; int p4; int p5; int p6; int p7; int p8; float p9; } pc;
+layout(local_size_x = 64) in;
+// q8b_shared 0
+void main() {
+    uint j = uint(pc.p4) + gl_WorkGroupID.x, t = gl_LocalInvocationID.x;
+    float x[2];
+    for (uint i = 0u; i < 2u; i++) {
+        uint e = t + 64u * i; float a = 0.0;
+        for (uint m = 0u; m < 4u; m++) a += unpackHalf2x16(pc.P0.raw[(4u * j + m) * 64u + (e >> 1)])[e & 1u];
+        x[i] = a * 0.25;
+    }
+    float r = inversesqrt(subgroupAdd(x[0] * x[0] + x[1] * x[1]) / 128.0 + pc.p9);
+    x[0] = x[0] * r * pc.P1.w[uint(pc.p6) + 128u + t]; x[1] = x[1] * r * pc.P1.w[uint(pc.p6) + 192u + t];
+    float partner = subgroupShuffleXor(x[0], 32u);
+    uint ro = 512u + 4u * j * 64u + (t & 31u) * 2u;
+    float c = pc.P1.w[ro], s = pc.P1.w[ro + 1u];
+    x[0] = t < 32u ? x[0] * c - partner * s : partner * s + x[0] * c;
+    for (uint i = 0u; i < 2u; i++) { float o = subgroupShuffleXor(x[i], 1u); if ((t & 1u) == 0u) pc.P2.pk[j * 64u + ((t + 64u * i) >> 1)] = packHalf2x16(vec2(x[i], o)); }
+}

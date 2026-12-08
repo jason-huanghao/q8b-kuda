@@ -573,7 +573,7 @@ docs/build.md, 2 chunks, scored positions 2048..4094; the dense run overrides in
 | 4096-token context | 0.0550 +/- 0.0033 | 93.99 % | 6.96 | 1.0017 |
 For comparison the whole engine's quality limit at 512 tokens is 0.0183 / 95.16 %. (Logs logs/moe/quality/long/.)
 
-### MoE step 34: PLE layer on the GPU (2026-12-08) - full-model run NOT yet done
+### MoE step 34: PLE layer on the GPU (2026-12-08) - full-model run below
 The per-layer embedding ran on the host in the middle of every step (GPU sync, read-back, double-precision loops, upload) after two GPU GEMVs. Now: n-gram rows gathered and the
 GEMVs launched before layer 0, `ple_gate.comp` + `ple_conv.comp` at layer 1, history ring in device memory, no sync inside the step; prefill runs it batched (two tokens read the
 PLE weights once). The table rows of a batch are also requested together (MADV_WILLNEED) so page faults read the SSD in parallel. Q4E_PLE_HOST=1: old path; Q4E_PLECHK=1: compare.
@@ -581,13 +581,36 @@ Checked: GPU vs host values <= 2.3e-7 relative (4 and 8 layers, batches of 512 a
 48 tokens); the GPU path's ids differ from the 4th token (8-layer model, near-tied logits); MTP ids identical to plain decode (16 layers, 3 prompts); serve-mode snapshot restore
 gives the same ids as a fresh process (16 layers). Not measured: speed on an idle board, full-model KLD.
 
-### MoE step 35: QSA sparse selection (2026-12-08) - full-model run NOT yet done
+### MoE step 35: QSA sparse selection (2026-12-08) - full-model run below
 Per QSA layer (and the MTP block): `qsa_idx_gemm` (BF16 indexer projections, fp32 sums), `qsa_idx_prep` (raw key to an f16 cache; query RMS norm + rope), `qsa_idx_pool`
 (pooled key per completed block of 4), and beyond 2051 positions `qsa_idx_score` + `qsa_idx_select` (exact top 512 by bisection on the score bits, ties by lowest block) -> a bit mask
 per token that `qsa_attn_pf` / `qsa_attn_pf1` apply; key tiles nobody in the workgroup selected are not loaded. Q4E_QSA_DENSE=1: old behaviour.
 Checked (4 layers, 3000 tokens): CPU recomputation of the selection (Q4E_QSACHK=1): 152 of 488k selected blocks' mask bits differ over 952 tokens, all within 7.8e-4 relative of the
 512th score (near-ties); with every block kept (Q4E_QSA_TOP=8192) the ids equal the dense path (64 tokens). Not checked: MTP, serve and speed beyond 2051 positions, full-model KLD
 against the llama.cpp reference. Full test: `bash scripts/test-full-s35.sh` (about 30 min, one run per boot), waits for the user's permission.
+
+### MoE steps 34-35: full-model run (2026-12-08)
+`bash scripts/test-full-s35.sh`: 40 layers + MTP + draft vocabulary, one process, 24 GiB heap, --ctx 12288 (logs/moe/quality/q4e-vs-exact-s35.log).
+| KLD | mean KLD (step 32) | same top-1 (step 32) | PPL ratio | max KLD |
+|---|---|---|---|---|
+| 512 tokens vs exact F16, batched prefill | 0.016750 (0.017360) | 95.817 % (95.163 %) | 1.01179 | 1.1787 |
+| 512 tokens vs exact F16, decode | 0.007999 (0.007903) | 97.778 % (97.778 %) | 1.00760 | 0.4295 |
+| 4096 tokens vs llama.cpp Q4 (positions 2048..4094), batched prefill | 0.055115 | 93.845 % | 0.99820 | 6.04 |
+| 4096 tokens vs llama.cpp Q4, decode | 0.052870 | 93.649 % | 1.00694 | 3.17 |
+Gates (PROTOCOL.md, 512 tokens): both paths pass the absolute and the relative gates; the prefill top-1 is back above the relative limit that step 32 missed by one position.
+4k: the engine is as far from llama.cpp's real model as llama.cpp's own dense attention is (0.0550 / 93.99 %, step 33), on both paths. So either the engine's selection does not match llama.cpp's,
+or the distance at 4k has another cause and the selection changes little. Not decided by this run: the next full run repeats the 4k KLD with dense attention in the same process (`Q4E_KLD_DENSE=1`).
+| prompt | prefill tok/s (step 32) | plain decode tok/s (step 32) | MTP tok/s (step 32) | accepted / drafts | ids |
+|---|---|---|---|---|---|
+| agent (60) | 55.51 (52.65) | 12.81 (13.36) | 15.41 (16.27) | 56/72 | identical |
+| zh (37) | 47.71 (45.48) | 12.77 (13.27) | 14.84 (16.40) | 50/78 | identical |
+| code (51) | 52.65 (50.46) | 12.84 (13.57) | 15.76 (16.82) | 59/69 | identical |
+| 3000 tokens | 67.01 (66.10) | 11.77 (12.76) | 13.52 (15.58) | 54/74 | identical |
+| 10,000 tokens | 62.37 (54.16) | 11.29 (12.42) | 12.26 (14.31) | 47/82 | identical |
+| all 5 | | 12.26 (13.06) | 14.23 (15.82), 70.9 % accepted | | |
+Prefill: short prompts +4-6 %, 10k tokens +15 % (attention over at most 2048 keys). Decode REGRESSED: -4 to -5 % on short prompts (no selection runs there), -8 to -9 % at 3k-10k,
+MTP -6 to -14 %. Not yet attributed (PLE on the GPU, the per-token indexer launches, or the selection beyond 2051 positions); next: 16-layer profile with Q4E_QSA_DENSE / Q4E_PLE_HOST toggles.
+Lowest MemAvailable 3.45 GiB. GPU memory leaked 5.1 GiB (Unevictable 0.49 -> 5.60 GiB): reboot before the next full run.
 
 ### NPU feasibility test: Hexagon V68 matmuls on our shapes (2026-12-08, no engine change)
 Setup: strongtz/llama.cpp branch sc8280xp-v68 (d57f190, MIT; Hexagon V68 port of ggml-hexagon) in src/llama.cpp-npu, Hexagon SDK 6.7.0.0 (x86-64 Linux build from github.com/snapdragon-toolchain/hexagon-sdk) in src/hexagon-sdk. The SDK has no ARM64 Linux host build: hexagon-clang and qaic run under qemu-user (binfmt) with a private x86-64 sysroot (src/x86-sysroot: libc6, libgcc-s1, zlib1g, libgmp10, libatomic1 from the Ubuntu 26.04 amd64 archive; QEMU_LD_PREFIX). Host side built natively with gcc; only the v68 skel. Local patch (logs/npu/llama.cpp-npu-q8b.patch): Q8B_SHAPES=1 makes `test-backend-ops perf` run the model's prefill matmul shapes; v68 skel only.

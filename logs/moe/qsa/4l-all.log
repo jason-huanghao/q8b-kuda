@@ -1,0 +1,75 @@
+memguard: start, MemAvailable 26.47 GiB, floor 2.0 GiB
+mem guard: MemAvailable 26.47 GiB, need 3.75 + margin 1.00 GiB, floor 1.50 GiB
+loaded layer 3, device 3.13 GiB, 3.2 s
+streamed expert layers: 0 of 4; device bytes 3.13 GiB; load 3.2 s
+prefill 3000 tokens 5.436 s = 551.84 tok/s (expert streaming 0.000 s)
+prompt done, next token 176591
+gen 0: id 3408
+gen 1: id 47456
+gen 2: id 47456
+gen 3: id 103051
+gen 4: id 107190
+gen 5: id 208764
+gen 6: id 105820
+gen 7: id 55241
+gen 8: id 86171
+gen 9: id 98623
+gen 10: id 87457
+gen 11: id 11318
+gen 12: id 42274
+gen 13: id 44567
+gen 14: id 69931
+gen 15: id 97537
+gen 16: id 220154
+gen 17: id 168823
+gen 18: id 110092
+gen 19: id 44457
+gen 20: id 13684
+gen 21: id 38734
+gen 22: id 38734
+gen 23: id 38734
+gen 24: id 113316
+gen 25: id 199137
+gen 26: id 5357
+gen 27: id 42274
+gen 28: id 60747
+gen 29: id 55925
+gen 30: id 26915
+gen 31: id 14
+gen 32: id 1743
+gen 33: id 52666
+gen 34: id 4600
+gen 35: id 98775
+gen 36: id 161090
+gen 37: id 40293
+gen 38: id 247007
+gen 39: id 244148
+gen 40: id 263
+gen 41: id 85032
+gen 42: id 82061
+gen 43: id 34914
+gen 44: id 51036
+gen 45: id 1248
+gen 46: id 58834
+gen 47: id 206103
+gen 48: id 19228
+gen 49: id 212263
+gen 50: id 6528
+gen 51: id 6309
+gen 52: id 248060
+gen 53: id 172976
+gen 54: id 48646
+gen 55: id 22197
+gen 56: id 96853
+gen 57: id 209620
+gen 58: id 222635
+gen 59: id 276
+gen 60: id 83716
+gen 61: id 103318
+gen 62: id 161090
+gen 63: id 62906
+mem guard: lowest MemAvailable during run 23.48 GiB
+host per step (ms): ple sync wait 0.00, ple host 0.10, final sync wait 17.61, logits readback 0.00, argmax 0.00
+decode 56.04 tok/s (64 tokens, 1.142 s; expert streaming 0.000 s)
+memguard: done rc=0, lowest MemAvailable 23.48 GiB
+gpu-run: rc=0, Unevictable 0.40 -> 0.40 GiB

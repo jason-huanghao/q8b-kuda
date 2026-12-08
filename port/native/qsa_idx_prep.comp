@@ -1,0 +1,35 @@
+#version 450
+// QSA indexer, per token (step 35).  idx[b] = [k_raw 128 | q 4 x 128].  Workgroup x = 0: store k_raw as f16 at raw[pos][128];
+// x = 1..4: q head x-1 = RMSNorm(q, gamma_q) then rope (NEOX pairs (i, i+32) on dims 0..63, same table as qsa_prep) -> qn[b][head][128].
+//   P0 = float idx[B][640] (read), P1 = the attention params of the layer: ..., rope table [pos][32][cos,sin] at float 512, indexer gamma_q[128], gamma_k[128] at float p6,
+//   P2 = f16 raw[pos][128] (write, uint pairs), P3 = float qn[B][512] (write).  p4 = pos of token 0, p9 = eps.  Launch: grid (1 = raw keys only, or 5; B) of 64 threads.
+#extension GL_EXT_buffer_reference : require
+#extension GL_EXT_buffer_reference2 : require
+#extension GL_KHR_shader_subgroup_basic : require
+#extension GL_KHR_shader_subgroup_arithmetic : require
+#extension GL_KHR_shader_subgroup_shuffle : require
+layout(buffer_reference, std430, buffer_reference_align = 4) readonly buffer KB0 { float x[]; };
+layout(buffer_reference, std430, buffer_reference_align = 4) readonly buffer KB1 { float w[]; };
+layout(buffer_reference, std430, buffer_reference_align = 4) writeonly buffer KB2 { uint raw[]; };
+layout(buffer_reference, std430, buffer_reference_align = 4) writeonly buffer KB3 { float q[]; };
+layout(push_constant) uniform PC { KB0 P0; KB1 P1; KB2 P2; KB3 P3; int p4; int p5; int p6; int p7; int p8; float p9; } pc;
+layout(local_size_x = 64) in;
+// q8b_shared 0
+void main() {
+    uint g = gl_WorkGroupID.x, b = gl_WorkGroupID.y, t = gl_LocalInvocationID.x, pos = uint(pc.p4) + b;
+    uint in0 = b * 640u;
+    if (g == 0u) {
+        for (uint i = 0u; i < 2u; i++) { float a = pc.P0.x[in0 + t + 64u * i], c = subgroupShuffleXor(a, 1u); if ((t & 1u) == 0u) pc.P2.raw[pos * 64u + ((t + 64u * i) >> 1)] = packHalf2x16(vec2(a, c)); }
+        return;
+    }
+    uint h = g - 1u, src = in0 + 128u + h * 128u;
+    float x0 = pc.P0.x[src + t], x1 = pc.P0.x[src + 64u + t];
+    float r = inversesqrt(subgroupAdd(x0 * x0 + x1 * x1) / 128.0 + pc.p9);
+    x0 = x0 * r * pc.P1.w[uint(pc.p6) + t]; x1 = x1 * r * pc.P1.w[uint(pc.p6) + 64u + t];
+    float partner = subgroupShuffleXor(x0, 32u);
+    uint ro = 512u + pos * 64u + (t & 31u) * 2u;
+    float c = pc.P1.w[ro], s = pc.P1.w[ro + 1u];
+    float r0 = t < 32u ? x0 * c - partner * s : partner * s + x0 * c;
+    uint dst = b * 512u + h * 128u;
+    pc.P3.q[dst + t] = r0; pc.P3.q[dst + 64u + t] = x1;
+}

@@ -1,0 +1,50 @@
+#version 450
+// QSA pool selection (step 35): bit j of the token's mask row = pool j (positions 4j .. 4j+3) is attended: the p6 = 512 best-scored of the
+// visible pools (4j+3 <= pos; all of them if there are at most 512; ties at the cut by lowest j) plus the token's own incomplete pool.
+// The threshold is the exact 512th largest score, found by bisection on the bits of the non-negative floats.
+//   P0 = float score[B][p5] (read), P1 = uint mask[1024][256] (write, row = pos & 1023), P2, P3 unused.  p4 = pos of token 0.
+//   Launch: grid (1, B) of 64 threads (one subgroup).
+#extension GL_EXT_buffer_reference : require
+#extension GL_EXT_buffer_reference2 : require
+#extension GL_KHR_shader_subgroup_basic : require
+#extension GL_KHR_shader_subgroup_arithmetic : require
+layout(buffer_reference, std430, buffer_reference_align = 4) readonly buffer KB0 { uint s[]; };
+layout(buffer_reference, std430, buffer_reference_align = 4) writeonly buffer KB1 { uint m[]; };
+layout(buffer_reference, std430, buffer_reference_align = 16) buffer KB2 { vec4 u2[]; };
+layout(buffer_reference, std430, buffer_reference_align = 16) buffer KB3 { vec4 u3[]; };
+layout(push_constant) uniform PC { KB0 P0; KB1 P1; KB2 P2; KB3 P3; int p4; int p5; int p6; int p7; int p8; float p9; } pc;
+layout(local_size_x = 64) in;
+// q8b_shared 0
+void main() {
+    uint b = gl_WorkGroupID.y, t = gl_SubgroupInvocationID, pos = uint(pc.p4) + b, nv = (pos + 1u) / 4u, top = uint(pc.p6);
+    uint per = ((nv + 64u) / 64u + 31u) & ~31u;                      // pools per thread, a multiple of 32, covering 0 .. nv
+    uint j0 = t * per, j1 = min(j0 + per, nv), so = b * uint(pc.p5);
+    uint thr = 0u, need = 0u; bool all_ = nv <= top;
+    if (!all_) {
+        for (int bit = 30; bit >= 0; bit--) {
+            uint cand = thr | (1u << uint(bit)), c = 0u;
+            for (uint j = j0; j < j1; j++) c += uint(pc.P0.s[so + j] >= cand);
+            if (subgroupAdd(c) >= top) thr = cand;
+        }
+        uint gt = 0u;
+        for (uint j = j0; j < j1; j++) gt += uint(pc.P0.s[so + j] > thr);
+        need = top - subgroupAdd(gt);
+    }
+    uint eq = 0u;
+    if (!all_) for (uint j = j0; j < j1; j++) eq += uint(pc.P0.s[so + j] == thr);
+    uint rank = subgroupExclusiveAdd(eq);                            // equal scores before this thread's range
+    uint row = (pos & 1023u) * 256u;
+    for (uint w0 = j0; w0 < j0 + per; w0 += 32u) {
+        if (w0 > nv) break;
+        uint bits = 0u;
+        for (uint k = 0u; k < 32u; k++) {
+            uint j = w0 + k; bool sel = false;
+            if (j < nv) {
+                if (all_) sel = true;
+                else { uint v = pc.P0.s[so + j]; if (v > thr) sel = true; else if (v == thr) { sel = rank < need; rank++; } }
+            } else if (j == nv) sel = ((pos + 1u) & 3u) != 0u;
+            if (sel) bits |= 1u << k;
+        }
+        pc.P1.m[row + (w0 >> 5)] = bits;
+    }
+}

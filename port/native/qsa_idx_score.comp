@@ -1,0 +1,26 @@
+#version 450
+// QSA indexer scores (step 35): score[b][j] = sum_h max(0, dot(qn[b][h], pooled[j])) / sqrt(128) for the pools j < (pos+1)/4 visible to token b.
+//   P0 = float qn[B][4][128] (read), P1 = f16 pooled[pool][128] (read), P2 = float score[B][p5] (write), P3 unused.
+//   p4 = pos of token 0.  Launch: grid (ceil(max visible pools / 64), B) of 64 threads, one pool per thread.
+#extension GL_EXT_buffer_reference : require
+#extension GL_EXT_buffer_reference2 : require
+#extension GL_KHR_shader_subgroup_basic : require
+layout(buffer_reference, std430, buffer_reference_align = 16) readonly buffer KB0 { vec4 q[]; };
+layout(buffer_reference, std430, buffer_reference_align = 16) readonly buffer KB1 { uvec2 pk[]; };
+layout(buffer_reference, std430, buffer_reference_align = 4) writeonly buffer KB2 { float s[]; };
+layout(buffer_reference, std430, buffer_reference_align = 16) buffer KB3 { vec4 u[]; };
+layout(push_constant) uniform PC { KB0 P0; KB1 P1; KB2 P2; KB3 P3; int p4; int p5; int p6; int p7; int p8; float p9; } pc;
+layout(local_size_x = 64) in;
+// q8b_shared 0
+void main() {
+    uint j = gl_WorkGroupID.x * 64u + gl_LocalInvocationID.x, b = gl_WorkGroupID.y, pos = uint(pc.p4) + b;
+    if (j >= (pos + 1u) / 4u) return;
+    vec4 d = vec4(0.0);
+    for (uint i = 0u; i < 32u; i++) {
+        uvec2 u = pc.P1.pk[j * 32u + i];
+        vec4 k = vec4(unpackHalf2x16(u.x), unpackHalf2x16(u.y));
+        d += vec4(dot(pc.P0.q[b * 128u + i], k), dot(pc.P0.q[b * 128u + 32u + i], k), dot(pc.P0.q[b * 128u + 64u + i], k), dot(pc.P0.q[b * 128u + 96u + i], k));
+    }
+    d = max(d, vec4(0.0));
+    pc.P2.s[b * uint(pc.p5) + j] = abs(d.x + d.y + d.z + d.w) * inversesqrt(128.0);   // abs: no -0.0, qsa_idx_select compares bit patterns
+}

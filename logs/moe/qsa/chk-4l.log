@@ -1,0 +1,15 @@
+memguard: start, MemAvailable 27.16 GiB, floor 2.0 GiB
+mem guard: MemAvailable 27.16 GiB, need 3.75 + margin 1.00 GiB, floor 1.50 GiB
+loaded layer 3, device 3.13 GiB, 3.2 s
+streamed expert layers: 0 of 4; device bytes 3.13 GiB; load 3.2 s
+qsachk layer 3 pos 0..511 sparse 0: tokens checked 0, selected pools 0, mask bits differing 0, worst relative distance of a differing pool from the cut 0.00e+00
+qsachk layer 3 pos 512..1023 sparse 0: tokens checked 0, selected pools 0, mask bits differing 0, worst relative distance of a differing pool from the cut 0.00e+00
+qsachk layer 3 pos 1024..1535 sparse 0: tokens checked 0, selected pools 0, mask bits differing 0, worst relative distance of a differing pool from the cut 0.00e+00
+qsachk layer 3 pos 1536..2047 sparse 0: tokens checked 0, selected pools 0, mask bits differing 0, worst relative distance of a differing pool from the cut 0.00e+00
+qsachk layer 3 pos 2048..2559 sparse 1: tokens checked 512, selected pools 262528, mask bits differing 30, worst relative distance of a differing pool from the cut 4.75e-04
+qsachk layer 3 pos 2560..2999 sparse 1: tokens checked 952, selected pools 488138, mask bits differing 122, worst relative distance of a differing pool from the cut 7.79e-04
+prefill 3000 tokens 6.825 s = 439.58 tok/s (expert streaming 0.000 s)
+prompt done, next token 176591
+mem guard: lowest MemAvailable during run 23.48 GiB
+memguard: done rc=0, lowest MemAvailable 23.51 GiB
+gpu-run: rc=0, Unevictable 0.37 -> 0.37 GiB

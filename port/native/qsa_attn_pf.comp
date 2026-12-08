@@ -9,6 +9,8 @@
 //   P0 = float q[B][16][256], P1 = K cache, P2 = V cache, P3 = output: p7 == 1 -> out[B][16][256] normalized;
 //   p7 > 1 -> partial[((b*p7 + chunk)*2 + kvh)*8 + j][260] = (sum exp(s-m) V [256], m, l, 0, 0), merged by qsa_attn_comb (batched form).
 //   p4 = position of token 0, p5 = B, p6 = keys per chunk (multiple of TK), p7 = number of chunks, p9 = softmax scale.
+//   p8 != 0 (QSA sparse selection, step 35; needs TK = 4): P1 + p8 uints = mask[1024][256] from qsa_idx_select, row = query position & 1023, bit j = key tile j
+//   (positions 4j .. 4j+3) is attended.  Tiles no token of the workgroup selected are not even loaded.
 //   Launch: grid (2 * ceil(B/NT), p7), NT*(8/NH)*NL threads.
 #extension GL_EXT_buffer_reference : require
 #extension GL_EXT_buffer_reference2 : require
@@ -18,6 +20,7 @@ layout(buffer_reference, std430, buffer_reference_align = 16) readonly buffer KB
 layout(buffer_reference, std430, buffer_reference_align = 16) readonly buffer KB1 { uvec2 k4[]; };   // 4 halves
 layout(buffer_reference, std430, buffer_reference_align = 16) readonly buffer KB2 { uvec2 v4[]; };
 layout(buffer_reference, std430, buffer_reference_align = 16) writeonly buffer KB3 { vec4 o4[]; };
+layout(buffer_reference, std430, buffer_reference_align = 4) readonly buffer KBM { uint m[]; };
 layout(push_constant) uniform PC { KB0 P0; KB1 P1; KB2 P2; KB3 P3; int p4; int p5; int p6; int p7; int p8; float p9; } pc;
 layout(local_size_x = 128) in;
 #define NL 16u
@@ -45,7 +48,18 @@ void main() {
         m[h] = -3.0e38; l[h] = 0.0;
     }
     float sc = pc.p9;
+    uint mo = uint(pc.p8); KBM mk = KBM(pc.P1);
+    uint mw[NT]; uint own = 0xffffffffu, any_ = 0xffffffffu;     // mask words of the 32 tiles around k0
     for (uint k0 = cb; k0 < ce; k0 += TK) {
+        uint j = k0 >> 2;
+        if (mo != 0u) {
+            if (k0 == cb || (j & 31u) == 0u) {
+                any_ = 0u;
+                for (uint n = 0u; n < NT; n++) { uint pn = pos0 + min(qb * NT + n, B - 1u); mw[n] = mk.m[mo + (pn & 1023u) * 256u + (j >> 5)]; any_ |= mw[n]; }
+                own = mw[min(tb, NT - 1u)];
+            }
+            if (((any_ >> (j & 31u)) & 1u) == 0u) continue;      // uniform: no token of this workgroup wants the tile
+        }
         barrier();
         for (uint i = t; i < TK * 64u; i += WGS) {
             uint kk = min(k0 + (i >> 6), ce - 1u), a = (kk * 2u + kvh) * 64u + (i & 63u);
@@ -53,6 +67,7 @@ void main() {
             sK[i] = vec4(unpackHalf2x16(kh.x), unpackHalf2x16(kh.y)); sV[i] = vec4(unpackHalf2x16(vh.x), unpackHalf2x16(vh.y));
         }
         barrier();
+        if (((own >> (j & 31u)) & 1u) == 0u) continue;
         float s[TK * NH];
         for (uint i = 0u; i < TK; i++) {
             float d[NH];

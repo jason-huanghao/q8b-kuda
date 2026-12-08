@@ -1,0 +1,18 @@
+# test-backend-ops perf -b HTP0 -o MUL_MAT_ID, Q8B_SHAPES=1 Q8B_NT=1024 / 2048 (n = tokens per pass), 2026-12-08
+== NT 1024
+  q4_K,m=512,n=1024,k=2048                       66 runs - 15502.05 us/run -  17.18 GFLOP/run -   1.11 TFLOPS
+  q4_K,m=2048,n=1024,k=512                       66 runs - 15339.98 us/run -  17.18 GFLOP/run -   1.12 TFLOPS
+  q5_K,m=512,n=1024,k=2048                       60 runs - 16913.92 us/run -  17.18 GFLOP/run -   1.02 TFLOPS
+  q5_K,m=2048,n=1024,k=512                       60 runs - 16774.65 us/run -  17.18 GFLOP/run -   1.02 TFLOPS
+  q6_K,m=512,n=1024,k=2048                       66 runs - 16136.14 us/run -  17.18 GFLOP/run -   1.06 TFLOPS
+  q6_K,m=2048,n=1024,k=512                       66 runs - 15896.53 us/run -  17.18 GFLOP/run -   1.08 TFLOPS
+== NT 2048
+  q4_K,m=512,n=2048,k=2048                       57 runs - 17635.37 us/run -  34.36 GFLOP/run -   1.95 TFLOPS
+  q4_K,m=2048,n=2048,k=512                       57 runs - 17826.65 us/run -  34.36 GFLOP/run -   1.93 TFLOPS
+  q5_K,m=512,n=2048,k=2048                       54 runs - 19020.11 us/run -  34.36 GFLOP/run -   1.81 TFLOPS
+  q5_K,m=2048,n=2048,k=512                       54 runs - 19276.74 us/run -  34.36 GFLOP/run -   1.78 TFLOPS
+  q6_K,m=512,n=2048,k=2048                       51 runs - 20159.43 us/run -  34.36 GFLOP/run -   1.70 TFLOPS
+  q6_K,m=2048,n=2048,k=512                       57 runs - 18376.18 us/run -  34.36 GFLOP/run -   1.87 TFLOPS
+  MUL_MAT(type_a=q8_0,type_b=f32,m=12352,n=2048,k=2048:                   51 runs - 19806.20 us/run - 103.62 GFLOP/run -   5.23 TFLOPS
+# GGML_HEXAGON_RT_REPACK=0 (weights in plain ggml block layout): every MUL_MAT / MUL_MAT_ID shape above "not supported"
+# test mode vs CPU (NMSE < 5e-4): MUL_MAT_ID q4_K 111 OK, q5_K 4, q6_K 4, q8_0 109; MUL_MAT q4_K 94, q5_K 79, q6_K 56, q8_0 84; 0 FAIL

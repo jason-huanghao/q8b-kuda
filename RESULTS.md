@@ -563,3 +563,44 @@ Gates (PROTOCOL.md): decode passes the absolute and the relative gate (limits 0.
 | 10,000 tokens | 54.16 (step 30 server, another 10,057-token text: 43.0) | 12.42 | 14.31 | 51/77 | identical |
 | all 5 | | 13.06 | 15.82 (x1.211), 73.2 % accepted | | |
 Prefill: 3000 tokens x1.12, 10k tokens about x1.26; short prompts +9-10 % (fewer launches). Short-context decode is unchanged within the noise of unpinned clocks (attention is a small part there); the decode-attention gain shows at long context (16 layers at 8k: +5 %), but no same-text full-model baseline at 10k was run. MTP catch-up: 3000 tokens 2.90 s (step 29: 3.30), 10k tokens 11.5 s. Time to first token for 10k tokens: 184.6 s prefill + 11.5 s catch-up (step 30 server: 234 s prefill). Lowest MemAvailable 2.63 GiB at --ctx 12288. GPU memory: the main run leaked nothing (Unevictable 0.49 -> 0.29 GiB); the f32-KV attribution run afterwards leaked 3.0 GiB (0.29 -> 3.30), so a reboot is needed.
+
+### MoE step 33: dense attention beyond 2048 tokens is not the model (2026-12-08)
+qwen4exp's QSA layers attend to the 512 best-scored blocks of 4 positions plus the token's own incomplete block (llama.cpp build_qsa_sel); below 2052 positions that is every key.
+The engine attended to every key at any length. Size of the error, measured inside llama.cpp CPU on the same Q4 weights (scripts/kld-long-ref.sh: 4096-token chunks of llama.cpp's
+docs/build.md, 2 chunks, scored positions 2048..4094; the dense run overrides indexer.top_k so every block is kept):
+| llama.cpp dense vs llama.cpp as the model is | mean KLD | same top-1 | max KLD | PPL ratio |
+|---|---|---|---|---|
+| 4096-token context | 0.0550 +/- 0.0033 | 93.99 % | 6.96 | 1.0017 |
+For comparison the whole engine's quality limit at 512 tokens is 0.0183 / 95.16 %. (Logs logs/moe/quality/long/.)
+
+### MoE step 34: PLE layer on the GPU (2026-12-08) - full-model run NOT yet done
+The per-layer embedding ran on the host in the middle of every step (GPU sync, read-back, double-precision loops, upload) after two GPU GEMVs. Now: n-gram rows gathered and the
+GEMVs launched before layer 0, `ple_gate.comp` + `ple_conv.comp` at layer 1, history ring in device memory, no sync inside the step; prefill runs it batched (two tokens read the
+PLE weights once). The table rows of a batch are also requested together (MADV_WILLNEED) so page faults read the SSD in parallel. Q4E_PLE_HOST=1: old path; Q4E_PLECHK=1: compare.
+Checked: GPU vs host values <= 2.3e-7 relative (4 and 8 layers, batches of 512 and single tokens); host path of the new binary gives the same ids as the step-32 binary (8 layers,
+48 tokens); the GPU path's ids differ from the 4th token (8-layer model, near-tied logits); MTP ids identical to plain decode (16 layers, 3 prompts); serve-mode snapshot restore
+gives the same ids as a fresh process (16 layers). Not measured: speed on an idle board, full-model KLD.
+
+### MoE step 35: QSA sparse selection (2026-12-08) - full-model run NOT yet done
+Per QSA layer (and the MTP block): `qsa_idx_gemm` (BF16 indexer projections, fp32 sums), `qsa_idx_prep` (raw key to an f16 cache; query RMS norm + rope), `qsa_idx_pool`
+(pooled key per completed block of 4), and beyond 2051 positions `qsa_idx_score` + `qsa_idx_select` (exact top 512 by bisection on the score bits, ties by lowest block) -> a bit mask
+per token that `qsa_attn_pf` / `qsa_attn_pf1` apply; key tiles nobody in the workgroup selected are not loaded. Q4E_QSA_DENSE=1: old behaviour.
+Checked (4 layers, 3000 tokens): CPU recomputation of the selection (Q4E_QSACHK=1): 152 of 488k selected blocks' mask bits differ over 952 tokens, all within 7.8e-4 relative of the
+512th score (near-ties); with every block kept (Q4E_QSA_TOP=8192) the ids equal the dense path (64 tokens). Not checked: MTP, serve and speed beyond 2051 positions, full-model KLD
+against the llama.cpp reference. Full test: `bash scripts/test-full-s35.sh` (about 30 min, one run per boot), waits for the user's permission.
+
+### NPU feasibility test: Hexagon V68 matmuls on our shapes (2026-12-08, no engine change)
+Setup: strongtz/llama.cpp branch sc8280xp-v68 (d57f190, MIT; Hexagon V68 port of ggml-hexagon) in src/llama.cpp-npu, Hexagon SDK 6.7.0.0 (x86-64 Linux build from github.com/snapdragon-toolchain/hexagon-sdk) in src/hexagon-sdk. The SDK has no ARM64 Linux host build: hexagon-clang and qaic run under qemu-user (binfmt) with a private x86-64 sysroot (src/x86-sysroot: libc6, libgcc-s1, zlib1g, libgmp10, libatomic1 from the Ubuntu 26.04 amd64 archive; QEMU_LD_PREFIX). Host side built natively with gcc; only the v68 skel. Local patch (logs/npu/llama.cpp-npu-q8b.patch): Q8B_SHAPES=1 makes `test-backend-ops perf` run the model's prefill matmul shapes; v68 skel only.
+The DSP library loads in the CDSP's unsigned PD (no signing), HMX works. Correctness vs CPU (test mode, NMSE < 5e-4): 541 cases of MUL_MAT / MUL_MAT_ID with q4_K, q5_K, q6_K, q8_0 OK, 0 FAIL.
+
+| matmul, 512-token pass (one layer) | GPU now (step 29 kernels) | NPU (fp16 HMX) |
+|---|---|---|
+| GDN qkvz 12352 x 2048, Q8_0 | 34.3 ms | 4.95 ms (5.24 TFLOPS) |
+| out-projection 2048 x 4096, Q8_0 | | 1.83 ms |
+| routed experts gate+up Q4_K + down Q5_K (256 experts, top 8) | ~76 ms | 29.2 + 15.5 = 44.7 ms (0.55-0.61 TFLOPS) |
+
+The expert time is nearly flat in the pass size (K-quant dequantization dominates: each expert sees ~16 tokens of a 512-token pass): q4_K gate 14.6 ms at 512 tokens, 15.5 at 1024, 17.6 at 2048 (1.95 TFLOPS). Dense matmuls stay at ~5.2 TFLOPS at any size (logs/npu/perf-512.txt, perf-1024-2048.txt).
+Per token per layer: dense 146 us (GPU) -> ~18 us (NPU); experts 153 us (GPU) -> 87 us (NPU, 512-token pass) / 26.5 us (2048-token pass).
+Blocker found: the NPU kernels only read their own 32x32-tile weight layout (GGML_HEXAGON_RT_REPACK=0: every shape "not supported"), and RAM has no room for a second copy of the 21 GB of weights. One shared copy needs either new DSP dequantization from the GPU layouts (q8_0p, K-quant repacks) or GPU kernels for the tile layout.
+Estimate (not measured end to end), prefill at 3k tokens (now 66.1 tok/s = 15.1 ms/token: matmuls ~12.0, rest ~3.1) / 10k (54.2 tok/s):
+dense only on the NPU ~99 / ~75 tok/s; dense + experts with 2048-token passes ~195 / ~118 tok/s; with GPU/NPU overlap ~250-300 / ~140-150 tok/s. Decode unchanged.

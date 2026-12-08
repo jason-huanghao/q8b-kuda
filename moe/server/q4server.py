@@ -24,10 +24,16 @@ class Engine:
                '--layers', str(args.layers)]
         if not args.no_mtp: cmd += ['--mtp'] + (['--draft-vocab', args.draft_vocab] if args.draft_vocab else [])
         # q4e's default cap (22 GiB) is sized for a 2048-token context; a longer context's KV cache would push the last expert layer
-        # out to slow host streaming, and MTP refuses to run then.  23.5 GiB keeps every layer resident at the default --ctx 8192.
-        cmd += ['--cap-gb', str(args.cap_gb or 23.5)]
+        # out to slow host streaming, and MTP refuses to run then.  The cap follows the GPU heap.
+        cmd += ['--cap-gb', str(args.cap_gb or args.gpu_heap_gb)]
         if not args.no_guard: cmd = ['bash', os.path.join(ROOT, 'scripts', 'gpu-run.sh'), '--'] + cmd
         env = dict(os.environ); env.setdefault('Q4E_MARGIN_GB', '2')
+        # Turnip's heap is 3/4 of RAM (23.02 GiB on 32 GB); port/heapshim.c raises it for the engine process only
+        shim = os.path.join(ROOT, 'build-llm-vk', 'heapshim.so')
+        if args.gpu_heap_gb > 23.0:
+            if not os.path.exists(shim): raise EngineError('%s not found (gcc -O2 -shared -fPIC -o %s port/heapshim.c -ldl)' % (shim, shim))
+            env['Q4E_GPU_HEAP_GB'] = str(args.gpu_heap_gb)
+            env['LD_PRELOAD'] = (shim + ' ' + env['LD_PRELOAD']) if env.get('LD_PRELOAD') else shim
         self.log = open(args.engine_log, 'ab')
         self.proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=self.log, env=env)
         self.write_lock = threading.Lock()
@@ -149,6 +155,10 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, fmt, *args):
         pass
 
+    def handle(self):
+        try: super().handle()
+        except (BrokenPipeError, ConnectionResetError): pass   # the client went away before the answer
+
     def send_body(self, code, data, ctype):
         self.send_response(code)
         self.send_header('Content-Type', ctype); self.send_header('Content-Length', str(len(data)))
@@ -233,12 +243,13 @@ def parse_args(argv=None):
     ap.add_argument('--draft-vocab', default=os.path.join(ROOT, 'moe', 'engine', 'draft-vocab.bin'))
     ap.add_argument('--host', default='127.0.0.1'); ap.add_argument('--port', type=int, default=8080)
     ap.add_argument('--api-key', default=os.environ.get('Q4_API_KEY'), help='required for a non-local --host (or env Q4_API_KEY)')
-    ap.add_argument('--ctx', type=int, default=8192, help='context in tokens, up to 32768 (default: %(default)s)')
+    ap.add_argument('--ctx', type=int, default=16384, help='context in tokens, up to 32768 (default: %(default)s)')
     ap.add_argument('--effort', default='high', choices=['xhigh', 'high', 'low', 'off'], help='default reasoning effort')
     ap.add_argument('--temperature', type=float, default=1.0, help='default temperature, 0 = greedy (default: %(default)s)')
     ap.add_argument('--name', default='qwen4-35b-a3b', help='model name in the API')
     ap.add_argument('--no-mtp', action='store_true', help='no speculative decoding')
     ap.add_argument('--layers', type=int, default=40, help='testing only: fewer layers give meaningless text')
+    ap.add_argument('--gpu-heap-gb', type=float, default=24.0, help='GPU heap offered by Turnip (its own limit: 3/4 of RAM); at most RAM - 5 GiB (default: %(default)s)')
     ap.add_argument('--cap-gb', type=float, help='testing only: GPU memory cap, the other experts are streamed (needs --no-mtp)')
     ap.add_argument('--no-guard', action='store_true', help='do not start the engine through scripts/gpu-run.sh')
     ap.add_argument('--engine-log', default=os.path.join(ROOT, 'logs', 'server-engine.log'))

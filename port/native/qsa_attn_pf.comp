@@ -1,0 +1,94 @@
+#version 450
+// Tiled prefill attention for the QSA layers (16 q heads, 2 kv heads, head dim 256, f16 K/V cache [pos][2][256], unpacked to f32 in shared memory), causal, for a batch
+// of B consecutive tokens at positions p4 .. p4+B-1 whose K/V are already in the cache (qsa_prep ran for the whole batch first).
+// One workgroup = one kv head x a block of NT tokens (NT x 8 query vectors) x one chunk of key positions, so each K/V tile loaded from
+// memory serves NT tokens instead of 1 (the decode kernel qsa_attn_part reads the whole cache once per token).
+//   Thread t: NH query vectors (token tb, heads j0..j0+NH-1 of this kv head), lane ln = t % NL owns vec4 slots u*NL+ln (u < 64/NL) of q and
+//   of the output, so the NL lanes of a query read consecutive vec4 of the shared K/V tile. Dot products are reduced with log2(NL)
+//   xor-shuffles (every lane ends with the full score). NL, NT, TK, NH and the workgroup size NT*(8/NH)*NL are set by scripts/build-vk-ops-turnip.sh (PFACFG). Online softmax per query vector over tiles of TK keys, as in qsa_attn_part.
+//   P0 = float q[B][16][256], P1 = K cache, P2 = V cache, P3 = output: p7 == 1 -> out[B][16][256] normalized;
+//   p7 > 1 -> partial[((b*p7 + chunk)*2 + kvh)*8 + j][260] = (sum exp(s-m) V [256], m, l, 0, 0), merged by qsa_attn_comb (batched form).
+//   p4 = position of token 0, p5 = B, p6 = keys per chunk (multiple of TK), p7 = number of chunks, p9 = softmax scale.
+//   Launch: grid (2 * ceil(B/NT), p7), NT*(8/NH)*NL threads.
+#extension GL_EXT_buffer_reference : require
+#extension GL_EXT_buffer_reference2 : require
+#extension GL_KHR_shader_subgroup_basic : require
+#extension GL_KHR_shader_subgroup_shuffle : require
+layout(buffer_reference, std430, buffer_reference_align = 16) readonly buffer KB0 { vec4 q4[]; };
+layout(buffer_reference, std430, buffer_reference_align = 16) readonly buffer KB1 { uvec2 k4[]; };   // 4 halves
+layout(buffer_reference, std430, buffer_reference_align = 16) readonly buffer KB2 { uvec2 v4[]; };
+layout(buffer_reference, std430, buffer_reference_align = 16) writeonly buffer KB3 { vec4 o4[]; };
+layout(push_constant) uniform PC { KB0 P0; KB1 P1; KB2 P2; KB3 P3; int p4; int p5; int p6; int p7; int p8; float p9; } pc;
+layout(local_size_x = 128) in;
+#define NL 16u
+#define NT 2u
+#define TK 4u
+#define NH 2u
+#define NU (64u / NL)
+#define WGS (NT * (8u / NH) * NL)
+// q8b_shared 8192
+shared vec4 sK[TK * 64u];
+shared vec4 sV[TK * 64u];
+void main() {
+    uint wg = gl_WorkGroupID.x, kvh = wg & 1u, qb = wg >> 1, chunk = gl_WorkGroupID.y, t = gl_LocalInvocationID.x;
+    uint B = uint(pc.p5), pos0 = uint(pc.p4), ch = uint(pc.p6), nch = uint(pc.p7);
+    uint grp = t / NL, ln = t % NL, tb = grp / (8u / NH), j0 = (grp % (8u / NH)) * NH;   // NH heads per thread: each K/V vector loaded feeds NH queries
+    uint b = qb * NT + tb; bool act = b < B; uint bc = min(b, B - 1u);
+    uint ptok = pos0 + bc;                                   // this token attends keys 0..ptok
+    uint kend = pos0 + min(qb * NT + NT, B);                 // keys needed by the block (uniform)
+    uint cb = chunk * ch, ce = min(kend, cb + ch);
+    vec4 q[NH * NU], o[NH * NU];
+    float m[NH], l[NH];
+    for (uint h = 0u; h < NH; h++) {
+        uint qbase = (bc * 16u + kvh * 8u + j0 + h) * 64u + ln;
+        for (uint u = 0u; u < NU; u++) { q[h * NU + u] = pc.P0.q4[qbase + u * NL]; o[h * NU + u] = vec4(0.0); }
+        m[h] = -3.0e38; l[h] = 0.0;
+    }
+    float sc = pc.p9;
+    for (uint k0 = cb; k0 < ce; k0 += TK) {
+        barrier();
+        for (uint i = t; i < TK * 64u; i += WGS) {
+            uint kk = min(k0 + (i >> 6), ce - 1u), a = (kk * 2u + kvh) * 64u + (i & 63u);
+            uvec2 kh = pc.P1.k4[a], vh = pc.P2.v4[a];
+            sK[i] = vec4(unpackHalf2x16(kh.x), unpackHalf2x16(kh.y)); sV[i] = vec4(unpackHalf2x16(vh.x), unpackHalf2x16(vh.y));
+        }
+        barrier();
+        float s[TK * NH];
+        for (uint i = 0u; i < TK; i++) {
+            float d[NH];
+            for (uint h = 0u; h < NH; h++) d[h] = 0.0;
+            for (uint u = 0u; u < NU; u++) { vec4 k = sK[i * 64u + u * NL + ln]; for (uint h = 0u; h < NH; h++) d[h] += dot(q[h * NU + u], k); }
+            uint kk = k0 + i; bool ok = kk < ce && kk <= ptok;
+            for (uint h = 0u; h < NH; h++) {
+                for (uint sh = 1u; sh < NL; sh <<= 1) d[h] += subgroupShuffleXor(d[h], sh);
+                s[i * NH + h] = ok ? d[h] * sc : -3.0e38;
+            }
+        }
+        float mn[NH];
+        for (uint h = 0u; h < NH; h++) {
+            float tm = -3.0e38;
+            for (uint i = 0u; i < TK; i++) tm = max(tm, s[i * NH + h]);
+            mn[h] = max(m[h], tm); float al = exp(m[h] - mn[h]);
+            l[h] *= al;
+            for (uint u = 0u; u < NU; u++) o[h * NU + u] *= al;
+            m[h] = mn[h];
+        }
+        for (uint i = 0u; i < TK; i++) {
+            float p[NH];
+            for (uint h = 0u; h < NH; h++) { p[h] = s[i * NH + h] > -1.0e38 ? exp(s[i * NH + h] - mn[h]) : 0.0; l[h] += p[h]; }
+            for (uint u = 0u; u < NU; u++) { vec4 v = sV[i * 64u + u * NL + ln]; for (uint h = 0u; h < NH; h++) o[h * NU + u] += p[h] * v; }
+        }
+    }
+    if (!act) return;
+    for (uint h = 0u; h < NH; h++) {
+        uint j = j0 + h;
+        if (nch == 1u) {
+            uint ob = (b * 16u + kvh * 8u + j) * 64u + ln;
+            for (uint u = 0u; u < NU; u++) pc.P3.o4[ob + u * NL] = o[h * NU + u] / l[h];
+        } else {
+            uint pb = (((b * nch + chunk) * 2u + kvh) * 8u + j) * 65u;
+            for (uint u = 0u; u < NU; u++) pc.P3.o4[pb + u * NL + ln] = o[h * NU + u];
+            if (ln == 0u) pc.P3.o4[pb + 64u] = vec4(m[h], l[h], 0.0, 0.0);
+        }
+    }
+}

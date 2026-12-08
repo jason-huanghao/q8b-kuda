@@ -1,0 +1,18 @@
+memguard: start, MemAvailable 26.75 GiB, floor 2.0 GiB
+heapshim: GPU heap 24.00 GiB (3/4 of RAM would be 23.02 GiB)
+mem guard: MemAvailable 26.75 GiB, need 22.06 + margin 2.00 GiB, floor 1.50 GiB
+loaded layer 7, device 5.08 GiB, 5.4 s
+loaded layer 15, device 9.13 GiB, 9.8 s
+loaded layer 23, device 13.17 GiB, 13.9 s
+loaded layer 31, device 17.22 GiB, 18.2 s
+loaded layer 39, device 21.93 GiB, 23.5 s
+streamed expert layers: 0 of 40; device bytes 21.93 GiB; load 23.5 s
+kld: logs/moe/quality/kld-exact-512.bin n_ctx 512 chunks 3 (using 3), scoring positions 256..510, path batched prefill (int8 GEMM)
+kld: chunk 0 done, running mean KLD 0.014968, same top 95.69%, PPL ours 1.8873 base 1.8929 (11.2 s)
+kld: chunk 1 done, running mean KLD 0.019072, same top 95.10%, PPL ours 1.9660 base 1.9536 (22.5 s)
+kld: chunk 2 done, running mean KLD 0.019410, same top 95.16%, PPL ours 2.2895 base 2.2660 (33.7 s)
+KLD RESULT: positions 765 | mean KLD 0.019410 | max KLD 1.4109 (pos 401) | same top-1 95.163% | PPL ours 2.2895 llama.cpp 2.2660 (ratio 1.01036) | RMS dp 4.4216% max |dp| 0.4119
+KLD by position quarter (256..510):  [0] mean 0.016791 top1 97.92%  [1] mean 0.008984 top1 95.83%  [2] mean 0.034510 top1 92.71%  [3] mean 0.017320 top1 94.18%
+mem guard: lowest MemAvailable during kld 4.19 GiB
+memguard: done rc=0, lowest MemAvailable 4.19 GiB
+gpu-run: rc=0, Unevictable 0.29 -> 3.30 GiB

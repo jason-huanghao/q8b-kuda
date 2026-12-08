@@ -1,5 +1,5 @@
 #version 450
-// Split-K decode attention, stage 1 (QSA layers: 16 q heads, 2 kv heads, head dim 256, f32 K/V cache [pos][2][256]).
+// Split-K decode attention, stage 1 (QSA layers: 16 q heads, 2 kv heads, head dim 256, f16 K/V cache [pos][2][256] (step 32), math in f32).
 // One workgroup = one kv head x one chunk of p8 cache positions (p8 a multiple of 16), walked in tiles of 16 with an online softmax:
 //   scores: 4 lanes per position (64 dims each, K tile in registers, q of the 8 heads in shared memory), reduced with 2 shuffles;
 //   softmax stats: 8 lanes per head (2 positions each); P.V: each thread owns 4 of the 256 dims for all 8 heads.
@@ -11,8 +11,8 @@
 #extension GL_KHR_shader_subgroup_basic : require
 #extension GL_KHR_shader_subgroup_shuffle : require
 layout(buffer_reference, std430, buffer_reference_align = 16) readonly buffer KB0 { vec4 q4[]; };
-layout(buffer_reference, std430, buffer_reference_align = 16) readonly buffer KB1 { vec4 k4[]; };
-layout(buffer_reference, std430, buffer_reference_align = 16) readonly buffer KB2 { vec4 v4[]; };
+layout(buffer_reference, std430, buffer_reference_align = 16) readonly buffer KB1 { uvec4 k8[]; };   // 8 halves
+layout(buffer_reference, std430, buffer_reference_align = 16) readonly buffer KB2 { uvec2 v4[]; };   // 4 halves
 layout(buffer_reference, std430, buffer_reference_align = 16) writeonly buffer KB3 { float o[]; };
 layout(push_constant) uniform PC { KB0 P0; KB1 P1; KB2 P2; KB3 P3; int p4; int p5; int p6; int p7; int p8; float p9; } pc;
 layout(local_size_x = 64) in;
@@ -35,7 +35,7 @@ void main() {
         uint pos = p0 + pl; bool valid = pos < ce;
         uint kb = ((min(pos, ce - 1u) * 2u + kvh) * 256u + ln * 64u) >> 2;
         vec4 kr[16];
-        for (uint i = 0u; i < 16u; i++) kr[i] = pc.P1.k4[kb + i];
+        for (uint i = 0u; i < 8u; i++) { uvec4 h = pc.P1.k8[(kb >> 1) + i]; kr[2u * i] = vec4(unpackHalf2x16(h.x), unpackHalf2x16(h.y)); kr[2u * i + 1u] = vec4(unpackHalf2x16(h.z), unpackHalf2x16(h.w)); }
         for (uint j = 0u; j < 8u; j++) {
             uint qb = j * 64u + ln * 16u;
             float s = 0.0;
@@ -59,7 +59,7 @@ void main() {
         for (uint j = 0u; j < 8u; j++) acc[j] *= sa[j];
         uint n = min(16u, ce - p0);
         for (uint i = 0u; i < n; i++) {
-            vec4 v = pc.P2.v4[(((p0 + i) * 2u + kvh) * 256u >> 2) + t];
+            uvec2 vh = pc.P2.v4[(((p0 + i) * 2u + kvh) * 256u >> 2) + t]; vec4 v = vec4(unpackHalf2x16(vh.x), unpackHalf2x16(vh.y));
             for (uint j = 0u; j < 8u; j++) acc[j] += sp[j * 16u + i] * v;
         }
     }

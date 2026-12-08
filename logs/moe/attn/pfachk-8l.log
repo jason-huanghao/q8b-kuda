@@ -1,0 +1,21 @@
+memguard: start, MemAvailable 24.93 GiB, floor 2.0 GiB
+mem guard: MemAvailable 24.92 GiB, need 5.78 + margin 3.00 GiB, floor 1.50 GiB
+loaded layer 7, device 5.12 GiB, 5.3 s
+kuda-vk: submit/wait failed rc=-4 (batch of 252 launches; last kernels: q8_0p_gemm_i8 q8_quant q8_0p_gemm_k1 hc_mix_out q8_quant q8_0p_gemm_i8 qsa_prep qsa_attn_pf)
+/home/radxa/q8b-kuda/moe/engine/q4e.c:216 unspecified launch failure (719)
+streamed expert layers: 0 of 8; device bytes 5.12 GiB; load 5.3 s
+pfa check layer 3 pos0 0 B 512 nch 1 ch 512: max|d| 4.530e-06 max|ref| 3.554e+00 rel 1.27e-06
+pfa check layer 7 pos0 0 B 512 nch 1 ch 512: max|d| 1.240e-05 max|ref| 7.349e+00 rel 1.69e-06
+pfa check layer 3 pos0 512 B 512 nch 1 ch 1024: max|d| 7.629e-06 max|ref| 4.032e+00 rel 1.89e-06
+pfa check layer 7 pos0 512 B 512 nch 1 ch 1024: max|d| 1.526e-05 max|ref| 6.320e+00 rel 2.41e-06
+pfa check layer 3 pos0 1024 B 512 nch 1 ch 1536: max|d| 8.702e-06 max|ref| 3.659e+00 rel 2.38e-06
+pfa check layer 7 pos0 1024 B 512 nch 1 ch 1536: max|d| 1.669e-05 max|ref| 6.154e+00 rel 2.71e-06
+pfa check layer 3 pos0 1536 B 512 nch 1 ch 2048: max|d| 9.298e-06 max|ref| 3.930e+00 rel 2.37e-06
+pfa check layer 7 pos0 1536 B 512 nch 1 ch 2048: max|d| 2.384e-05 max|ref| 6.070e+00 rel 3.93e-06
+pfa check layer 3 pos0 2048 B 512 nch 1 ch 2560: max|d| 9.775e-06 max|ref| 4.001e+00 rel 2.44e-06
+pfa check layer 7 pos0 2048 B 512 nch 1 ch 2560: max|d| 1.812e-05 max|ref| 5.948e+00 rel 3.05e-06
+pfa check layer 3 pos0 2560 B 512 nch 1 ch 3072: max|d| 2.050e-05 max|ref| 4.082e+00 rel 5.02e-06
+pfa check layer 7 pos0 2560 B 512 nch 1 ch 3072: max|d| 2.337e-05 max|ref| 5.588e+00 rel 4.18e-06
+pfa check layer 3 pos0 3072 B 512 nch 1 ch 3584: max|d| 2.599e-05 max|ref| 3.981e+00 rel 6.53e-06
+memguard: done rc=1, lowest MemAvailable 19.41 GiB
+gpu-run: rc=1, Unevictable 1.00 -> 0.99 GiB

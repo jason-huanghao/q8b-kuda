@@ -1,0 +1,72 @@
+memguard: start, MemAvailable 26.18 GiB, floor 2.0 GiB
+mem guard: MemAvailable 26.18 GiB, need 3.68 + margin 3.00 GiB, floor 1.50 GiB
+loaded layer 3, device 3.08 GiB, 3.1 s
+streamed expert layers: 0 of 4; device bytes 3.08 GiB; load 3.1 s
+prefill 7999 tokens 31.956 s = 250.32 tok/s (expert streaming 0.000 s)
+prompt done, next token 176591
+gen 0: id 3481
+gen 1: id 3481
+gen 2: id 31198
+gen 3: id 41531
+kuda-vk PROF: flushes=8043 launches=20358 | sum(kernel)=17087.6 ms  gpu_span=17093.2 ms  submit+wait=29529.7 ms  host_gap=2512.5 ms
+kuda-vk PROF kernel q8_0p_gemm_i8                  g=64     s=1065353216 n=360    total=  3257.23 ms  avg= 9047.85 us   19.1%
+kuda-vk PROF kernel qsa_attn_pf                    g=512    s=1031798784 n=15     total=  2890.01 ms  avg=192667.07 us   16.9%
+kuda-vk PROF kernel q8_0p_gemv                     g=512    s=2048   n=8003   total=  2617.31 ms  avg=  327.04 us   15.3%
+kuda-vk PROF kernel moe_q5_gu_i8                   g=64     s=11534336 n=48     total=  2156.65 ms  avg=44930.15 us   12.6%
+kuda-vk PROF kernel moe_q6_dn_i8                   g=128    s=0      n=48     total=  1528.30 ms  avg=31839.63 us    8.9%
+kuda-vk PROF kernel gdn_delta_b                    g=512    s=897988541 n=48     total=   764.70 ms  avg=15931.20 us    4.5%
+kuda-vk PROF kernel q8_0p_gemv                     g=128    s=2048   n=8003   total=   720.58 ms  avg=   90.04 us    4.2%
+kuda-vk PROF kernel moe_q4_gu_i8                   g=64     s=9437184 n=16     total=   624.49 ms  avg=39030.63 us    3.7%
+kuda-vk PROF kernel moe_q5_dn_i8                   g=128    s=0      n=16     total=   595.68 ms  avg=37229.94 us    3.5%
+kuda-vk PROF kernel q8_0p_gemm_k1                  g=64     s=0      n=120    total=   479.99 ms  avg= 3999.93 us    2.8%
+kuda-vk PROF kernel router_b                       g=257    s=0      n=2000   total=   319.49 ms  avg=  159.74 us    1.9%
+kuda-vk PROF kernel qsa_attn_pf                    g=320    s=1031798784 n=1      total=   244.43 ms  avg=244429.21 us    1.4%
+kuda-vk PROF kernel q8_0p_gemm_i8                  g=40     s=1065353216 n=24     total=   135.02 ms  avg= 5625.71 us    0.8%
+kuda-vk PROF kernel hc_combine                     g=32     s=1048576000 n=160    total=   100.10 ms  avg=  625.61 us    0.6%
+kuda-vk PROF kernel hc_norm                        g=4      s=897988541 n=165    total=    97.47 ms  avg=  590.71 us    0.6%
+kuda-vk PROF kernel hc_mix_out                     g=16384  s=1048576000 n=120    total=    95.78 ms  avg=  798.18 us    0.6%
+kuda-vk PROF kernel moe_bucket                     g=1      s=0      n=64     total=    61.62 ms  avg=  962.82 us    0.4%
+kuda-vk PROF kernel moe_combine                    g=32     s=1065353216 n=80     total=    59.81 ms  avg=  747.62 us    0.4%
+kuda-vk PROF kernel q8_quant                       g=2048   s=0      n=120    total=    55.24 ms  avg=  460.33 us    0.3%
+kuda-vk PROF kernel moe_act                        g=72     s=1065353216 n=80     total=    50.18 ms  avg=  627.23 us    0.3%
+kuda-vk PROF kernel q8_0p_gemv                     g=15520  s=2048   n=5      total=    46.90 ms  avg= 9379.77 us    0.3%
+kuda-vk PROF kernel gdn_pre_b                      g=65     s=897988541 n=48     total=    38.03 ms  avg=  792.20 us    0.2%
+kuda-vk PROF kernel gdn_post                       g=32     s=897988541 n=60     total=    27.97 ms  avg=  466.17 us    0.2%
+kuda-vk PROF kernel q8_0p_gemm_k1                  g=40     s=0      n=8      total=    19.81 ms  avg= 2476.09 us    0.1%
+kuda-vk PROF kernel q8_quant                       g=1152   s=0      n=60     total=    14.94 ms  avg=  249.07 us    0.1%
+kuda-vk PROF kernel q8_quant                       g=1024   s=0      n=60     total=    13.31 ms  avg=  221.78 us    0.1%
+kuda-vk PROF kernel q8_quant                       g=512    s=0      n=120    total=    12.08 ms  avg=  100.66 us    0.1%
+kuda-vk PROF kernel qsa_gate                       g=64     s=897988541 n=20     total=     9.75 ms  avg=  487.70 us    0.1%
+kuda-vk PROF kernel qsa_prep                       g=20     s=897988541 n=20     total=     7.19 ms  avg=  359.61 us    0.0%
+kuda-vk PROF kernel q8_0p_gemv                     g=772    s=2048   n=12     total=     5.76 ms  avg=  479.93 us    0.0%
+kuda-vk PROF kernel router_topk                    g=1      s=1065353216 n=80     total=     4.62 ms  avg=   57.75 us    0.0%
+kuda-vk PROF kernel hc_mix_out                     g=10208  s=1048576000 n=8      total=     4.14 ms  avg=  518.12 us    0.0%
+kuda-vk PROF kernel qsa_attn_part                  g=64     s=1031798784 n=4      total=     3.76 ms  avg=  940.47 us    0.0%
+kuda-vk PROF kernel q8_0p_gemv                     g=128    s=4096   n=16     total=     3.40 ms  avg=  212.73 us    0.0%
+kuda-vk PROF kernel q8_quant                       g=64     s=1048576000 n=120    total=     2.86 ms  avg=   23.80 us    0.0%
+kuda-vk PROF kernel q5k_moe_gemv                   g=512    s=11534336 n=12     total=     2.69 ms  avg=  224.06 us    0.0%
+kuda-vk PROF kernel q8_quant                       g=1276   s=0      n=8      total=     2.29 ms  avg=  286.71 us    0.0%
+kuda-vk PROF kernel q6k_moe_gemv                   g=256    s=0      n=12     total=     2.12 ms  avg=  176.43 us    0.0%
+kuda-vk PROF kernel q8_0p_gemv_tk                  g=65     s=8192   n=32     total=     1.95 ms  avg=   60.83 us    0.0%
+kuda-vk PROF kernel hc_gate_mix                    g=256    s=1048576000 n=37     total=     1.79 ms  avg=   48.44 us    0.0%
+kuda-vk PROF kernel q8_0p_gemv                     g=576    s=2048   n=4      total=     1.43 ms  avg=  357.32 us    0.0%
+kuda-vk PROF kernel q8_0p_gemv                     g=64     s=2048   n=16     total=     0.82 ms  avg=   51.46 us    0.0%
+kuda-vk PROF kernel q4k_moe_gemv                   g=512    s=9437184 n=4      total=     0.78 ms  avg=  195.35 us    0.0%
+kuda-vk PROF kernel gemv                           g=257    s=2048   n=16     total=     0.78 ms  avg=   48.81 us    0.0%
+kuda-vk PROF kernel gdn_delta                      g=128    s=897988541 n=12     total=     0.72 ms  avg=   60.00 us    0.0%
+kuda-vk PROF kernel q8_quant                       g=718    s=0      n=4      total=     0.61 ms  avg=  153.52 us    0.0%
+kuda-vk PROF kernel q5k_moe_dn                     g=256    s=0      n=4      total=     0.61 ms  avg=  152.21 us    0.0%
+kuda-vk PROF kernel q8_quant                       g=638    s=0      n=4      total=     0.55 ms  avg=  138.09 us    0.0%
+kuda-vk PROF kernel q8_0p_gemv_s2                  g=64     s=512    n=16     total=     0.51 ms  avg=   31.99 us    0.0%
+kuda-vk PROF kernel q8_quant                       g=319    s=0      n=8      total=     0.45 ms  avg=   56.60 us    0.0%
+kuda-vk PROF kernel q8_0p_gemv_tk                  g=64     s=8192   n=5      total=     0.30 ms  avg=   60.53 us    0.0%
+kuda-vk PROF kernel argmax                         g=485    s=0      n=4      total=     0.20 ms  avg=   49.82 us    0.0%
+kuda-vk PROF kernel q8_quant                       g=40     s=1048576000 n=8      total=     0.13 ms  avg=   15.87 us    0.0%
+kuda-vk PROF kernel gdn_pre                        g=65     s=897988541 n=12     total=     0.11 ms  avg=    9.08 us    0.0%
+kuda-vk PROF kernel qsa_attn_comb                  g=16     s=1031798784 n=4      total=     0.09 ms  avg=   21.69 us    0.0%
+kuda-vk PROF kernel argmax                         g=1      s=0      n=4      total=     0.04 ms  avg=    9.13 us    0.0%
+mem guard: lowest MemAvailable during run 22.17 GiB
+host per step (ms): ple sync wait 3.33, ple host 2.31, final sync wait 16.94, logits readback 0.00, argmax 0.00
+decode 43.91 tok/s (4 tokens, 0.091 s; expert streaming 0.000 s)
+memguard: done rc=0, lowest MemAvailable 22.17 GiB
+gpu-run: rc=0, Unevictable 0.60 -> 0.60 GiB

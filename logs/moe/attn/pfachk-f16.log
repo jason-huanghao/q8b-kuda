@@ -1,0 +1,24 @@
+memguard: start, MemAvailable 26.12 GiB, floor 2.0 GiB
+mem guard: MemAvailable 26.12 GiB, need 3.67 + margin 3.00 GiB, floor 1.50 GiB
+loaded layer 3, device 3.06 GiB, 3.2 s
+streamed expert layers: 0 of 4; device bytes 3.06 GiB; load 3.2 s
+pfa check layer 3 pos0 0 B 512: max|d| 3.338e-06 max|ref| 3.552e+00 rel 9.40e-07
+pfa check layer 3 pos0 512 B 512: max|d| 6.557e-06 max|ref| 4.028e+00 rel 1.63e-06
+pfa check layer 3 pos0 1024 B 512: max|d| 9.894e-06 max|ref| 3.658e+00 rel 2.70e-06
+pfa check layer 3 pos0 1536 B 512: max|d| 1.049e-05 max|ref| 3.927e+00 rel 2.67e-06
+pfa check layer 3 pos0 2048 B 512: max|d| 1.216e-05 max|ref| 4.000e+00 rel 3.04e-06
+pfa check layer 3 pos0 2560 B 512: max|d| 1.693e-05 max|ref| 4.081e+00 rel 4.15e-06
+pfa check layer 3 pos0 3072 B 512: max|d| 2.837e-05 max|ref| 3.977e+00 rel 7.13e-06
+pfa check layer 3 pos0 3584 B 512: max|d| 1.013e-05 max|ref| 3.847e+00 rel 2.63e-06
+pfa check layer 3 pos0 4096 B 473: max|d| 3.362e-05 max|ref| 3.996e+00 rel 8.41e-06
+prefill 4569 tokens 11.759 s = 388.57 tok/s (expert streaming 0.000 s)
+prompt done, next token 65372
+gen 0: id 20485
+gen 1: id 61298
+gen 2: id 10598
+gen 3: id 8113
+mem guard: lowest MemAvailable during run 22.39 GiB
+host per step (ms): ple sync wait 2.14, ple host 0.75, final sync wait 15.13, logits readback 0.00, argmax 0.00
+decode 55.17 tok/s (4 tokens, 0.073 s; expert streaming 0.000 s)
+memguard: done rc=0, lowest MemAvailable 22.41 GiB
+gpu-run: rc=0, Unevictable 0.59 -> 0.60 GiB

@@ -1,0 +1,8 @@
+memguard: start, MemAvailable 26.11 GiB, floor 2.0 GiB
+mem guard: MemAvailable 26.11 GiB, need 3.68 + margin 3.00 GiB, floor 1.50 GiB
+loaded layer 3, device 3.08 GiB, 3.2 s
+kuda-vk: submit/wait failed rc=-4 (batch of 189 launches; last kernels: moe_bucket moe_q4_gu_i8 moe_act q8_quant moe_q5_dn_i8 q8_0p_gemm_i8 moe_combine hc_combine)
+/home/radxa/q8b-kuda/moe/engine/q4e.c:354 unspecified launch failure (719)
+streamed expert layers: 0 of 4; device bytes 3.08 GiB; load 3.2 s
+memguard: done rc=1, lowest MemAvailable 22.30 GiB
+gpu-run: rc=1, Unevictable 0.61 -> 0.61 GiB

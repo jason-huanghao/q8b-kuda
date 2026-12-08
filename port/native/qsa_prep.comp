@@ -2,7 +2,7 @@
 // qwen4exp QSA/dense attention layer, stage 1 on the fused projection y = [Q 8192 (16 heads x (q 256 | gate 256)) | K 512 | V 512]:
 //   workgroups 0..15: q head = RMSNorm(q, qn) then rope -> q_out[h][256];  16..17: k head -> RMSNorm(k, kn), rope -> kcache[pos][g][256];  18..19: v head copy -> vcache[pos][g][256].
 //   rope = NEOX pairs (i, i+32) on the first 64 dims, theta_i = pos * 1e7^(-i/32) (IMRoPE of text positions), from the table; dims 64..255 untouched.
-//   P0 = float y (read), P1 = float qn[256], kn[256], then rope table [pos][32][cos,sin] (read), P2 = float q_out[16][256] (write), P3 = float kv: K cache at 0, V cache at p5 floats ([pos][2][256] each).
+//   P0 = float y (read), P1 = float qn[256], kn[256], then rope table [pos][32][cos,sin] (read), P2 = float q_out[16][256] (write), P3 = kv cache in f16 (step 32; packHalf2x16 pairs, element e of a row in uint e/2): K at element 0, V at element p5 ([pos][2][256] each).
 //   p4 = pos, p5 = V cache offset in floats, p9 = eps.  Launch: 20 workgroups of 64 threads (one subgroup, 4 elements per thread).
 #extension GL_EXT_buffer_reference : require
 #extension GL_EXT_buffer_reference2 : require
@@ -12,7 +12,7 @@
 layout(buffer_reference, std430, buffer_reference_align = 4) readonly buffer KB0 { float y[]; };
 layout(buffer_reference, std430, buffer_reference_align = 4) readonly buffer KB1 { float w[]; };
 layout(buffer_reference, std430, buffer_reference_align = 4) writeonly buffer KB2 { float q[]; };
-layout(buffer_reference, std430, buffer_reference_align = 4) buffer KB3 { float kv[]; };
+layout(buffer_reference, std430, buffer_reference_align = 4) buffer KB3 { uint kv[]; };
 layout(push_constant) uniform PC {
     KB0 P0;
     KB1 P1;
@@ -28,17 +28,18 @@ layout(push_constant) uniform PC {
 layout(local_size_x = 64) in;
 // q8b_shared 0
 void main() {
-    uint g = gl_WorkGroupID.x, t = gl_LocalInvocationID.x, pos = uint(pc.p4);
+    uint g = gl_WorkGroupID.x, t = gl_LocalInvocationID.x, yb = gl_WorkGroupID.y, pos = uint(pc.p4) + yb;   // batched: workgroup y = token at position p4 + y, its y row at y*p6, its q at y*p7 (decode: one token)
+    uint yo = yb * uint(pc.p6), qo = yb * uint(pc.p7);
     if (g >= 18u) {
         uint v = g - 18u, o = uint(pc.p5) + (pos * 2u + v) * 256u;
-        for (uint i = 0u; i < 4u; i++) pc.P3.kv[o + t + 64u * i] = pc.P0.y[8704u + v * 256u + t + 64u * i];
+        for (uint i = 0u; i < 4u; i++) { float a = pc.P0.y[yo + 8704u + v * 256u + t + 64u * i], b = subgroupShuffleXor(a, 1u); if ((t & 1u) == 0u) pc.P3.kv[(o + t + 64u * i) >> 1] = packHalf2x16(vec2(a, b)); }
         return;
     }
     bool isq = g < 16u;
     uint src = isq ? g * 512u : 8192u + (g - 16u) * 256u;
     float x[4];
     float ss = 0.0;
-    for (uint i = 0u; i < 4u; i++) { x[i] = pc.P0.y[src + t + 64u * i]; ss += x[i] * x[i]; }
+    for (uint i = 0u; i < 4u; i++) { x[i] = pc.P0.y[yo + src + t + 64u * i]; ss += x[i] * x[i]; }
     float r = inversesqrt(subgroupAdd(ss) / 256.0 + pc.p9);
     uint wo = isq ? 0u : 256u;
     for (uint i = 0u; i < 4u; i++) x[i] = x[i] * r * pc.P1.w[wo + t + 64u * i];
@@ -46,12 +47,12 @@ void main() {
     float partner = subgroupShuffleXor(x[0], 32u);
     float c = pc.P1.w[512u + pos * 64u + (t & 31u) * 2u], s = pc.P1.w[512u + pos * 64u + (t & 31u) * 2u + 1u];   // host-built table: cos/sin(pos * 1e7^(-i/32)) in double (fp32 theta loses ~1e-4 rad at pos 2000)
     float r0 = t < 32u ? x[0] * c - partner * s : partner * s + x[0] * c;
-    uint dst = isq ? g * 256u : (pos * 2u + (g - 16u)) * 256u;
+    uint dst = isq ? qo + g * 256u : (pos * 2u + (g - 16u)) * 256u;
     if (isq) {
         pc.P2.q[dst + t] = r0;
         for (uint i = 1u; i < 4u; i++) pc.P2.q[dst + t + 64u * i] = x[i];
     } else {
-        pc.P3.kv[dst + t] = r0;
-        for (uint i = 1u; i < 4u; i++) pc.P3.kv[dst + t + 64u * i] = x[i];
+        x[0] = r0;
+        for (uint i = 0u; i < 4u; i++) { float b = subgroupShuffleXor(x[i], 1u); if ((t & 1u) == 0u) pc.P3.kv[(dst + t + 64u * i) >> 1] = packHalf2x16(vec2(x[i], b)); }
     }
 }

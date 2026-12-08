@@ -23,7 +23,9 @@ class Engine:
         cmd = [os.path.join(ROOT, 'build-llm-vk', 'q4e'), args.model, args.image, '--serve', '--ctx', str(args.ctx),
                '--layers', str(args.layers)]
         if not args.no_mtp: cmd += ['--mtp'] + (['--draft-vocab', args.draft_vocab] if args.draft_vocab else [])
-        if args.cap_gb: cmd += ['--cap-gb', str(args.cap_gb)]
+        # q4e's default cap (22 GiB) is sized for a 2048-token context; a longer context's KV cache would push the last expert layer
+        # out to slow host streaming, and MTP refuses to run then.  23.5 GiB keeps every layer resident at the default --ctx 8192.
+        cmd += ['--cap-gb', str(args.cap_gb or 23.5)]
         if not args.no_guard: cmd = ['bash', os.path.join(ROOT, 'scripts', 'gpu-run.sh'), '--'] + cmd
         env = dict(os.environ); env.setdefault('Q4E_MARGIN_GB', '2')
         self.log = open(args.engine_log, 'ab')
@@ -40,8 +42,17 @@ class Engine:
 
     def read(self):
         line = self.proc.stdout.readline()
-        if not line: raise EngineError('the engine has exited (code %s), see the engine log' % self.proc.poll())
+        if not line:
+            self.proc.wait()
+            raise EngineError('the engine has exited (code %s): %s' % (self.proc.returncode, self.last_error()))
         return line.decode().split()
+
+    def last_error(self):
+        """Last lines of the engine log, which say why it stopped."""
+        try:
+            with open(self.log.name, 'rb') as f: lines = f.read()[-4000:].decode('utf-8', 'replace').splitlines()
+        except OSError: return 'see the engine log'
+        return ' | '.join(l for l in lines[-3:] if l.strip())
 
     def close(self):
         if self.proc.poll() is None:
@@ -217,7 +228,7 @@ class Handler(BaseHTTPRequestHandler):
 
 def parse_args(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('--model', default=os.path.join(ROOT, 'models', 'Qwen4-35B-A3B-Q4_K_M.gguf'), help='GGUF file (default: %(default)s)')
+    ap.add_argument('--model', default=os.path.join(ROOT, 'models', 'Qwen4-35B-A3B-Uncensored-AD-Q4_K_M.gguf'), help='GGUF file (default: %(default)s)')
     ap.add_argument('--image', default=os.path.join(ROOT, 'build-vk-turnip', 'ops_vkk.q8b'), help='compiled kernel image')
     ap.add_argument('--draft-vocab', default=os.path.join(ROOT, 'moe', 'engine', 'draft-vocab.bin'))
     ap.add_argument('--host', default='127.0.0.1'); ap.add_argument('--port', type=int, default=8080)

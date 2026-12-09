@@ -843,3 +843,18 @@ The NPU has no q6_0p dequantizer yet, so these prefill matmuls run on the GPU wh
 16 layers, GPU only (KLD vs the Q8_0 engine's own decode path, a smoke test only): q6 decode 0.004959, q6 batched 0.005702; the Q8_0 int8 batched path is
 0.004402 from the same reference. Plain decode 31.96 -> 33.11 tok/s (+3.6 %, unpinned; about half the plan's +9-13 %, which assumed all dense tensors).
 Next: full-model KLD and speed (scripts/test-full-c6.sh) in a fresh boot.
+
+### Step C (part 2): full model with 6-bit dense weights (2026-12-09, logs/moe/quality/q4e-vs-exact-c6.log, scripts/test-full-c6.sh; unpinned clocks)
+Q4E_DENSE6=1 against step 38 (logs/moe/quality/q4e-vs-exact-s38.log), same build otherwise (NPU prefill on; the 6-bit matmuls stay on the GPU):
+| | step 38 (Q8_0 dense) | step C (6-bit dense) |
+|---|---|---|
+| decode KLD / top-1, 512 ctx (vs exact) | 0.007999 / 97.778 % | 0.015933 / 95.163 % |
+| batched prefill KLD / top-1, 512 | 0.021471 / 95.163 % | 0.020373 / 94.902 % |
+| decode KLD / top-1, 4k | 0.052951 / 93.698 % | 0.075798 / 92.501 % |
+| batched prefill KLD / top-1, 4k | 0.054418 / 93.258 % | 0.072321 / 92.672 % |
+| plain decode, 5 prompts x 128 | 13.72 tok/s | 14.87 tok/s (+8.4 %) |
+| MTP decode | 15.96 tok/s | 16.74 tok/s (+4.9 %), ids identical to plain |
+| prefill 3k / 10k | 74.56 / 71.46 tok/s | 64.04 / 62.06 tok/s (-14 / -13 %: those matmuls left the NPU) |
+Requantization 11.8 s at load, relative error energy 6.5e-4. Lowest MemAvailable 2.27 GiB (2.83); Unevictable after the run 0.64 -> 2.80 GiB.
+Verdict: the decode KLD doubles (0.008 -> 0.016, top-1 at the 95.16 % gate; the plan estimated 0.010) for +4.9 % with MTP, and prefill loses 13 %
+until the DSP gets a q6_0p dequantizer. Q4E_DENSE6 stays off by default; switching it on is the user's call.

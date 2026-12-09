@@ -1,0 +1,39 @@
+owner=gpu since=20:48 until~=21:33 what=full-model KLD + speed, step C dense6
+npu: on, 4 HVX threads
+lm4: two-stage output layer on (error bound 1.50, greedy D 3.50 capacity 1024, sampling D 3.00 + 10.0 T capacity 4096), 4-bit head built in 7.17 s
+kld: logs/moe/quality/kld-exact-512.bin n_ctx 512 chunks 3 (using 3), scoring positions 256..510, path batched prefill (int8 GEMM)
+kld: chunk 0 done, running mean KLD 0.017950, same top 94.90%, PPL ours 1.9037 base 1.8929 (10.8 s)
+kld: chunk 1 done, running mean KLD 0.019757, same top 94.90%, PPL ours 1.9849 base 1.9536 (21.3 s)
+kld: chunk 2 done, running mean KLD 0.020373, same top 94.90%, PPL ours 2.2960 base 2.2660 (31.7 s)
+KLD RESULT: positions 765 | mean KLD 0.020373 | max KLD 0.6468 (pos 401) | same top-1 94.902% | PPL ours 2.2960 llama.cpp 2.2660 (ratio 1.01322) | RMS dp 4.2265% max |dp| 0.2807
+kld: logs/moe/quality/kld-exact-512.bin n_ctx 512 chunks 3 (using 3), scoring positions 256..510, path decode (per-token GEMV)
+kld: chunk 0 done, running mean KLD 0.013935, same top 94.90%, PPL ours 1.9412 base 1.8929 (34.7 s)
+kld: chunk 1 done, running mean KLD 0.015841, same top 94.71%, PPL ours 2.0027 base 1.9536 (69.7 s)
+kld: chunk 2 done, running mean KLD 0.015933, same top 95.16%, PPL ours 2.3101 base 2.2660 (104.0 s)
+KLD RESULT: positions 765 | mean KLD 0.015933 | max KLD 0.8177 (pos 401) | same top-1 95.163% | PPL ours 2.3101 llama.cpp 2.2660 (ratio 1.01943) | RMS dp 4.1395% max |dp| 0.3799
+kld: logs/moe/quality/long/q4-sparse-4096.bin n_ctx 4096 chunks 2 (using 2), scoring positions 2048..4094, path batched prefill (int8 GEMM)
+kld: chunk 0 done, running mean KLD 0.072638, same top 92.13%, PPL ours 3.5442 base 3.4892 (89.4 s)
+kld: chunk 1 done, running mean KLD 0.072321, same top 92.67%, PPL ours 3.2417 base 3.1827 (179.1 s)
+KLD RESULT: positions 4094 | mean KLD 0.072321 | max KLD 6.0178 (pos 3905) | same top-1 92.672% | PPL ours 3.2417 llama.cpp 3.1827 (ratio 1.01853) | RMS dp 9.3425% max |dp| 0.8709
+kld: logs/moe/quality/long/q4-sparse-4096.bin n_ctx 4096 chunks 2 (using 2), scoring positions 2048..4094, path decode (per-token GEMV)
+kld: chunk 0 done, running mean KLD 0.071693, same top 92.23%, PPL ours 3.5223 base 3.4892 (284.5 s)
+kld: chunk 1 done, running mean KLD 0.075798, same top 92.50%, PPL ours 3.2243 base 3.1827 (570.0 s)
+KLD RESULT: positions 4094 | mean KLD 0.075798 | max KLD 4.0106 (pos 2318) | same top-1 92.501% | PPL ours 3.2243 llama.cpp 3.1827 (ratio 1.01306) | RMS dp 9.2886% max |dp| 0.9254
+mem guard: lowest MemAvailable during kld 2.27 GiB
+PROMPT 0 plain: 60 prompt tokens, prefill 52.14 tok/s, decode 15.52 tok/s (128 tokens)
+PROMPT 0 MTP pmin 0.50: decode 17.28 tok/s (x1.113 vs plain), drafts 73, verified 65, accepted 55 (75.3 % of drafts), ids IDENTICAL
+PROMPT 1 plain: 37 prompt tokens, prefill 45.42 tok/s, decode 15.32 tok/s (128 tokens)
+PROMPT 1 MTP pmin 0.50: decode 17.78 tok/s (x1.160 vs plain), drafts 73, verified 61, accepted 56 (76.7 % of drafts), ids IDENTICAL
+PROMPT 2 plain: 51 prompt tokens, prefill 49.74 tok/s, decode 15.38 tok/s (128 tokens)
+PROMPT 2 MTP pmin 0.50: decode 18.23 tok/s (x1.186 vs plain), drafts 69, verified 66, accepted 60 (87.0 % of drafts), ids IDENTICAL
+PROMPT 3 plain: 3000 prompt tokens, prefill 64.04 tok/s, decode 14.38 tok/s (128 tokens)
+PROMPT 3 MTP pmin 0.50: decode 15.52 tok/s (x1.079 vs plain), drafts 75, verified 66, accepted 54 (72.0 % of drafts), ids IDENTICAL
+PROMPT 4 plain: 10000 prompt tokens, prefill 62.06 tok/s, decode 13.91 tok/s (128 tokens)
+PROMPT 4 MTP pmin 0.50: decode 15.31 tok/s (x1.101 vs plain), drafts 75, verified 54, accepted 54 (72.0 % of drafts), ids IDENTICAL
+PROMPTS TOTAL (5 prompts x 128 tokens): plain 14.87 tok/s | MTP pmin 0.50: 16.74 tok/s (x1.125), accepted 76.4 % of drafts
+mem guard: lowest MemAvailable during run 2.27 GiB
+lm4: 1317 picks (0 sampled, 0 of them not provable; greedy not provable 0), candidates mean 2.2 max 31, fallbacks to the full head 0, 56.796 ms per pick (incl. sync + readback)
+npu: 2993 matmuls, wall 489.17 s (incl. GPU sync), DSP 4.40 s, 48 maps
+memguard: done rc=0, lowest MemAvailable 2.27 GiB
+gpu-run: rc=0, Unevictable 0.64 -> 2.80 GiB
+released

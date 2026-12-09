@@ -1,0 +1,16 @@
+memguard: start, MemAvailable 26.96 GiB, floor 2.0 GiB
+mem guard: MemAvailable 26.96 GiB, need 10.01 + margin 3.00 GiB, floor 1.50 GiB
+loaded layer 7, device 5.15 GiB, 5.3 s
+loaded layer 15, device 9.19 GiB, 9.7 s
+WARNING: kld with 16 of 40 layers is meaningless except as a smoke test
+streamed expert layers: 0 of 16; device bytes 9.19 GiB; load 9.7 s
+kld: logs/moe/quality/kld-exact-512.bin n_ctx 512 chunks 3 (using 3), scoring positions 256..510, path decode (per-token GEMV)
+kld: saving our log-probs to /tmp/claude-1000/s/139475362552/scratchpad/l16-dec.bin
+kld: chunk 0 done, running mean KLD 10.473505, same top 0.39%, PPL ours 63417.6245 base 1.8929 (16.7 s)
+kld: chunk 1 done, running mean KLD 10.239665, same top 0.59%, PPL ours 53135.2066 base 1.9536 (33.3 s)
+kld: chunk 2 done, running mean KLD 9.790734, same top 4.05%, PPL ours 36105.1859 base 2.2660 (50.1 s)
+KLD RESULT: positions 765 | mean KLD 9.790734 | max KLD 13.8966 (pos 507) | same top-1 4.052% | PPL ours 36105.1859 llama.cpp 2.2660 (ratio 15933.17959) | RMS dp 82.4744% max |dp| 1.0000
+KLD by position quarter (256..510):  [0] mean 10.258832 top1 4.69%  [1] mean 9.430933 top1 8.33%  [2] mean 9.713483 top1 2.60%  [3] mean 9.759196 top1 0.53%
+mem guard: lowest MemAvailable during kld 17.16 GiB
+memguard: done rc=0, lowest MemAvailable 17.16 GiB
+gpu-run: rc=0, Unevictable 0.15 -> 0.17 GiB

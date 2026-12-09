@@ -1,0 +1,27 @@
+memguard: start, MemAvailable 26.53 GiB, floor 2.0 GiB
+mem guard: MemAvailable 26.53 GiB, need 10.01 + margin 3.00 GiB, floor 1.50 GiB
+npu: on, 4 HVX threads
+loaded layer 7, device 5.15 GiB, 5.3 s
+loaded layer 15, device 9.19 GiB, 9.7 s
+WARNING: kld with 16 of 40 layers is meaningless except as a smoke test
+streamed expert layers: 0 of 16; device bytes 9.19 GiB; load 9.7 s
+kld: /tmp/claude-1000/s/139475362552/scratchpad/l16-dec.bin n_ctx 512 chunks 3 (using 1), scoring positions 256..510, path batched prefill (int8 GEMM)
+npuchk 12352 x 2048 x 511: NMSE npu vs gpu 6.996e-06, vs fp64: npu 6.051e-08 gpu 4.138e-06, |y|rms 2.546e+00, npu 12.13 ms; worst row: npu 1.60e-07 (row 6178) gpu 8.50e-05 (row 5404); beta/alpha rows: worst npu 1.25e-07 gpu 3.08e-05, weights below fp16 normal 3.1 %
+npuchk 12352 x 2048 x 511: NMSE npu vs gpu 6.923e-06, vs fp64: npu 5.389e-08 gpu 4.933e-06, |y|rms 1.086e+00, npu 11.40 ms; worst row: npu 1.42e-07 (row 6178) gpu 5.50e-05 (row 4637); beta/alpha rows: worst npu 1.03e-07 gpu 3.30e-05, weights below fp16 normal 0.0 %
+npuchk 12352 x 2048 x 511: NMSE npu vs gpu 6.858e-06, vs fp64: npu 5.136e-08 gpu 3.868e-06, |y|rms 1.201e+00, npu 12.32 ms; worst row: npu 1.53e-07 (row 6178) gpu 5.44e-05 (row 4637); beta/alpha rows: worst npu 9.15e-08 gpu 1.38e-05, weights below fp16 normal 0.1 %
+npuchk 12352 x 2048 x 511: NMSE npu vs gpu 6.129e-06, vs fp64: npu 5.772e-08 gpu 5.134e-06, |y|rms 1.186e+00, npu 12.20 ms; worst row: npu 1.50e-07 (row 12342) gpu 8.01e-05 (row 4250); beta/alpha rows: worst npu 1.50e-07 gpu 2.37e-05, weights below fp16 normal 0.0 %
+npuchk 12352 x 2048 x 511: NMSE npu vs gpu 6.898e-06, vs fp64: npu 5.903e-08 gpu 4.930e-06, |y|rms 1.272e+00, npu 11.89 ms; worst row: npu 1.42e-07 (row 7726) gpu 6.66e-05 (row 7726); beta/alpha rows: worst npu 1.17e-07 gpu 2.17e-05, weights below fp16 normal 0.0 %
+npuchk 12352 x 2048 x 511: NMSE npu vs gpu 6.883e-06, vs fp64: npu 5.257e-08 gpu 3.315e-06, |y|rms 1.100e+00, npu 10.89 ms; worst row: npu 1.45e-07 (row 1548) gpu 7.93e-05 (row 1548); beta/alpha rows: worst npu 1.09e-07 gpu 1.85e-05, weights below fp16 normal 0.2 %
+npuchk 12352 x 2048 x 511: NMSE npu vs gpu 5.938e-06, vs fp64: npu 4.917e-08 gpu 3.257e-06, |y|rms 1.402e+00, npu 12.19 ms; worst row: npu 1.46e-07 (row 1161) gpu 5.49e-05 (row 1161); beta/alpha rows: worst npu 1.21e-07 gpu 1.64e-05, weights below fp16 normal 0.0 %
+npuchk 12352 x 2048 x 511: NMSE npu vs gpu 6.641e-06, vs fp64: npu 5.745e-08 gpu 4.602e-06, |y|rms 1.416e+00, npu 12.13 ms; worst row: npu 1.36e-07 (row 4637) gpu 4.18e-05 (row 4250); beta/alpha rows: worst npu 1.13e-07 gpu 1.49e-05, weights below fp16 normal 0.0 %
+npuchk 12352 x 2048 x 511: NMSE npu vs gpu 6.158e-06, vs fp64: npu 5.940e-08 gpu 4.713e-06, |y|rms 1.417e+00, npu 11.95 ms; worst row: npu 1.70e-05 (row 12342) gpu 5.38e-05 (row 12323); beta/alpha rows: worst npu 1.70e-05 gpu 5.38e-05, weights below fp16 normal 0.1 %
+npuchk 12352 x 2048 x 511: NMSE npu vs gpu 6.516e-06, vs fp64: npu 5.603e-08 gpu 3.912e-06, |y|rms 1.251e+00, npu 10.69 ms; worst row: npu 1.46e-07 (row 5404) gpu 5.23e-05 (row 0); beta/alpha rows: worst npu 1.29e-07 gpu 1.16e-05, weights below fp16 normal 0.0 %
+npuchk 12352 x 2048 x 511: NMSE npu vs gpu 6.894e-06, vs fp64: npu 5.695e-08 gpu 4.207e-06, |y|rms 1.278e+00, npu 11.89 ms; worst row: npu 1.43e-07 (row 6565) gpu 4.33e-05 (row 5791); beta/alpha rows: worst npu 1.16e-07 gpu 1.21e-05, weights below fp16 normal 0.0 %
+npuchk 12352 x 2048 x 511: NMSE npu vs gpu 6.554e-06, vs fp64: npu 5.370e-08 gpu 3.906e-06, |y|rms 1.412e+00, npu 12.25 ms; worst row: npu 1.79e-07 (row 7726) gpu 8.62e-05 (row 7726); beta/alpha rows: worst npu 1.29e-07 gpu 2.54e-05, weights below fp16 normal 0.0 %
+kld: chunk 0 done, running mean KLD 0.002190, same top 90.20%, PPL ours 63222.8823 base 63417.7424 (7.3 s)
+KLD RESULT: positions 255 | mean KLD 0.002190 | max KLD 0.0214 (pos 455) | same top-1 90.196% | PPL ours 63222.8823 llama.cpp 63417.7424 (ratio 0.99693) | RMS dp 0.0013% max |dp| 0.0001
+KLD by position quarter (256..510):  [0] mean 0.000835 top1 92.19%  [1] mean 0.001167 top1 93.75%  [2] mean 0.002671 top1 87.50%  [3] mean 0.004116 top1 87.30%
+mem guard: lowest MemAvailable during kld 16.94 GiB
+npu: 12 matmuls, wall 1.37 s (incl. GPU sync), DSP 0.14 s, 14 maps
+memguard: done rc=0, lowest MemAvailable 16.94 GiB
+gpu-run: rc=0, Unevictable 0.26 -> 0.26 GiB

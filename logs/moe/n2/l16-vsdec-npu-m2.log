@@ -1,0 +1,17 @@
+memguard: start, MemAvailable 26.20 GiB, floor 2.0 GiB
+mem guard: MemAvailable 26.19 GiB, need 10.01 + margin 3.00 GiB, floor 1.50 GiB
+npu: on, 4 HVX threads
+loaded layer 7, device 5.15 GiB, 5.4 s
+loaded layer 15, device 9.19 GiB, 9.7 s
+WARNING: kld with 16 of 40 layers is meaningless except as a smoke test
+streamed expert layers: 0 of 16; device bytes 9.19 GiB; load 9.7 s
+kld: /tmp/claude-1000/s/139475362552/scratchpad/l16-dec.bin n_ctx 512 chunks 3 (using 3), scoring positions 256..510, path batched prefill (int8 GEMM)
+kld: chunk 0 done, running mean KLD 0.002309, same top 88.24%, PPL ours 63910.3794 base 63417.7424 (6.2 s)
+kld: chunk 1 done, running mean KLD 0.002443, same top 90.00%, PPL ours 53476.0720 base 53135.3458 (12.3 s)
+kld: chunk 2 done, running mean KLD 0.004197, same top 89.54%, PPL ours 36014.0284 base 36105.2202 (18.8 s)
+KLD RESULT: positions 765 | mean KLD 0.004197 | max KLD 0.0796 (pos 349) | same top-1 89.542% | PPL ours 36014.0284 llama.cpp 36105.2202 (ratio 0.99747) | RMS dp 0.0166% max |dp| 0.0021
+KLD by position quarter (256..510):  [0] mean 0.003734 top1 90.62%  [1] mean 0.005780 top1 89.58%  [2] mean 0.004121 top1 88.54%  [3] mean 0.003135 top1 89.42%
+mem guard: lowest MemAvailable during kld 16.54 GiB
+npu: 48 matmuls, wall 7.04 s (incl. GPU sync), DSP 0.43 s, 19 maps
+memguard: done rc=0, lowest MemAvailable 16.54 GiB
+gpu-run: rc=0, Unevictable 0.24 -> 0.25 GiB

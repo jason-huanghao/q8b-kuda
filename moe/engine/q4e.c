@@ -52,8 +52,9 @@ static void gguf_open(const char*path){
   for(uint64_t i=0;i<nt;i++){ TI*t=&TS[i]; rdstr(t->name,96); t->nd=(int)rdu(4); for(int d=0;d<t->nd;d++) t->dim[d]=rdu(8); t->type=(int)rdu(4); t->off=rdu(8); }
   DATA0=((uint64_t)(gp-MAP)+31)/32*32; }
 static TI*tget(const char*name){ for(int i=0;i<NT;i++) if(!strcmp(TS[i].name,name)) return &TS[i]; fprintf(stderr,"tensor %s not found\n",name); exit(2); }
-static TI*tgetf(int L,const char*suffix){ char n[128]; snprintf(n,sizeof n,"blk.%d.%s",L,suffix); return tget(n); }
-static int thas(int L,const char*suffix){ char n[128]; snprintf(n,sizeof n,"blk.%d.%s",L,suffix); for(int i=0;i<NT;i++) if(!strcmp(TS[i].name,n)) return 1; return 0; }
+static int LOFF;   /* debug Q4E_LOFF=k: engine layer L loads blk.(L+k) (output meaningless; per-call checks of later layers' weights with --layers 16) */
+static TI*tgetf(int L,const char*suffix){ char n[128]; snprintf(n,sizeof n,"blk.%d.%s",L<NLAY&&strncmp(suffix,"ple_",4)?L+LOFF:L,suffix); return tget(n); }
+static int thas(int L,const char*suffix){ char n[128]; snprintf(n,sizeof n,"blk.%d.%s",L<NLAY?L+LOFF:L,suffix); for(int i=0;i<NT;i++) if(!strcmp(TS[i].name,n)) return 1; return 0; }
 static const uint8_t*tdata(const TI*t){ return MAP+DATA0+t->off; }
 static size_t tbytes(const TI*t){ uint64_t n=1; for(int d=0;d<t->nd;d++) n*=t->dim[d]; switch(t->type){ case 0: return n*4; case 1: case 30: return n*2; case 6: return n/32*22; case 8: return n/32*34; case 12: return n/256*144; case 13: return n/256*176; case 14: return n/256*210; } fprintf(stderr,"type %d\n",t->type); exit(2); }
 /* load-time I/O: a reader thread pulls layer L+1's tensors into the page cache (readahead) while layer L is copied/repacked;
@@ -350,7 +351,7 @@ static void gemm_b(CUdeviceptr w,CUdeviceptr y,int ldy,int rows,int K,int B){ ge
 /* step N2 (moe/PLAN.md): dense prefill matmuls on the Hexagon NPU, y[B][rows] = x[B][K] . W^T from the GPU's own q8_0p weights (dma-bufs mapped into the DSP,
  * no copy), fp16 activations on HMX.  Build: NPU=1 scripts/build-q4e.sh -> build-llm-vk/q4e-npu; run with Q4E_NPU=1 and ADSP_LIBRARY_PATH=build-npu/dsp.
  * npu_dgemm returns 0 when the NPU is off (the caller runs the GPU path). */
-static int NPU_ON,NPU_NTH=4,NPU_MINB=64,NPU_MINK=1024,NPU_CHK;   /* Q4E_NPU_MINB: smaller batches stay on the GPU (sync + call overhead) */
+static int NPU_ON,NPU_NTH=4,NPU_MINB=64,NPU_MINK=1024,NPU_CHK,NPU_STALE,NPU_MASK=-1;   /* Q4E_NPU_MINB: smaller batches stay on the GPU (sync + call overhead) */
  static long NPU_CALLS; static double NPU_WALL,NPU_DSP;
 #ifdef Q4E_WITH_NPU
 #include "npu.h"
@@ -361,23 +362,40 @@ static uint32_t npu_va(CUdeviceptr p,int*fresh){ int fd; void*host; size_t off,s
   if(NNPUM>=2048) return 0; uint32_t va; double hm,dm; if(npu_map(fd,host,size,&va,&hm,&dm)) return 0;
   NPUM[NNPUM].fd=fd; NPUM[NNPUM].va=va; NPUM[NNPUM].fresh=0; NNPUM++; *fresh=1; return va+(uint32_t)off; }
 static int npu_dgemm(CUdeviceptr w,CUdeviceptr x,int ldx,int K,CUdeviceptr y,int ldy,int rows,int B){
-  if(!NPU_ON||B<NPU_MINB||K<NPU_MINK) return 0;   /* K = 512 (shared expert down, 2048 x 512): 2.6 ms on the NPU, ~1.4 on the GPU */
+  if(!NPU_ON||B<NPU_MINB||K<NPU_MINK) return 0;
+  { int cls=rows==12352?1:rows==9216?4:K==4096?2:rows==1024?16:32; if(!(NPU_MASK&cls)) return 0; }   /* Q4E_NPU_MASK: 1 GDN in, 2 out-projections, 4 QSA qkv, 16 shared gate/up */   /* K = 512 (shared expert down, 2048 x 512): 2.6 ms on the NPU, ~1.4 on the GPU */
   int fw=0,fx=0,fy=0; uint32_t wv=npu_va(w,&fw),xv=npu_va(x,&fx),yv=npu_va(y,&fy);
   if(!wv||!xv||!yv){ fprintf(stderr,"npu: cannot map (w %u x %u y %u), NPU off from here\n",wv,xv,yv); NPU_ON=0; return 0; }
   double t0=now(); CHECK(kuCtxSynchronize());   /* the GPU has written x */
   uint64 tt,ta,td,th,to; int e=q8bnpu_mm_q8p(npu_handle(),wv,(uint32_t)rows,(uint32_t)K,xv,(uint32_t)ldx,(uint32_t)B,yv,(uint32_t)ldy,(uint32_t)NPU_NTH,3u|(fw?4u:0u),&tt,&ta,&td,&th,&to);
   if(e){ fprintf(stderr,"npu: mm %d x %d x %d failed 0x%x, NPU off from here\n",rows,K,B,e); NPU_ON=0; return 0; }
   NPU_CALLS++; NPU_WALL+=now()-t0; NPU_DSP+=tt*1e-6;
+  if(NPU_STALE){   /* Q4E_NPU_STALE=1: does the GPU read what the DSP wrote?  q8-quantize y on the GPU right away, and again from a copy the CPU made
+                    * into a buffer the GPU has never touched; the two results must be bit-identical */
+    static CUdeviceptr sc,q1,q2; if(!sc){ sc=dalloc((size_t)BMAX*12400*4); q1=dalloc((size_t)BMAX*(12288/256*88)*4+256); q2=dalloc((size_t)BMAX*(12288/256*88)*4+256); }
+    int Kq=rows-rows%256; size_t nb=((size_t)(B-1)*ldy+rows)*4, nq=(size_t)B*(Kq/256*88)*4;
+    quant_bx(y,ldy,Kq,B,0,0.0f,q1); CHECK(kuCtxSynchronize()); CHECK(kuMemcpyDtoD(sc,y,nb)); quant_bx(sc,ldy,Kq,B,0,0.0f,q2); CHECK(kuCtxSynchronize());
+    uint32_t*h1=malloc(nq),*h2=malloc(nq); CHECK(kuMemcpyDtoH(h1,q1,nq)); CHECK(kuMemcpyDtoH(h2,q2,nq)); long nd=0,first=-1; for(size_t i=0;i<nq/4;i++) if(h1[i]!=h2[i]){ nd++; if(first<0) first=(long)i; }
+    static long calls,bad; calls++; bad+=nd!=0; printf("npustale %d x %d x %d: %ld of %zu quant words differ (first %ld)%s; calls %ld, with stale reads %ld\n",rows,K,B,nd,nq/4,first,nd?" STALE":"",calls,bad); free(h1); free(h2); }
   if(NPU_CHK){   /* Q4E_NPU_CHK=1: the GPU int8 path into a scratch buffer, NMSE of each against the other and of both vs fp64 on 64 sampled outputs */
     static CUdeviceptr yc; if(!yc) yc=dalloc((size_t)BMAX*9*E*4);   /* largest ldy: 9*E (shared expert down) */
     quant_b(x,ldx,K,B,0,0.0f); gemm_b(w,yc,ldy,rows,K,B); CHECK(kuCtxSynchronize());
     size_t nb=((size_t)(B-1)*ldy+rows)*4; float*a=malloc(nb),*g=malloc(nb); CHECK(kuMemcpyDtoH(a,y,nb)); CHECK(kuMemcpyDtoH(g,yc,nb));   /* y may be a column slice */
     double d=0,r=0; for(int b=0;b<B;b++) for(int i=0;i<rows;i++){ double u=a[(size_t)b*ldy+i],v=g[(size_t)b*ldy+i]; d+=(u-v)*(u-v); r+=v*v; }
-    printf("npuchk %d x %d x %d: NMSE npu vs gpu %.3e, |y|rms %.3e, npu %.2f ms\n",rows,K,B,d/(r>0?r:1),sqrt(r/((double)B*rows)),tt*1e-3);
-    free(a); free(g); }
+    /* fp64 reference on 32 sampled rows x all tokens: W rows dequantized from q8_0p (unit = 8 fp16 scales + 8 x 32 int8), x as stored (fp32) */
+    size_t wrow=(size_t)K/256*272,nx=((size_t)(B-1)*ldx+K)*4; uint8_t*wr=malloc(wrow); float*xx=malloc(nx); double*wd=malloc((size_t)K*8); CHECK(kuMemcpyDtoH(xx,x,nx));
+    double en=0,eg=0,rr=0,wn=0,wg=0,ban=0,bag=0,bn=0,bg=0; long nzw=0,sub=0; int wnr=-1,wgr=-1,nsr=rows==12352?96:32;   /* GDN in-projection: also all 64 beta/alpha rows (12288..12351) */
+    for(int si=0;si<nsr;si++){ int row=si<32?(int)((long)si*rows/32+si%7):12288+si-32; if(row>=rows) row=rows-1; CHECK(kuMemcpyDtoH(wr,w+(size_t)row*wrow,wrow)); double rn=0,rg=0,rt=0;
+      for(int u=0;u<K/256;u++) for(int bb=0;bb<8;bb++){ __fp16 dh; memcpy(&dh,wr+(size_t)u*272+2*bb,2); for(int j=0;j<32;j++) wd[u*256+bb*32+j]=(double)dh*(int8_t)wr[(size_t)u*272+16+bb*32+j]; }
+      for(int b=0;b<B;b++){ double t=0; const float*xr=xx+(size_t)b*ldx; for(int k=0;k<K;k++) t+=wd[k]*xr[k];
+        double un=a[(size_t)b*ldy+row]-t,ug=g[(size_t)b*ldy+row]-t; en+=un*un; eg+=ug*ug; rr+=t*t; bn+=un*t; bg+=ug*t; rn+=un*un; rg+=ug*ug; rt+=t*t; }
+      if(rt>0){ if(rn/rt>wn){ wn=rn/rt; wnr=row; } if(rg/rt>wg){ wg=rg/rt; wgr=row; } if(row>=12288&&rows==12352){ if(rn/rt>ban) ban=rn/rt; if(rg/rt>bag) bag=rg/rt; } }
+      if(row>=12288&&rows==12352) for(int k=0;k<K;k++) if(wd[k]!=0){ nzw++; sub+=fabs(wd[k])<6.1e-5; } }
+    printf("npuchk %d x %d x %d: NMSE npu vs gpu %.3e, vs fp64: npu %.3e gpu %.3e, |y|rms %.3e, npu %.2f ms; worst row: npu %.2e (row %d) gpu %.2e (row %d); beta/alpha rows: worst npu %.2e gpu %.2e, weights below fp16 normal %.1f %%; relative bias npu %+.2e gpu %+.2e\n",rows,K,B,d/(r>0?r:1),en/(rr>0?rr:1),eg/(rr>0?rr:1),sqrt(r/((double)B*rows)),tt*1e-3,wn,wnr,wg,wgr,ban,bag,nzw?100.0*sub/nzw:0.0,bn/(rr>0?rr:1),bg/(rr>0?rr:1));
+    free(a); free(g); free(wr); free(xx); free(wd); }
   return 1; }
 static void npu_report(void){ if(NPU_CALLS) printf("npu: %ld matmuls, wall %.2f s (incl. GPU sync), DSP %.2f s, %d maps\n",NPU_CALLS,NPU_WALL,NPU_DSP,NNPUM); }
-static void npu_start(void){ if(!getenv("Q4E_NPU")) return; if(getenv("Q4E_NPU_THREADS")) NPU_NTH=atoi(getenv("Q4E_NPU_THREADS")); if(getenv("Q4E_NPU_MINB")) NPU_MINB=atoi(getenv("Q4E_NPU_MINB")); NPU_CHK=getenv("Q4E_NPU_CHK")!=0; if(getenv("Q4E_NPU_MINK")) NPU_MINK=atoi(getenv("Q4E_NPU_MINK"));
+static void npu_start(void){ if(!getenv("Q4E_NPU")) return; if(getenv("Q4E_NPU_THREADS")) NPU_NTH=atoi(getenv("Q4E_NPU_THREADS")); if(getenv("Q4E_NPU_MINB")) NPU_MINB=atoi(getenv("Q4E_NPU_MINB")); NPU_CHK=getenv("Q4E_NPU_CHK")!=0; NPU_STALE=getenv("Q4E_NPU_STALE")!=0; if(getenv("Q4E_NPU_MASK")) NPU_MASK=atoi(getenv("Q4E_NPU_MASK")); if(getenv("Q4E_NPU_MINK")) NPU_MINK=atoi(getenv("Q4E_NPU_MINK"));
   if(npu_open(1)){ fprintf(stderr,"npu: open failed, running on the GPU only\n"); return; } NPU_ON=1; atexit(npu_report); printf("npu: on, %d HVX threads\n",NPU_NTH); }
 #else
 static int npu_dgemm(CUdeviceptr w,CUdeviceptr x,int ldx,int K,CUdeviceptr y,int ldy,int rows,int B){ (void)w;(void)x;(void)ldx;(void)K;(void)y;(void)ldy;(void)rows;(void)B; return 0; }
@@ -452,7 +470,7 @@ static void run_layer_b(int L,int pos0,int B,int t0){
 static int TOKS[CTX_LIMIT+16];
 /* ---------------- quality: KL divergence vs llama.cpp (llama-perplexity --kl-divergence-base file) ----------------
  * Same statistics as llama.cpp's --kl-divergence: per position p >= n_ctx/2 the base log-probs (uint16-compressed) are compared with ours. */
-static int KLD_ON, KLD_FIRST, KLD_LAST; static const uint16_t *KLD_BASE; static int KLD_NV;  /* rows for positions FIRST..LAST of the current chunk */
+static int KLD_ON, KLD_FIRST, KLD_LAST; static const uint16_t *KLD_BASE; static int KLD_NV; static uint16_t*KLD_SAVEBUF;  /* rows for positions FIRST..LAST of the current chunk */
 static double K_nll,K_nllb,K_kld,K_pd2,K_maxpd; static long K_n,K_same; static double K_kldmax; static int K_kldmax_pos;
 static double K_bk[4]; static long K_bn[4],K_bs[4];   /* quarters of the scored position range */
 static void kld_eval(const float*lg,int pos){
@@ -463,7 +481,10 @@ static void kld_eval(const float*lg,int pos){
   double nll=lse-lg[tok], nllb=-(sc*bp[tok]+mn); double sum=0; int ib=0; float pbm=0;
   for(int i=0;i<NVOC;i++){ float pl=sc*bp[i]+mn; if(i==0||pl>pbm){ pbm=pl; ib=i; } if(pl>-16.f){ double pb=exp(pl); sum+=pb*(pl-(lg[i]-lse)); } }
   K_nll+=nll; K_nllb+=nllb; K_kld+=sum; K_n++; K_same+=(im==ib); { int q=(pos-KLD_FIRST)*4/(KLD_LAST-KLD_FIRST+1); K_bk[q]+=sum; K_bn[q]++; K_bs[q]+=(im==ib); } if(sum>K_kldmax){ K_kldmax=sum; K_kldmax_pos=pos; }
-  double pd=exp(-nll)-exp(-nllb); K_pd2+=pd*pd; if(fabs(pd)>K_maxpd) K_maxpd=fabs(pd); }
+  double pd=exp(-nll)-exp(-nllb); K_pd2+=pd*pd; if(fabs(pd)>K_maxpd) K_maxpd=fabs(pd);
+  if(KLD_SAVEBUF){   /* Q4E_KLD_SAVE: our own log-probs in the base-file row format (floor -20, 16-bit steps of 20/65535 at most) */
+    uint16_t*o=KLD_SAVEBUF+(size_t)(pos-KLD_FIRST)*KLD_NV; float lmn=-20.f,lmx=(float)(mx-lse),scl=(lmx-lmn)/65535.f; memcpy(o,&scl,4); memcpy(o+2,&lmn,4);
+    for(int i=0;i<NVOC;i++){ double l=lg[i]-lse; if(l<lmn) l=lmn; o[4+i]=(uint16_t)lrint((l-lmn)/scl); } } }
 static int kld_want(int pos){ return KLD_ON&&pos>=KLD_FIRST&&pos<=KLD_LAST; }
 
 static void embed(int tok,float*out){ deq_q8_row(tdata(TEMB)+(size_t)tok*(E/32*34),E,out); }
@@ -682,13 +703,17 @@ static void run_kld(const char*path,int maxchunks){
   long hdr=ftell(f); fseek(f,0,SEEK_END); long flen=ftell(f); const uint8_t*fmap=mmap(0,flen,PROT_READ,MAP_PRIVATE,fileno(f),0); if(fmap==MAP_FAILED){ perror("kld: mmap"); exit(2); }   /* page cache, not 1 GB per chunk of anonymous memory */ if(maxchunks<=0||maxchunks>nch) maxchunks=nch;
   printf("kld: %s n_ctx %d chunks %d (using %d), scoring positions %d..%d, path %s\n",path,nctx,nch,maxchunks,first,nctx-2,NOBATCH==2?"MTP verify (2-token decode GEMV)":NOBATCH?"decode (per-token GEMV)":"batched prefill (int8 GEMM)");
   KLD_ON=1; KLD_FIRST=first; KLD_LAST=nctx-2; double t0=now();
+  FILE*fs=0; if(getenv("Q4E_KLD_SAVE")){ fs=fopen(getenv("Q4E_KLD_SAVE"),"wb"); if(!fs){ perror("Q4E_KLD_SAVE"); exit(2);} fwrite("_logits_",1,8,fs); fwrite(&nctx,4,1,fs); fwrite(&nvoc,4,1,fs); fwrite(&maxchunks,4,1,fs);
+    fwrite(toks,4,(size_t)maxchunks*nctx,fs); KLD_SAVEBUF=calloc((size_t)nrow*KLD_NV,2); printf("kld: saving our log-probs to %s\n",getenv("Q4E_KLD_SAVE")); }
   for(int c=0;c<maxchunks;c++){ const size_t cb=(size_t)nrow*KLD_NV*2; if(hdr+(long)(c+1)*(long)cb>flen){ fprintf(stderr,"kld: short file\n"); exit(2);} KLD_BASE=(void*)(fmap+hdr+(size_t)c*cb); memcpy(TOKS,toks+(size_t)c*nctx,(size_t)nctx*4); reset_state();
     if(NOBATCH==2){ for(int t=0;t<nctx-1;){ if(t+1<nctx-1){ int o[2]; step2(t,t,o); t+=2; } else { step(t,0,t,0); t++; } } }
     else if(NOBATCH){ for(int t=0;t<nctx-1;t++) step(t,0,t,0); } else { for(int t=0;t<nctx-1;){ int B=nctx-1-t<BMAX?nctx-1-t:BMAX; step_batch(t,B,0,0); t+=B; } }
+    if(fs) fwrite(KLD_SAVEBUF,2,(size_t)nrow*KLD_NV,fs);
     printf("kld: chunk %d done, running mean KLD %.6f, same top %.2f%%, PPL ours %.4f base %.4f (%.1f s)\n",c,K_kld/K_n,100.0*K_same/K_n,exp(K_nll/K_n),exp(K_nllb/K_n),now()-t0); fflush(stdout); }
   double ppl=exp(K_nll/K_n),pplb=exp(K_nllb/K_n);
   printf("KLD RESULT: positions %ld | mean KLD %.6f | max KLD %.4f (pos %d) | same top-1 %.3f%% | PPL ours %.4f llama.cpp %.4f (ratio %.5f) | RMS dp %.4f%% max |dp| %.4f\n",K_n,K_kld/K_n,K_kldmax,K_kldmax_pos,100.0*K_same/K_n,ppl,pplb,ppl/pplb,100*sqrt(K_pd2/K_n),K_maxpd);
   printf("KLD by position quarter (%d..%d):",first,nctx-2); for(int q=0;q<4;q++) printf("  [%d] mean %.6f top1 %.2f%%",q,K_bk[q]/K_bn[q],100.0*K_bs[q]/K_bn[q]); printf("\n");
+  if(fs){ fclose(fs); free(KLD_SAVEBUF); KLD_SAVEBUF=0; }
   munmap((void*)fmap,flen); fclose(f); free(toks); KLD_BASE=0; }
 /* --bbench: cost of one batched pass of B tokens (with logits at every position, as an MTP verify step needs) against B=1 decode steps.
  * Positions keep advancing from the end of the prompt; only the time matters, the generated state is thrown away. */
@@ -741,6 +766,7 @@ int main(int argc,char**argv){
   double t0=now(); if(SERVE) serve_redirect(); gguf_open(argv[1]);
   QSA_DENSE=getenv("Q4E_QSA_DENSE")!=0||getenv("Q4E_PFACHK")!=0||getenv("Q4E_PFA_OLD")!=0||getenv("Q4E_DECATT_OLD")!=0||getenv("Q4E_PERTOK")!=0; if(getenv("Q4E_PFACFG")){ int tk=4; sscanf(getenv("Q4E_PFACFG"),"%*d %*d %d",&tk); if(tk!=4&&!getenv("Q4E_QSA_DENSE")){ fprintf(stderr,"the QSA selection needs 4-key tiles (Q4E_PFACFG third value 4), or Q4E_QSA_DENSE=1\n"); return 2; } } if(getenv("Q4E_QSA_TOP")) QSA_TOP=atoi(getenv("Q4E_QSA_TOP")); QSA_CHK=getenv("Q4E_QSACHK")!=0; V2_OFF=getenv("Q4E_NOV2")!=0; OLDATT=getenv("Q4E_OLDATT")!=0; PERTOK=getenv("Q4E_PERTOK")!=0; if(getenv("Q4E_GNT")) GNT=atoi(getenv("Q4E_GNT")); if(getenv("Q4E_GRPW")) GRPW=atoi(getenv("Q4E_GRPW")); if(getenv("Q4E_GTH")) GTH=atoi(getenv("Q4E_GTH")); if(getenv("Q4E_GEMM_SWAP")) GEMM_SWAP=atoi(getenv("Q4E_GEMM_SWAP")); if(getenv("Q4E_BMAX")) BMAX=atoi(getenv("Q4E_BMAX")); NOK1=getenv("Q4E_NOK1")!=0; if(BMAX<16) BMAX=16; if(BMAX>1024) BMAX=1024; ATTCHK=getenv("Q4E_ATTCHK")!=0; if(OLDATT||ATTCHK){ fprintf(stderr,"Q4E_OLDATT / Q4E_ATTCHK need the f32 KV cache (f16 since step 32)\n"); return 2; } PFA_OLD=getenv("Q4E_PFA_OLD")!=0; DECATT_OLD=getenv("Q4E_DECATT_OLD")!=0; if(getenv("Q4E_SYNC_LAYERS")) SYNC_LAYERS=atoi(getenv("Q4E_SYNC_LAYERS")); PFACHK=getenv("Q4E_PFACHK")!=0; if(getenv("Q4E_PFA_WG")) PFA_WG=atoi(getenv("Q4E_PFA_WG")); if(getenv("Q4E_PFA_TKMAX")) PFA_TKMAX=atof(getenv("Q4E_PFA_TKMAX")); if(getenv("Q4E_PFACFG")) sscanf(getenv("Q4E_PFACFG"),"%d %d %*d %d",&PFA_NL,&PFA_NT,&PFA_NH); if(getenv("Q4E_ATT_NCH")) ATT_NCH=atoi(getenv("Q4E_ATT_NCH")); if(ATT_NCH<1||ATT_NCH>64) ATT_NCH=32; OVL_ON=getenv("Q4E_OVERLAP")!=0; PAIR_OFF=getenv("Q4E_PAIR")==0; GM2_OFF=getenv("Q4E_NOGM2")!=0; GD2_OFF=getenv("Q4E_NOGD2")!=0; if(getenv("Q4E_PMIN")) PMIN=atof(getenv("Q4E_PMIN"));   /* tok2 expert kernels: bit-identical but not faster (step 24), off by default */ if(getenv("Q4E_PGU_RPW")) P_GU_RPW=atoi(getenv("Q4E_PGU_RPW")); if(getenv("Q4E_PDN_RPW")) P_DN_RPW=atoi(getenv("Q4E_PDN_RPW")); if(getenv("Q4E_DN_RPW")) MOE_DN_RPW=atoi(getenv("Q4E_DN_RPW")); if(getenv("Q4E_DN_TH")) MOE_DN_TH=atoi(getenv("Q4E_DN_TH"));
   { char*e=getenv("Q4E_MEMFLOOR_GB"); if(e) MEMFLOOR_KB=(long)(atof(e)*1048576); double need=CAPBYTES/1073741824.0; if(need>21.8) need=21.8; double nl=1.4+0.52*NLAYERS; /* measured: 8 layers 4.85, 16 layers 8.87, 40 layers 21.6 GiB */ if(nl<need) need=nl; if(MTP_ON) need+=0.95+(DVFILE?0.19:0); /* + draft lm_head copy, 86240 rows 0.17 GiB */ /* blk.40: Q8_0 experts 0.86 GiB + dense */ need+=(NLAYERS/4+MTP_ON)*(double)(MAXCTX-2048)*(1024*KVB+256)/1073741824.0; need+=(BMAX-64)*0.43/1024.0; need+=0.08; /* batch buffers about 0.4 MB per token */ /* QSA KV cache + rope table beyond the 2048 the measurements had */ double mg=getenv("Q4E_MARGIN_GB")?atof(getenv("Q4E_MARGIN_GB")):3.0; mem_guard_start(need,mg); } TEMB=tget("token_embd.weight"); PLE_TBL=tget("per_layer_token_embd.weight");
+  if(getenv("Q4E_LOFF")) LOFF=atoi(getenv("Q4E_LOFF"));
   if(getenv("Q4E_NPU")) setenv("Q4E_DMABUF","1",1);   /* N2: every allocation exportable to the DSP */
   CHECK(kuInit(0)); CUdevice dev; CHECK(kuDeviceGet(&dev,0)); CUcontext ctx; CHECK(kuCtxCreate(&ctx,0,dev)); CHECK(kuModuleLoad(&MOD,argv[2])); npu_start();
   #define GF(var,name) CHECK(kuModuleGetFunction(&var,MOD,name))

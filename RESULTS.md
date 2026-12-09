@@ -741,3 +741,29 @@ i.e. the GPU int8 error (N1q: NPU 1.3e-7 vs fp64, GPU 9.2e-5). NPU time per call
 Short prompts (< 64 tokens) do not use the NPU (decode differences = run-to-run noise of this build; decode never calls the NPU). MTP ids identical to plain on all
 prompts. The serial GPU -> NPU -> GPU hand-off costs the rest: 1018 calls per 10k prefill, DSP busy 6.5 s of 57 s. Quality (fp16 activations, expected lower prefill
 KLD): scripts/test-full-n2.sh in the next boot (one full run per boot; this boot's run was steps 36-37).
+
+### NPU step N2: full-model run (2026-12-09, fresh boot, scripts/test-full-n2.sh, logs/moe/quality/q4e-vs-exact-n2.log) - speed +13 %, prefill KLD gate FAILS
+| check | N2, Q4E_NPU=1 | step 37, GPU only |
+|---|---|---|
+| 512 tokens vs exact F16, batched prefill: KLD / top-1 | **0.021471** / 95.163 % (gate 0.0183 / 95.16 %: KLD fails) | 0.016750 / 95.817 % |
+| 512 tokens vs exact F16, decode (no NPU) | 0.007999 / 97.778 % | 0.007999 / 97.778 % |
+| 4096 tokens vs llama.cpp Q4, batched prefill | 0.054418 / 93.258 % | 0.052702 / 93.942 % |
+| 4096 tokens vs llama.cpp Q4, decode | 0.052951 / 93.698 % | 0.052951 / 93.698 % |
+| prefill 3000 / 10,000 tokens | 77.65 / 74.66 tok/s | 68.66 / 66.00 (+13.1 %) |
+| plain decode / MTP, 5 prompts | 13.21 / 15.71 tok/s | 13.07 / 15.52 |
+MTP ids identical to plain on all prompts; 8673 NPU matmuls, DSP busy 51 s, 129 maps, no errors; lowest MemAvailable 3.17 GiB. The KLD rise is spread over the
+position quarters (0.0157 / 0.0079 / 0.0353 / 0.0271 vs 0.0113 / 0.0089 / 0.0260 / 0.0210), not one outlier.
+Diagnosis on 16 layers (logs/moe/n2/), new debug switches in q4e.c: Q4E_NPU_CHK (each NPU call against the GPU path and an fp64 reference on 32 sampled rows, plus
+all 64 GDN beta/alpha rows: worst-row error, relative bias, subnormal weights), Q4E_NPU_STALE (GPU re-reads each NPU output, bit-compare with a fresh copy),
+Q4E_NPU_MASK (call classes), Q4E_LOFF (engine layer L loads blk.L+k, for checking later layers' weights), Q4E_KLD_SAVE (write our own log-probs as a KLD base file).
+- Every call is more accurate on the NPU, all 40 layers (Q4E_LOFF 0/16/24, 511- and 512-token passes): NMSE vs fp64 NPU 5e-8..2e-6, GPU int8 path 4e-6..8e-4; worst
+  single row NPU <= 2e-5, GPU <= 4e-3; beta/alpha rows NPU ~1e-7, GPU ~2e-5 (0-3 % of their weights are fp16-subnormal: no effect); relative bias NPU +-1e-5 random
+  sign, GPU -1e-5..-7e-5 (the int8 path shrinks outputs slightly).
+- No stale data: 612 GPU re-reads of NPU outputs bit-identical; KLD with extra synchronisation after every call identical to the plain NPU run (9.802026, 16 layers).
+- 16-layer KLD against the engine's own decode path (fp32 activations; l16-dec.bin via Q4E_KLD_SAVE): GPU prefill 0.004402, NPU prefill 0.004464; per class
+  GDN in 0.004706, out-projections 0.004197, QSA qkv 0.004414, shared gate/up 0.004087. Dense-matmul precision does not decide how far prefill is from decode;
+  the classes move the metric by +-7 % in both directions, like noise.
+Conclusion: the NPU path is correct and numerically better per call, yet the full-model prefill KLD is worse; the prefill-vs-exact gap comes from elsewhere (int8
+expert activations / batched kernels) and the 512-token KLD reacts strongly to small changes. Q4E_NPU stays opt-in (off by default). Open: is +0.0047 systematic or
+the metric's sensitivity? Next boot: test-full-n2.sh with Q4E_NPU_MASK=18 (classes that moved the 16-layer metric down), or a GPU-only run with an equally small
+perturbation to measure the noise floor.

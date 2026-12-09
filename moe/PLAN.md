@@ -185,3 +185,8 @@ Prefill +7.7-7.9 % (3k / 10k), NMSE vs the GPU path = the GPU's int8 error. Open
 - full-model KLD with the NPU (scripts/test-full-n2.sh) in the next boot - the gate for turning Q4E_NPU on by default;
 - K = 4096 out-projections: mb 256 dequantizes the weights twice (split the activation tiles over both VTCM pages, or keep W tiles and loop m inside);
 - serialization: kuCtxSynchronize + blocking call per matmul; N4 (overlap the NPU matmul of one half-pass with GPU work of the other) is where the rest is.
+
+### Progress (2026-12-09, after reboot): N2 full-model run - prefill +13 %, 512-token prefill KLD 0.0215 FAILS the gate (GPU 0.0168)
+NPU calls are more accurate than the GPU on every check (fp64, all 40 layers, no stale data, no bias); 16-layer KLD vs our decode path shows dense precision does not
+set the prefill gap. Q4E_NPU stays opt-in. Before N3/N4: settle in the next boot whether +0.0047 is systematic (Q4E_NPU_MASK=18 full run) or metric sensitivity;
+the prefill-vs-exact gap itself points at the int8 expert activations (C / N3 target).

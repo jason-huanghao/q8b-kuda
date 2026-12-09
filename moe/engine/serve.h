@@ -85,8 +85,9 @@ static void serve_gen(char*line){
     if(stop_requested()){ why="stop"; break; }
     if(pos+4>=MAXCTX){ why="length"; break; }
     if(!MTP_ON){ TOKS[pos+1]=cur; cur=step(pos+1,1,pos+1,0); CHECK(kuMemcpyDtoH(LIVE_H,bX,(size_t)HC*E*4)); pos++; EMIT(cur); continue; }
-    int d=mtp_step(cur,LIVE_H,pos+1,1); float pd=MTP_P; TOKS[pos+1]=cur; ndr++;
-    if(pd<PMIN){ cur=step(pos+1,1,pos+1,0); CHECK(kuMemcpyDtoH(LIVE_H,bX,(size_t)HC*E*4)); pos++; EMIT(cur); continue; }
+    int d=mtp_step(cur,LIVE_H,pos+1,1); float pd=MTP_P; TOKS[pos+1]=cur; ndr++; int lk=0;
+    if(LOOKUP){ int ml=0, L=lookup_draft(TOKS,pos+2,&ml); if(L>=0&&(pd<PMIN||(LK_OVR>0&&ml>=LK_OVR&&L!=d))){ lk=1; d=L; } }   /* prompt-lookup draft (q4e.c) */
+    if(pd<PMIN&&!lk){ cur=step(pos+1,1,pos+1,0); CHECK(kuMemcpyDtoH(LIVE_H,bX,(size_t)HC*E*4)); pos++; EMIT(cur); continue; }
     TOKS[pos+2]=d; int yv[2]; step2(pos+1,pos+1,yv); CHECK(kuMemcpyDtoH(h2,bX,(size_t)2*HC*E*4));
     if(yv[0]==d){ nac++; mtp_step(d,h2,pos+2,0); pos+=2; cur=yv[1]; memcpy(LIVE_H,h2+HC*E,(size_t)HC*E*4); EMIT(d); if(!why) EMIT(cur); }
     else { for(int L=0;L<NLAYERS;L++) if(LY[L].gdn) LY[L].cur^=1; pos+=1; cur=yv[0]; memcpy(LIVE_H,h2,(size_t)HC*E*4); EMIT(cur); } }

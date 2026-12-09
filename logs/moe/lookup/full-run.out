@@ -1,0 +1,31 @@
+owner=gpu since=21:24 until~=22:09 what=full-model prompt-lookup A/B
+npu: on, 4 HVX threads
+lm4: two-stage output layer on (error bound 1.50, greedy D 3.50 capacity 1024, sampling D 3.00 + 10.0 T capacity 4096), 4-bit head built in 6.94 s
+PROMPT 0 plain: 341 prompt tokens, prefill 74.61 tok/s, decode 14.46 tok/s (256 tokens)
+PROMPT 0 MTP pmin 0.50: decode 18.14 tok/s (x1.255 vs plain), drafts 129, verified 128, accepted 128 (99.2 % of drafts), ids IDENTICAL
+PROMPT 0 MTP pmin 0.50 +lookup: decode 18.16 tok/s (x1.256 vs plain), drafts 130, verified 130, accepted 127 (97.7 % of drafts), ids IDENTICAL
+PROMPT 1 plain: 365 prompt tokens, prefill 76.74 tok/s, decode 14.64 tok/s (256 tokens)
+PROMPT 1 MTP pmin 0.50: decode 18.34 tok/s (x1.253 vs plain), drafts 130, verified 127, accepted 126 (96.9 % of drafts), ids IDENTICAL
+PROMPT 1 MTP pmin 0.50 +lookup: decode 18.31 tok/s (x1.250 vs plain), drafts 129, verified 129, accepted 128 (99.2 % of drafts), ids IDENTICAL
+PROMPT 2 plain: 160 prompt tokens, prefill 65.92 tok/s, decode 14.52 tok/s (256 tokens)
+PROMPT 2 MTP pmin 0.50: decode 17.11 tok/s (x1.179 vs plain), drafts 140, verified 127, accepted 116 (82.9 % of drafts), ids IDENTICAL
+PROMPT 2 MTP pmin 0.50 +lookup: decode 17.59 tok/s (x1.212 vs plain), drafts 137, verified 131, accepted 119 (86.9 % of drafts), ids IDENTICAL
+PROMPT 3 plain: 53 prompt tokens, prefill 55.29 tok/s, decode 14.16 tok/s (256 tokens)
+PROMPT 3 MTP pmin 0.50: decode 16.07 tok/s (x1.134 vs plain), drafts 160, verified 113, accepted 96 (60.0 % of drafts), ids IDENTICAL
+PROMPT 3 MTP pmin 0.50 +lookup: decode 16.05 tok/s (x1.133 vs plain), drafts 160, verified 114, accepted 96 (60.0 % of drafts), ids IDENTICAL
+PROMPT 4 plain: 60 prompt tokens, prefill 54.50 tok/s, decode 14.19 tok/s (256 tokens)
+PROMPT 4 MTP pmin 0.50: decode 16.97 tok/s (x1.196 vs plain), drafts 143, verified 126, accepted 114 (79.7 % of drafts), ids IDENTICAL
+PROMPT 4 MTP pmin 0.50 +lookup: decode 17.13 tok/s (x1.207 vs plain), drafts 143, verified 126, accepted 114 (79.7 % of drafts), ids IDENTICAL
+PROMPT 5 plain: 37 prompt tokens, prefill 45.47 tok/s, decode 14.05 tok/s (256 tokens)
+PROMPT 5 MTP pmin 0.50: decode 15.75 tok/s (x1.121 vs plain), drafts 159, verified 118, accepted 98 (61.6 % of drafts), ids IDENTICAL
+PROMPT 5 MTP pmin 0.50 +lookup: decode 15.86 tok/s (x1.129 vs plain), drafts 159, verified 119, accepted 98 (61.6 % of drafts), ids IDENTICAL
+PROMPT 6 plain: 51 prompt tokens, prefill 52.27 tok/s, decode 14.16 tok/s (256 tokens)
+PROMPT 6 MTP pmin 0.50: decode 17.45 tok/s (x1.232 vs plain), drafts 136, verified 129, accepted 121 (89.0 % of drafts), ids IDENTICAL
+PROMPT 6 MTP pmin 0.50 +lookup: decode 17.31 tok/s (x1.222 vs plain), drafts 136, verified 131, accepted 121 (89.0 % of drafts), ids IDENTICAL
+PROMPTS TOTAL (7 prompts x 256 tokens): plain 14.31 tok/s | MTP pmin 0.50: 17.07 tok/s (x1.193), accepted 80.1 % of drafts | MTP pmin 0.50 +lookup: 17.15 tok/s (x1.199), accepted 80.8 % of drafts
+mem guard: lowest MemAvailable during run 2.93 GiB
+lm4: 5531 picks (0 sampled, 0 of them not provable; greedy not provable 0), candidates mean 1.6 max 17, fallbacks to the full head 0, 55.333 ms per pick (incl. sync + readback)
+npu: 1110 matmuls, wall 29.76 s (incl. GPU sync), DSP 5.21 s, 129 maps
+memguard: done rc=0, lowest MemAvailable 2.93 GiB
+gpu-run: rc=0, Unevictable 0.55 -> 6.19 GiB
+released

@@ -858,3 +858,18 @@ Q4E_DENSE6=1 against step 38 (logs/moe/quality/q4e-vs-exact-s38.log), same build
 Requantization 11.8 s at load, relative error energy 6.5e-4. Lowest MemAvailable 2.27 GiB (2.83); Unevictable after the run 0.64 -> 2.80 GiB.
 Verdict: the decode KLD doubles (0.008 -> 0.016, top-1 at the 95.16 % gate; the plan estimated 0.010) for +4.9 % with MTP, and prefill loses 13 %
 until the DSP gets a q6_0p dequantizer. Q4E_DENSE6 stays off by default; switching it on is the user's call.
+
+### Prompt-lookup drafts (2026-12-09, idea from the EwokOS llm LLM_SPEC; logs/moe/lookup/; unpinned clocks)
+Q4E_LOOKUP=1 (default off; also in serve mode): the longest earlier occurrence (>= 3 tokens, most recent on ties) of the last tokens proposes the next
+token. It replaces the MTP draft when the MTP confidence is below the 0.5 gate (instead of a plain step), or, with Q4E_LK_OVR=N (default 8), when a match
+of >= N tokens disagrees with the MTP draft. Same 2-token verify, so the output is plain decode; nothing is stored anywhere but the token array in RAM.
+Prompts (moe/tools/lookup_prompts.py): rename a function in a 40-line Python file, edit a JSON config, add a column to a table (all re-emit the input),
+a prose control; the full-model set adds the three short step-32 chat prompts. ids identical to plain decode in every run.
+| | plain | MTP | MTP + lookup |
+|---|---|---|---|
+| 16 layers, 4 prompts x 256 (smoke test: the cut model's text is not real) | 31.12 | 28.81 (23 % accepted) | 30.39 (46 %) |
+| full model, 7 prompts x 256 | 14.31 | 17.07 (80.1 %) | 17.15 (80.8 %) |
+| full model, Python edit / JSON edit | 14.46 / 14.64 | 18.14 / 18.34 (99.2 / 96.9 %) | 18.16 / 18.31 |
+Verdict: no gain on the full model (+0.5 %, noise): the MTP head already drafts copied text at 97-99 % acceptance, and lookup only helps where MTP
+is unsure, which on real text is rarely where a copy exists. Raising the gain would need several drafted tokens per verify (multi-step GDN rollback).
+Kept in the code, off by default. Full run: Unevictable 0.55 -> 6.19 GiB (the known leak).

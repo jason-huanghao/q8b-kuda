@@ -807,41 +807,52 @@ static void reset_state(void){ for(int L=0;L<NLAYERS;L++) if(LY[L].gdn){ CHECK(k
 /* decode after a prefill: cur = greedy token after the prompt (positions 0..nprompt-1), HPR = target residuals of the prompt (for the MTP catch-up).
  * Plain: one step per token.  MTP (draft 1, greedy): draft d with the MTP block at n+1 on (cur, h_n); verify [cur, d] at n+1, n+2; accept if the target's
  * token after cur is d (2 tokens, then the MTP catch-up cell n+2 on (d, h_{n+1})), else 1 token and the GDN state halves flip back.  Output = plain decode. */
-typedef struct { int n,pos; long ndr,nac,nver,ngate,hd[10],ha[10]; double td,tv,tc,tcu,tp; } GenStat;
+typedef struct { int n,pos; long ndr,nac,nver,ngate,hd[10],ha[10],lkg,lkga,lko,lkoa; double td,tv,tc,tcu,tp; } GenStat;
+/* Prompt-lookup drafts (Q4E_LOOKUP=1, idea from the EwokOS llm LLM_SPEC): the longest earlier occurrence of the last tokens (at least LK_NG, ties ->
+ * most recent) proposes the token that followed it.  It replaces the MTP draft (a) when the MTP confidence is below PMIN (instead of a plain step) or
+ * (b) when the match is at least LK_OVR tokens long and disagrees with the MTP draft.  The verify is the same 2-token step, so the output stays plain decode. */
+static int LOOKUP,LK_NG=3,LK_OVR=8;
+static int lookup_draft(const int*t,int n,int*mlen){   /* t[0..n-1] known, propose t[n]; returns -1 if no match of >= LK_NG */
+  int best=-1,bl=0; if(n<LK_NG+1) return -1;
+  for(int j=n-2;j>=LK_NG-1;j--){ if(t[j]!=t[n-1]) continue; int l=1; while(l<64&&j-l>=0&&t[j-l]==t[n-1-l]) l++; if(l>bl){ bl=l; best=t[j+1]; if(l>=64) break; } }
+  if(bl<LK_NG) return -1; *mlen=bl; return best; }
 static double gen_tokens(int cur,int nprompt,const float*HPR,int gen,int mtp,int*ids,GenStat*st){
   memset(st,0,sizeof *st); double tg=0; int pos=nprompt;
   if(mtp){ double c0=now(); if(getenv("Q4E_MTPCU_OLD")||NOBATCH) for(int q=0;q<nprompt;q++) mtp_step(TOKS[q],q?HPR+(size_t)(q-1)*HC*E:0,q,0); else mtp_catchup_b(0,nprompt,HPR,0); CHECK(kuCtxSynchronize()); st->tcu=now()-c0; printf("mtp catch-up over the prompt: %.3f s\n",st->tcu); }
   if(mtp&&gen){ int n=nprompt-1; static float*hp,*h2; if(!hp){ hp=malloc(HC*E*4); h2=malloc(2*HC*E*4); } memcpy(hp,HPR+(size_t)n*HC*E,HC*E*4); int g=0; double s0=now();
     while(g<gen&&n+3<MAXCTX){ double a=now(); int d=mtp_step(cur,hp,n+1,1); float pd=MTP_P; int bin=pd>=1.f?9:(int)(pd*10); st->ndr++; st->hd[bin]++; double b=now(); st->td+=b-a; TOKS[n+1]=cur;
-      if(pd<PMIN){ /* low draft confidence: one plain decode step instead of the 2-token verify (the draft's KV cell n+1 is already right) */
+      int lk=0; if(LOOKUP){ int ml=0, L=lookup_draft(TOKS,n+2,&ml);
+        if(L>=0&&pd<PMIN){ lk=1; d=L; st->lkg++; } else if(L>=0&&LK_OVR>0&&ml>=LK_OVR&&L!=d){ lk=2; d=L; st->lko++; } }
+      if(pd<PMIN&&!lk){ /* low draft confidence: one plain decode step instead of the 2-token verify (the draft's KV cell n+1 is already right) */
         int y=step(n+1,1,n+1,0); CHECK(kuMemcpyDtoH(hp,bX,(size_t)HC*E*4)); st->ngate++; st->tp+=now()-b; if(y==d) st->ha[bin]++;
         if(ids) ids[g]=y; printf("gen %d: id %d\n",g++,y); n+=1; cur=y; fflush(stdout); continue; }
       TOKS[n+2]=d; int yv[2]; step2(n+1,n+1,yv); CHECK(kuMemcpyDtoH(h2,bX,(size_t)2*HC*E*4)); double c=now(); st->tv+=c-b; st->nver++;
-      if(yv[0]==d){ st->nac++; st->ha[bin]++; if(ids) ids[g]=d; printf("gen %d: id %d\n",g++,d); if(g<gen){ if(ids) ids[g]=yv[1]; printf("gen %d: id %d\n",g++,yv[1]); } double c1=now(); mtp_step(d,h2,n+2,0); st->tc+=now()-c1; n+=2; cur=yv[1]; memcpy(hp,h2+HC*E,HC*E*4); }
+      if(yv[0]==d){ st->nac++; if(!lk) st->ha[bin]++; else if(lk==1) st->lkga++; else st->lkoa++; if(ids) ids[g]=d; printf("gen %d: id %d\n",g++,d); if(g<gen){ if(ids) ids[g]=yv[1]; printf("gen %d: id %d\n",g++,yv[1]); } double c1=now(); mtp_step(d,h2,n+2,0); st->tc+=now()-c1; n+=2; cur=yv[1]; memcpy(hp,h2+HC*E,HC*E*4); }
       else { if(ids) ids[g]=yv[0]; printf("gen %d: id %d\n",g++,yv[0]); for(int L=0;L<NLAYERS;L++) if(LY[L].gdn) LY[L].cur^=1; n+=1; cur=yv[0]; memcpy(hp,h2,HC*E*4); }
       fflush(stdout); }
     tg=now()-s0; st->n=g; st->pos=n+1;
     printf("mtp (pmin %.2f): %ld drafts, %ld verified, %ld accepted (%.1f %% of verified), %ld gated to a plain step; draft %.1f ms, verify %.1f ms, gated step %.1f ms\n",PMIN,st->ndr,st->nver,st->nac,st->nver?100.0*st->nac/st->nver:0,st->ngate,st->td/st->ndr*1e3,st->nver?st->tv/st->nver*1e3:0,st->ngate?st->tp/st->ngate*1e3:0);
+    if(LOOKUP) printf("lookup drafts (min match %d): %ld instead of a gated plain step, %ld accepted; %ld overriding the MTP draft (match >= %d), %ld accepted\n",LK_NG,st->lkg,st->lkga,st->lko,LK_OVR,st->lkoa);
     printf("mtp draft confidence bins (drafts / draft == target token):"); for(int i=0;i<10;i++) printf(" [%.1f) %ld/%ld",(i+1)/10.0,st->hd[i],st->ha[i]); printf("\n"); return tg; }
   for(int g=0;g<gen;g++){ TOKS[pos]=cur; double s=now(); cur=step(pos,1,pos,0); tg+=now()-s; if(ids) ids[g]=cur; printf("gen %d: id %d\n",g,cur); fflush(stdout); pos++; }
   st->n=gen; st->pos=pos; return tg; }
 /* --prompts FILE: one prompt per line (comma-separated ids).  Per prompt: batched prefill + plain decode of GEN tokens, then the same with MTP once per
  * draft-confidence threshold in env Q4E_PMIN_LIST (default "0" = always verify); ids compared with the plain run. */
 static void run_prompts(const char*path,int gen){
-  FILE*f=fopen(path,"r"); if(!f){ perror(path); exit(2); } static char line[65536]; int np=0; double pl[8]; int npl=0;
-  { const char*e=getenv("Q4E_PMIN_LIST"); char buf[256]; char dflt[32]; snprintf(dflt,sizeof dflt,"%g",PMIN); snprintf(buf,sizeof buf,"%s",e?e:dflt); for(char*t=strtok(buf,",");t&&npl<8;t=strtok(0,",")) pl[npl++]=atof(t); }
+  FILE*f=fopen(path,"r"); if(!f){ perror(path); exit(2); } static char line[65536]; int np=0; double pl[8]; int lkm[8]; int npl=0, lk0=LOOKUP;
+  { const char*e=getenv("Q4E_PMIN_LIST"); char buf[256]; char dflt[32]; snprintf(dflt,sizeof dflt,"%g",PMIN); snprintf(buf,sizeof buf,"%s",e?e:dflt); for(char*t=strtok(buf,",");t&&npl<8;t=strtok(0,",")){ lkm[npl]=strchr(t,'L')?1:LOOKUP; pl[npl++]=atof(t); } }   /* "0.5L" = that mode with prompt-lookup drafts */
   double sum[9]={0},tpl=1; long tdr[9]={0},tac[9]={0},tver[9]={0}; int*a=malloc(gen*4),*b=malloc(gen*4); float*H=0;
   while(fgets(line,sizeof line,f)){ int n=0; for(char*t=strtok(line,",[] \n");t;t=strtok(0,",[] \n")) TOKS[n++]=atoi(t); if(n<1) continue; if(n+gen+4>MAXCTX){ fprintf(stderr,"prompt of %d tokens + %d does not fit --ctx %d\n",n,gen,MAXCTX); exit(2); } static int p0[CTX_LIMIT+16]; memcpy(p0,TOKS,n*4); H=realloc(H,(size_t)(n+1)*HC*E*4);
-    for(int m=0;m<=npl;m++){ memcpy(TOKS,p0,n*4); reset_state(); int cur=-1; float*lg; double t0=now(); if(m) PMIN=pl[m-1];
+    for(int m=0;m<=npl;m++){ memcpy(TOKS,p0,n*4); reset_state(); int cur=-1; float*lg; double t0=now(); if(m){ PMIN=pl[m-1]; LOOKUP=lkm[m-1]; }
       for(int t=0;t<n;){ int B=n-t<BMAX?n-t:BMAX; int last=(t+B==n); cur=step_batch(t,B,last,&lg); CHECK(kuCtxSynchronize()); CHECK(kuMemcpyDtoH(H+(size_t)t*HC*E,bX,(size_t)B*HC*E*4)); t+=B; }
       double tp=now()-t0; GenStat st; double tm=gen_tokens(cur,n,H,gen,m>0,m?b:a,&st); sum[m]+=tm; tdr[m]+=st.ndr; tac[m]+=st.nac; tver[m]+=st.nver;
       int same=!m||(st.n==gen&&!memcmp(a,b,gen*4)); if(!m) tpl=tm;
       if(!m) printf("PROMPT %d plain: %d prompt tokens, prefill %.2f tok/s, decode %.2f tok/s (%d tokens)\n",np,n,n/tp,st.n/tm,st.n);
-      else printf("PROMPT %d MTP pmin %.2f: decode %.2f tok/s (x%.3f vs plain), drafts %ld, verified %ld, accepted %ld (%.1f %% of drafts), ids %s\n",np,PMIN,st.n/tm,tpl/tm,st.ndr,st.nver,st.nac,100.0*st.nac/(st.ndr?st.ndr:1),same?"IDENTICAL":"DIFFERENT");
+      else printf("PROMPT %d MTP pmin %.2f%s: decode %.2f tok/s (x%.3f vs plain), drafts %ld, verified %ld, accepted %ld (%.1f %% of drafts), ids %s\n",np,PMIN,LOOKUP?" +lookup":"",st.n/tm,tpl/tm,st.ndr,st.nver,st.nac,100.0*st.nac/(st.ndr?st.ndr:1),same?"IDENTICAL":"DIFFERENT");
       fflush(stdout); }
     np++; }
   printf("PROMPTS TOTAL (%d prompts x %d tokens): plain %.2f tok/s",np,gen,np*gen/sum[0]);
-  for(int m=1;m<=npl;m++) printf(" | MTP pmin %.2f: %.2f tok/s (x%.3f), accepted %.1f %% of drafts",pl[m-1],np*gen/sum[m],sum[0]/sum[m],100.0*tac[m]/(tdr[m]?tdr[m]:1)); printf("\n"); fclose(f); free(a); free(b); free(H); }
+  for(int m=1;m<=npl;m++) printf(" | MTP pmin %.2f%s: %.2f tok/s (x%.3f), accepted %.1f %% of drafts",pl[m-1],lkm[m-1]?" +lookup":"",np*gen/sum[m],sum[0]/sum[m],100.0*tac[m]/(tdr[m]?tdr[m]:1)); printf("\n"); LOOKUP=lk0; fclose(f); free(a); free(b); free(H); }
 static void run_kld(const char*path,int maxchunks){
   FILE*f=fopen(path,"rb"); if(!f){ perror(path); exit(2);} char mg[8]; int nctx,nvoc,nch; if(fread(mg,1,8,f)!=8||memcmp(mg,"_logits_",8)){ fprintf(stderr,"not a kld base file\n"); exit(2);}
   if(fread(&nctx,4,1,f)!=1||fread(&nvoc,4,1,f)!=1||fread(&nch,4,1,f)!=1) exit(2); if(nvoc!=248320||nctx>MAXCTX||nctx>4096){ fprintf(stderr,"kld: n_ctx %d n_vocab %d unsupported\n",nctx,nvoc); exit(2);}
@@ -924,6 +935,7 @@ int main(int argc,char**argv){
   bX=dalloc((size_t)BMAX*HC*E*4); bXN=dalloc((size_t)BMAX*HC*E*4); bLI=dalloc((size_t)BMAX*512*4); bMIX=dalloc((size_t)BMAX*E*4); bY=dalloc((size_t)BMAX*12400*4); bBO=dalloc((size_t)BMAX*E*4); bQ=dalloc((size_t)BMAX*4096*4); bATT=dalloc((size_t)BMAX*4096*4); dATTP=dalloc((size_t)64*2*8*260*4); dATTPB=dalloc((size_t)PFA_PMAX*16*260*4); bGATE=dalloc((size_t)BMAX*4096*4); bFIN=dalloc((size_t)BMAX*4096*4); bLG=dalloc((size_t)BMAX*272*4); bID=dalloc((size_t)BMAX*64); bW=dalloc((size_t)BMAX*64);
   bGU8=dalloc((size_t)BMAX*2*NUSED*FFE*4); bSGU=dalloc((size_t)BMAX*2*FFE*4); bHH=dalloc((size_t)BMAX*9*FFE*4); bY9=dalloc((size_t)BMAX*9*E*4); bFFN=dalloc((size_t)BMAX*E*4); dXQ=dalloc((size_t)BMAX*(8192/256*88)*4+256); bGT=dalloc((size_t)BMAX*8192*4); bLST=dalloc((size_t)(256+256*BMAX)*4); dXQ2=dalloc((size_t)BMAX*9*176*4+256); dPAD=dalloc(64); dIDXO=dalloc((size_t)BMAX*640*4); dIDXQ=dalloc((size_t)BMAX*512*4); dIDXS=dalloc((size_t)BMAX*8192*4); dPART=dalloc((248320/AM_PER+1)*16); dPART2=dalloc(2*(((248320/AM_PER+1)*16+255)&~255ul)); dLOG2=dalloc((size_t)2*248320*4); dITEMS=dalloc(256); dARG=dalloc(64); dLOG=dalloc(248320*4); dEMB=dalloc(2048*4); dKEY=dalloc(8192*4); dVAL=dalloc(2048*4); HOSTX=malloc((size_t)BMAX*HC*E*4); bind(0);
   { const TI*a[1]={tget("output.weight")}; w_lm=up_q8(a,1); }
+  if(getenv("Q4E_LOOKUP")) LOOKUP=atoi(getenv("Q4E_LOOKUP")); if(getenv("Q4E_LK_NG")) LK_NG=atoi(getenv("Q4E_LK_NG")); if(getenv("Q4E_LK_OVR")) LK_OVR=atoi(getenv("Q4E_LK_OVR")); if(LK_NG<1) LK_NG=1;
   { const char*e=getenv("Q4E_DENSE6"); DENSE6=e&&strcmp(e,"0"); if(DENSE6) printf("dense6: GDN in-projection, QSA qkv and out-projections requantized to 6 bits (q6_0p) at load\n"); }
   { const char*e=getenv("Q4E_LM4"); LM4_ON=!e||strcmp(e,"0"); if((e=getenv("Q4E_LM4_D"))) LM4_D=atof(e); if((e=getenv("Q4E_LM4_E"))) LM4_E=atof(e); if((e=getenv("Q4E_LM4_DS"))) LM4_DS=atof(e); LM4_CHK=getenv("Q4E_LM4_CHECK")!=0;
     if((e=getenv("Q4E_LM4_CAP"))) LM4_CAP=atoi(e); if((e=getenv("Q4E_LM4_CAPS"))) LM4_CAPS=atoi(e); if(LM4_CAP<16) LM4_CAP=16; if(LM4_CAPS<16) LM4_CAPS=16; if(LM4_CAPS>16384) LM4_CAPS=16384;

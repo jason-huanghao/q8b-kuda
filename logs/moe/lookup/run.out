@@ -1,0 +1,42 @@
+owner=gpu since=21:17 until~=21:47 what=prompt-lookup drafts, 16 layers
+off rc=0
+ovr8 rc=0
+ovr0 rc=0
+ovr4 rc=0
+released
+== logs/moe/lookup/l16-lk-ovr0.log
+lookup drafts (min match 3): 49 instead of a gated plain step, 49 accepted; 0 overriding the MTP draft (match >= 0), 0 accepted
+PROMPT 0 MTP pmin 0.50: decode 36.09 tok/s , drafts 134, verified 124, accepted 122 (91.0 % of drafts), ids IDENTICAL
+lookup drafts (min match 3): 59 instead of a gated plain step, 26 accepted; 0 overriding the MTP draft (match >= 0), 0 accepted
+PROMPT 1 MTP pmin 0.50: decode 28.02 tok/s (x0.890 vs plain), drafts 201, verified 101, accepted 55 (27.4 % of drafts), ids IDENTICAL
+lookup drafts (min match 3): 49 instead of a gated plain step, 37 accepted; 0 overriding the MTP draft (match >= 0), 0 accepted
+PROMPT 2 MTP pmin 0.50: decode 29.43 tok/s (x0.937 vs plain), drafts 183, verified 107, accepted 73 (39.9 % of drafts), ids IDENTICAL
+lookup drafts (min match 3): 76 instead of a gated plain step, 51 accepted; 0 overriding the MTP draft (match >= 0), 0 accepted
+PROMPT 3 MTP pmin 0.50: decode 29.20 tok/s (x0.941 vs plain), drafts 185, verified 108, accepted 71 (38.4 % of drafts), ids IDENTICAL
+PROMPTS TOTAL (4 prompts x 256 tokens): plain 31.39 tok/s | MTP pmin 0.50: 30.39 tok/s (x0.968), accepted 45.7 % of drafts
+== logs/moe/lookup/l16-lk-ovr4.log
+lookup drafts (min match 3): 49 instead of a gated plain step, 49 accepted; 0 overriding the MTP draft (match >= 4), 0 accepted
+PROMPT 0 MTP pmin 0.50: decode 35.43 tok/s , drafts 134, verified 124, accepted 122 (91.0 % of drafts), ids IDENTICAL
+lookup drafts (min match 3): 55 instead of a gated plain step, 21 accepted; 2 overriding the MTP draft (match >= 4), 0 accepted
+PROMPT 1 MTP pmin 0.50: decode 26.98 tok/s (x0.870 vs plain), drafts 203, verified 103, accepted 54 (26.6 % of drafts), ids IDENTICAL
+lookup drafts (min match 3): 54 instead of a gated plain step, 38 accepted; 5 overriding the MTP draft (match >= 4), 0 accepted
+PROMPT 2 MTP pmin 0.50: decode 28.83 tok/s (x0.923 vs plain), drafts 188, verified 112, accepted 68 (36.2 % of drafts), ids IDENTICAL
+lookup drafts (min match 3): 76 instead of a gated plain step, 51 accepted; 1 overriding the MTP draft (match >= 4), 1 accepted
+PROMPT 3 MTP pmin 0.50: decode 29.05 tok/s (x0.932 vs plain), drafts 184, verified 107, accepted 72 (39.1 % of drafts), ids IDENTICAL
+PROMPTS TOTAL (4 prompts x 256 tokens): plain 31.25 tok/s | MTP pmin 0.50: 29.76 tok/s (x0.952), accepted 44.6 % of drafts
+== logs/moe/lookup/l16-lk-ovr8.log
+lookup drafts (min match 3): 49 instead of a gated plain step, 49 accepted; 0 overriding the MTP draft (match >= 8), 0 accepted
+PROMPT 0 MTP pmin 0.50: decode 35.98 tok/s , drafts 134, verified 124, accepted 122 (91.0 % of drafts), ids IDENTICAL
+lookup drafts (min match 3): 54 instead of a gated plain step, 21 accepted; 1 overriding the MTP draft (match >= 8), 0 accepted
+PROMPT 1 MTP pmin 0.50: decode 27.36 tok/s (x0.869 vs plain), drafts 202, verified 102, accepted 55 (27.2 % of drafts), ids IDENTICAL
+lookup drafts (min match 3): 52 instead of a gated plain step, 38 accepted; 3 overriding the MTP draft (match >= 8), 0 accepted
+PROMPT 2 MTP pmin 0.50: decode 28.54 tok/s (x0.918 vs plain), drafts 186, verified 110, accepted 70 (37.6 % of drafts), ids IDENTICAL
+lookup drafts (min match 3): 76 instead of a gated plain step, 51 accepted; 0 overriding the MTP draft (match >= 8), 0 accepted
+PROMPT 3 MTP pmin 0.50: decode 29.37 tok/s (x0.937 vs plain), drafts 185, verified 108, accepted 71 (38.4 % of drafts), ids IDENTICAL
+PROMPTS TOTAL (4 prompts x 256 tokens): plain 31.40 tok/s | MTP pmin 0.50: 29.98 tok/s (x0.955), accepted 45.0 % of drafts
+== logs/moe/lookup/l16-off.log
+PROMPT 0 MTP pmin 0.50: decode 33.07 tok/s , drafts 170, verified 88, accepted 86 (50.6 % of drafts), ids IDENTICAL
+PROMPT 1 MTP pmin 0.50: decode 28.03 tok/s (x0.911 vs plain), drafts 220, verified 52, accepted 37 (16.8 % of drafts), ids IDENTICAL
+PROMPT 2 MTP pmin 0.50: decode 27.62 tok/s (x0.890 vs plain), drafts 213, verified 67, accepted 44 (20.7 % of drafts), ids IDENTICAL
+PROMPT 3 MTP pmin 0.50: decode 27.23 tok/s (x0.883 vs plain), drafts 231, verified 38, accepted 25 (10.8 % of drafts), ids IDENTICAL
+PROMPTS TOTAL (4 prompts x 256 tokens): plain 31.12 tok/s | MTP pmin 0.50: 28.81 tok/s (x0.926), accepted 23.0 % of drafts

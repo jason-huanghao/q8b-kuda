@@ -1,0 +1,13 @@
+memguard: start, MemAvailable 26.93 GiB, floor 2.0 GiB
+mem guard: MemAvailable 26.92 GiB, need 11.15 + margin 3.00 GiB, floor 1.50 GiB
+npu: on, 4 HVX threads
+lm4: two-stage output layer on (error bound 1.50, greedy D 3.50 capacity 1024, sampling D 3.00 + 10.0 T capacity 4096), 4-bit head built in 6.84 s
+loaded layer 7, device 5.42 GiB, 12.3 s
+loaded layer 15, device 9.46 GiB, 16.6 s
+draft vocabulary moe/engine/draft-vocab.bin: 86240 of 248320 tokens, draft lm_head 179 MiB
+loaded MTP block (blk.40), device 10.49 GiB
+streamed expert layers: 0 of 16; device bytes 10.49 GiB; load 17.3 s
+lm4: 188 picks (121 sampled, 11 of them not provable; greedy not provable 1), candidates mean 2274.0 max 4091, fallbacks to the full head 12, 28.198 ms per pick (incl. sync + readback)
+npu: 51 matmuls, wall 1.36 s (incl. GPU sync), DSP 0.27 s, 57 maps
+memguard: done rc=0, lowest MemAvailable 15.66 GiB
+gpu-run: rc=0, Unevictable 0.54 -> 0.54 GiB

@@ -1,0 +1,148 @@
+memguard: start, MemAvailable 26.78 GiB, floor 2.0 GiB
+mem guard: MemAvailable 26.78 GiB, need 11.15 + margin 3.00 GiB, floor 1.50 GiB
+npu: on, 4 HVX threads
+lm4: two-stage output layer on (D 6.00, capacity 4096), 4-bit head built in 2.63 s
+loaded layer 7, device 5.42 GiB, 8.0 s
+loaded layer 15, device 9.46 GiB, 12.2 s
+draft vocabulary moe/engine/draft-vocab.bin: 86240 of 248320 tokens, draft lm_head 179 MiB
+loaded MTP block (blk.40), device 10.49 GiB
+streamed expert layers: 0 of 16; device bytes 10.49 GiB; load 12.9 s
+gen 0: id 27545
+gen 1: id 5000
+gen 2: id 220
+gen 3: id 16
+gen 4: id 45
+gen 5: id 248044
+gen 6: id 77
+gen 7: id 6176
+gen 8: id 2492
+gen 9: id 92679
+gen 10: id 92679
+gen 11: id 98020
+gen 12: id 98020
+gen 13: id 2107
+gen 14: id 2107
+gen 15: id 2107
+gen 16: id 2126
+gen 17: id 9649
+gen 18: id 12381
+gen 19: id 62
+gen 20: id 17
+gen 21: id 16
+gen 22: id 42
+gen 23: id 17
+gen 24: id 42
+gen 25: id 42
+gen 26: id 220
+gen 27: id 16487
+gen 28: id 887
+gen 29: id 901
+gen 30: id 220
+gen 31: id 110248
+gen 32: id 110248
+gen 33: id 45
+gen 34: id 42
+gen 35: id 16
+gen 36: id 17
+gen 37: id 42
+gen 38: id 220
+gen 39: id 220
+gen 40: id 17
+gen 41: id 220
+gen 42: id 220
+gen 43: id 220
+gen 44: id 42
+gen 45: id 220
+gen 46: id 220
+gen 47: id 44
+gen 48: id 17
+gen 49: id 16
+gen 50: id 17
+gen 51: id 220
+gen 52: id 220
+gen 53: id 220
+gen 54: id 220
+gen 55: id 220
+gen 56: id 220
+gen 57: id 220
+gen 58: id 220
+gen 59: id 220
+gen 60: id 220
+gen 61: id 220
+gen 62: id 220
+gen 63: id 220
+PROMPT 0 plain: 3000 prompt tokens, prefill 189.97 tok/s, decode 21.98 tok/s (64 tokens)
+mtp catch-up over the prompt: 2.766 s
+gen 0: id 27545
+gen 1: id 5000
+gen 2: id 220
+gen 3: id 16
+gen 4: id 45
+gen 5: id 248044
+gen 6: id 77
+gen 7: id 6176
+gen 8: id 2492
+gen 9: id 92679
+gen 10: id 92679
+gen 11: id 98020
+gen 12: id 98020
+gen 13: id 2107
+gen 14: id 2107
+gen 15: id 2107
+gen 16: id 2126
+gen 17: id 9649
+gen 18: id 12381
+gen 19: id 62
+gen 20: id 17
+gen 21: id 16
+gen 22: id 42
+gen 23: id 17
+gen 24: id 42
+gen 25: id 42
+gen 26: id 220
+gen 27: id 16487
+gen 28: id 887
+gen 29: id 901
+gen 30: id 220
+gen 31: id 110248
+gen 32: id 110248
+gen 33: id 45
+gen 34: id 42
+gen 35: id 16
+gen 36: id 17
+gen 37: id 42
+gen 38: id 220
+gen 39: id 220
+gen 40: id 17
+gen 41: id 220
+gen 42: id 220
+gen 43: id 220
+gen 44: id 42
+gen 45: id 220
+gen 46: id 220
+gen 47: id 44
+gen 48: id 17
+gen 49: id 16
+gen 50: id 17
+gen 51: id 220
+gen 52: id 220
+gen 53: id 220
+gen 54: id 220
+gen 55: id 220
+gen 56: id 220
+gen 57: id 220
+gen 58: id 220
+gen 59: id 220
+gen 60: id 220
+gen 61: id 220
+gen 62: id 220
+gen 63: id 220
+mtp (pmin 0.50): 63 drafts, 7 verified, 1 accepted (14.3 % of verified), 56 gated to a plain step; draft 6.4 ms, verify 71.2 ms, gated step 43.9 ms
+mtp draft confidence bins (drafts / draft == target token): [0.1) 14/1 [0.2) 20/7 [0.3) 11/4 [0.4) 4/1 [0.5) 7/2 [0.6) 2/0 [0.7) 2/0 [0.8) 1/1 [0.9) 2/0 [1.0) 0/0
+PROMPT 0 MTP pmin 0.50: decode 19.02 tok/s (x0.865 vs plain), drafts 63, verified 7, accepted 1 (1.6 % of drafts), ids IDENTICAL
+PROMPTS TOTAL (1 prompts x 64 tokens): plain 21.98 tok/s | MTP pmin 0.50: 19.02 tok/s (x0.865), accepted 1.6 % of drafts
+mem guard: lowest MemAvailable during run 15.57 GiB
+lm4: 134 picks, candidates mean 133479.9 max 248320, fallbacks 123, 42.845 ms per pick (incl. sync + readback); check: misses 0, max |approx - exact| 0.7115, max gap of the exact argmax below the approximate max 0.0000 (D 6.00), rescored values not bit-identical 0
+npu: 612 matmuls, wall 26.31 s (incl. GPU sync), DSP 3.59 s, 57 maps
+memguard: done rc=0, lowest MemAvailable 15.57 GiB
+gpu-run: rc=0, Unevictable 0.54 -> 0.54 GiB

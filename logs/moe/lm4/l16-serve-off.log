@@ -1,0 +1,11 @@
+memguard: start, MemAvailable 26.70 GiB, floor 2.0 GiB
+mem guard: MemAvailable 26.70 GiB, need 11.15 + margin 3.00 GiB, floor 1.50 GiB
+npu: on, 4 HVX threads
+loaded layer 7, device 5.15 GiB, 5.2 s
+loaded layer 15, device 9.19 GiB, 9.6 s
+draft vocabulary moe/engine/draft-vocab.bin: 86240 of 248320 tokens, draft lm_head 179 MiB
+loaded MTP block (blk.40), device 10.23 GiB
+streamed expert layers: 0 of 16; device bytes 10.23 GiB; load 10.3 s
+npu: 51 matmuls, wall 1.37 s (incl. GPU sync), DSP 0.27 s, 57 maps
+memguard: done rc=0, lowest MemAvailable 16.16 GiB
+gpu-run: rc=0, Unevictable 0.55 -> 0.54 GiB

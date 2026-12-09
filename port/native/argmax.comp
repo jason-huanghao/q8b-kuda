@@ -5,6 +5,7 @@
 //   p5 = 0 (partials): P0 = float x[n] (read), P1 = uvec4 part[G] (write: float bits of the max, its index, float bits of sum exp(x - max), 0);
 //                      p4 = n, p6 = elements per workgroup.  Launch G = ceil(n / p6) workgroups of 64 threads.
 //   p5 = 1 (final):    P1 = uvec4 part[p4] (read), P2 = int out[2] (write: index, float bits of its probability).  Launch ONE workgroup of 64 threads.
+// Final pass with p7 != 0 also zeroes the 272-byte header at P3 (count, threshold and histogram of lm_select.comp, step 38).
 // One workgroup = one subgroup (Turnip A690: 64..128), so reductions are subgroup ops, no shared memory. NaN logits are not handled.
 #extension GL_EXT_buffer_reference : require
 #extension GL_EXT_buffer_reference2 : require
@@ -44,6 +45,7 @@ void main() {
     }
     float s = subgroupAdd(se);
     uint idx = subgroupMin((bi != 0xFFFFFFFFu && bv == m) ? bi : 0xFFFFFFFFu);
+    if (pc.p5 != 0 && pc.p7 != 0 && t < 17u) pc.P3.u[t] = vec4(0.0);   // p7: zero the 272-byte header of the lm_select list at P3 (step 38)
     if (subgroupElect()) {
         if (pc.p5 == 0) pc.P1.part[gl_WorkGroupID.x] = uvec4(floatBitsToUint(m), idx, floatBitsToUint(s), 0u);
         else { pc.P2.o[0] = int(idx); pc.P2.o[1] = floatBitsToInt(1.0 / s); }

@@ -75,8 +75,8 @@ static void serve_gen(char*line){
   if(from<n-1&&!run_span(from,n-1,n,HPR)) goto stopped_early;
   if(n>1&&SNAP[1].n!=n-1) snap_take(&SNAP[1],n-1,LIVE_H);
   /* the last prompt token takes the decode path and yields the first generated token */
-  float*lg=0; if(MTP_ON) mtp_step(TOKS[n-1],n>1?LIVE_H:0,n-1,0);
-  int cur=step(n-1,1,n-1,&lg); cur=sample(lg); CHECK(kuMemcpyDtoH(LIVE_H,bX,(size_t)HC*E*4)); LIVE_N=n;
+  if(MTP_ON) mtp_step(TOKS[n-1],n>1?LIVE_H:0,n-1,0);
+  int cur=step(n-1,1,n-1,0); CHECK(kuMemcpyDtoH(LIVE_H,bX,(size_t)HC*E*4)); LIVE_N=n;
   double tp=now()-t0,s0=now(); long ng=0,ndr=0,nac=0; const char*why=0; int pos=n-1;   /* pos = last position in the state */
 #define EMIT(id) do{ int id_=(id); if(is_eos(id_)) why="eos"; else { REPLY("T %d\n",id_); if(++ng>=max_new) why="length"; } }while(0)
   EMIT(cur);
@@ -84,9 +84,9 @@ static void serve_gen(char*line){
   while(!why){
     if(stop_requested()){ why="stop"; break; }
     if(pos+4>=MAXCTX){ why="length"; break; }
-    if(!MTP_ON){ TOKS[pos+1]=cur; step(pos+1,1,pos+1,&lg); cur=sample(lg); CHECK(kuMemcpyDtoH(LIVE_H,bX,(size_t)HC*E*4)); pos++; EMIT(cur); continue; }
+    if(!MTP_ON){ TOKS[pos+1]=cur; cur=step(pos+1,1,pos+1,0); CHECK(kuMemcpyDtoH(LIVE_H,bX,(size_t)HC*E*4)); pos++; EMIT(cur); continue; }
     int d=mtp_step(cur,LIVE_H,pos+1,1); float pd=MTP_P; TOKS[pos+1]=cur; ndr++;
-    if(pd<PMIN){ step(pos+1,1,pos+1,&lg); cur=sample(lg); CHECK(kuMemcpyDtoH(LIVE_H,bX,(size_t)HC*E*4)); pos++; EMIT(cur); continue; }
+    if(pd<PMIN){ cur=step(pos+1,1,pos+1,0); CHECK(kuMemcpyDtoH(LIVE_H,bX,(size_t)HC*E*4)); pos++; EMIT(cur); continue; }
     TOKS[pos+2]=d; int yv[2]; step2(pos+1,pos+1,yv); CHECK(kuMemcpyDtoH(h2,bX,(size_t)2*HC*E*4));
     if(yv[0]==d){ nac++; mtp_step(d,h2,pos+2,0); pos+=2; cur=yv[1]; memcpy(LIVE_H,h2+HC*E,(size_t)HC*E*4); EMIT(d); if(!why) EMIT(cur); }
     else { for(int L=0;L<NLAYERS;L++) if(LY[L].gdn) LY[L].cur^=1; pos+=1; cur=yv[0]; memcpy(LIVE_H,h2,(size_t)HC*E*4); EMIT(cur); } }

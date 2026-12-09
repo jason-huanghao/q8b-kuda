@@ -3,8 +3,8 @@ Chronology of measurements stays in LOG.md / RESULTS.md; this file only carries 
 
 ## Current state (overwrite before each reboot)
 - Session: local_4abb8be5-4a27-4e08-b345-4c77c1bfa620 ("KUDA/Vulkan 模型验证与优化").
-- Step in progress: none, no reboot pending. NPU-default committed. Next: remaining moe/PLAN.md items (user: "continue to optimize").
-- This boot: no full 40-layer run yet. Clocks not pinned (user sudo).
+- Step 38 (two-stage output layer) committed. This boot: one full run done (Unevictable 1.42 GiB) -> no more full runs; 16-layer work only.
+- Next: P (decode polish) from a 16-layer decode profile; serve sampling check on the full model in the next boot.
 
 ## History
 - 2026-12-09 17:26: auto-resume set up.
@@ -17,3 +17,4 @@ Chronology of measurements stays in LOG.md / RESULTS.md; this file only carries 
 - 2026-12-09 19:25 UTC: reboot #4 (leak guard: Unevictable 4.04 GiB) to test the NPU-default build; task `resume-npu-default` messages local_4abb8be5-....
 - 2026-12-09 19:28 UTC: task resume-npu-default fired, message queued (will run when session is free) for local_4abb8be5-... (message_id 037e7d68-a7cb-4d92-b588-1f2bc3c0e492)
 - 2026-12-09 19:35 UTC: NPU-default 16-layer test passed (default 184.03 tok/s with npu on, Q4E_NPU=0 169.59); committed.
+- 2026-12-09 20:35 UTC: step 38 full run: ids identical to N2, KLD identical, decode 13.72 / MTP 15.96 tok/s; committed.

@@ -511,15 +511,98 @@ static int kld_want(int pos){ return KLD_ON&&pos>=KLD_FIRST&&pos<=KLD_LAST; }
 
 static void embed(int tok,float*out){ deq_q8_row(tdata(TEMB)+(size_t)tok*(E/32*34),E,out); }
 static double HT[6];   /* host timing per decode step: PLE sync wait, PLE host work + copies, final sync wait, logits readback, argmax, steps */
+static struct { float temp,topp; int topk; uint64_t rng; } SMP;   /* serve-mode sampling settings (sample() below) */
+#define SMP_KMAX 4096
+static int sample(const float*l);
+/* ---------------- step 38: two-stage output layer (greedy and sampled decode, MTP verify) ----------------
+ * A 4-bit copy of output.weight (q4_0p: blocks of 32 with a least-squares fp16 scale, built at load from the Q8_0 rows; 286 MB next to the 540 MB
+ * exact head) gives approximate logits a[]; argmax.comp finds A = max a; lm_select.comp keeps the widest margin d <= D whose rows fit the capacity
+ * (histogram, no host round trip) and lists every row with a[i] > A - d; q8_0p_gemv_idx.comp computes the listed rows exactly with q8_0p_gemv's
+ * arithmetic (bit-identical).  With E = an error bound on |a - exact| (Q4E_LM4_E, default 1.5; measured max 0.82 on 16 layers), every row off the
+ * list has exact < lim = A - d + E.  Greedy: the best listed row is the exact argmax if its value is above lim (else exact full head).
+ * Sampling (serve mode, temperature T > 0, D = 2 E + 10 T): lm4_sample() reproduces sample() over the list when it can show the full logits
+ * give the same top-k order and top-p cut; else exact full head + sample().  Q4E_LM4=0: exact full head only.  KLD positions always use the exact head.
+ * Q4E_LM4_CHECK=1: also runs the exact head per pick and counts misses, the largest |a - exact|, and rescored values that are not bit-identical. */
+static CUfunction F_q4h,F_q4h2,F_q8i,F_lsel; static CUdeviceptr w_lm4,dLST,dLOGX; static int LM4_ON,LM4_CAP=1024,LM4_CAPS=4096,LM4_CHK; static float LM4_E=1.5f,LM4_D=0,LM4_DS=10;
+static long LM4_N,LM4_FB,LM4_MISS,LM4_NC,LM4_NOTBIT,LM4_SN,LM4_SFB,LM4_GNP; static double LM4_EMAX,LM4_GAPMAX,LM4_T; static int LM4_NCMAX;
+#define LM4_LSTB ((size_t)272+8*(size_t)LM4_CAPS)   /* per vector: 272-byte header (count, threshold, bins, histogram: lm_select.comp), ids, exact values */
+static uint16_t f2h_rn(float f){ __fp16 h=(__fp16)f; uint16_t u; memcpy(&u,&h,2); return u; }
+/* one block of 32 weights -> fp16 scale + 16 bytes of nibbles; least-squares scale over a small search (ggml make_qx_quants style) */
+static void lm4_block(const float*w,uint8_t*dh_out,uint8_t*o){
+  float amax=0,mx=0; for(int j=0;j<32;j++) if(fabsf(w[j])>amax){ amax=fabsf(w[j]); mx=w[j]; }
+  float bestd=0; double best=1e300; if(amax>0) for(int is=-8;is<=8;is++){ float iscale=-(8.0f+0.125f*is)/mx; double sw=0,sq=0;
+      int q[32]; for(int j=0;j<32;j++){ int qq=(int)lrintf(w[j]*iscale); q[j]=qq<-8?-8:qq>7?7:qq; sw+=(double)w[j]*q[j]; sq+=(double)q[j]*q[j]; }
+      if(sq<=0) continue; float d=h2f(f2h_rn((float)(sw/sq))); if(d==0) continue; double e=0; for(int j=0;j<32;j++){ int qq=(int)lrintf(w[j]/d); qq=qq<-8?-8:qq>7?7:qq; double r=w[j]-d*qq; e+=r*r; }
+      if(e<best){ best=e; bestd=d; } }
+  uint16_t dh=f2h_rn(bestd); memcpy(dh_out,&dh,2); float d=h2f(dh),id=d!=0?1.0f/d:0; memset(o,0,16);
+  for(int j=0;j<32;j++){ int qq=(int)lrintf(w[j]*id); if(qq<-8) qq=-8; if(qq>7) qq=7; o[(j/8)*4+(j%8)/2]|=(uint8_t)((qq+8)<<(4*(j%2))); } }
+static const TI*LM4_T8; static uint8_t*LM4_BUF; static int LM4_R0,LM4_NR;
+static void*lm4_worker(void*a){ long k=(long)a; const int K=E,nu=K/256,RB8=K/32*34,RB4=nu*144;
+  for(int r=(int)k;r<LM4_NR;r+=8){ const uint8_t*src=tdata(LM4_T8)+(size_t)(LM4_R0+r)*RB8; uint8_t*dst=LM4_BUF+(size_t)r*RB4;
+    for(int u=0;u<nu;u++) for(int b=0;b<8;b++){ const uint8_t*q=src+(u*8+b)*34; uint16_t h; memcpy(&h,q,2); float d8=h2f(h),w[32]; for(int j=0;j<32;j++) w[j]=d8*(int8_t)q[2+j];
+      lm4_block(w,dst+u*144+2*b,dst+u*144+16+16*b); } }
+  return 0; }
+static void lm4_build(const TI*t){   /* Q8_0 rows (GGML layout) -> q4_0p units (gen_q4_0p.py): 8 fp16 scales, then 8 blocks of 16 bytes; 8 host threads */
+  const int K=E,nu=K/256,RB4=nu*144,CR=8192; size_t rows=248320; w_lm4=dalloc(rows*RB4); LM4_BUF=malloc((size_t)RB4*CR); LM4_T8=t;
+  for(size_t r0=0;r0<rows;r0+=CR){ LM4_R0=(int)r0; LM4_NR=rows-r0<CR?(int)(rows-r0):CR; pthread_t th[8]; for(long k=0;k<8;k++) pthread_create(&th[k],0,lm4_worker,(void*)k); for(int k=0;k<8;k++) pthread_join(th[k],0);
+    CHECK(kuMemcpyHtoD(w_lm4+r0*RB4,LM4_BUF,(size_t)RB4*LM4_NR)); }
+  free(LM4_BUF); }
+static void gemv_q8(CUdeviceptr w,CUdeviceptr x,CUdeviceptr y,int rows,int K);
+static void argmax_n(CUdeviceptr lg,CUdeviceptr part,CUdeviceptr arg,int n);
+static int cmp_vi(const void*a,const void*b){ const float*x=a,*y=b; if(x[0]!=y[0]) return x[0]<y[0]?1:-1; int i,j; memcpy(&i,&x[1],4); memcpy(&j,&y[1],4); return i-j; }
+/* sample() over the rescored candidates (ids id[], exact values v[], c of them; every other row's exact logit is <= lim).  Returns -1 (RNG untouched)
+ * when the full logits could give a different top-k set or top-p cut. */
+static int lm4_sample(const int*id,const float*v,int c,float lim){
+  int k=SMP.topk>0&&SMP.topk<SMP_KMAX?SMP.topk:SMP_KMAX; static float (*h)[2]; static double*p; if(!h){ h=malloc(sizeof(float)*2*16384); p=malloc(sizeof(double)*16384); }
+  int nh=0; for(int i=0;i<c;i++) if(v[i]>lim){ h[nh][0]=v[i]; memcpy(&h[nh][1],&id[i],4); nh++; }
+  if(!nh) return -1; qsort(h,nh,sizeof h[0],cmp_vi); int n=nh<k?nh:k,unknown=nh<k?k-nh:0;
+  double sum=0; for(int i=0;i<n;i++){ p[i]=exp((double)(h[i][0]-h[0][0])/SMP.temp); sum+=p[i]; }
+  if(SMP.topp>0&&SMP.topp<1){ double up=sum+unknown*exp((double)(lim-h[0][0])/SMP.temp),acc=0,acc2=0; int m=0,m2=0;
+    while(m<n){ acc+=p[m++]; if(acc>=SMP.topp*sum) break; }
+    while(m2<n){ acc2+=p[m2++]; if(acc2>=SMP.topp*up) break; }
+    if(acc2<SMP.topp*up||m2!=m) return -1; n=m; sum=acc; }
+  else if(unknown) return -1;
+  SMP.rng^=SMP.rng>>12; SMP.rng^=SMP.rng<<25; SMP.rng^=SMP.rng>>27; double u=(double)((SMP.rng*0x2545F4914F6CDD1Dull)>>11)/9007199254740992.0*sum;
+  int i=0; while(i<n-1&&u>=p[i]){ u-=p[i]; i++; } int r; memcpy(&r,&h[i][1],4); return r; }
+/* nv = 1 or 2 vectors at x (stride E floats); lg = scratch logits (nv x 248320), part / ps = argmax partials and their stride per vector,
+ * arg = 8 bytes per vector.  out[v] = greedy token of vector v, or the sampled one when SMP.temp > 0. */
+static void lm4_pick(int nv,CUdeviceptr x,CUdeviceptr lg,CUdeviceptr part,size_t ps,CUdeviceptr arg,int*out){
+  int smp=SMP.temp>0,n=248320,K=E,z=0,one=1,per=AM_PER,G=(n+AM_PER-1)/AM_PER,cap=smp?LM4_CAPS:LM4_CAP,SG=256; float zf=0,D=smp?2*LM4_E+LM4_DS*SMP.temp:LM4_D>0?LM4_D:2*LM4_E;
+  CUdeviceptr nul=dPAD; double t0=now();
+  LAUNCH(nv==2?F_q4h2:F_q4h,1,128,&w_lm4,&x,&lg,&n,&K);
+  for(int b=0;b<nv;b++){ CUdeviceptr lb=lg+(size_t)b*n*4,pb=part+b*ps,ab=arg+b*8,sb=dLST+b*LM4_LSTB,xb=x+(size_t)b*K*4,yb=sb+272+4*(size_t)cap;
+    LAUNCH(F_argmax,G,64,&lb,&pb,&ab,&nul,&n,&z,&per,&z,&z,&zf); LAUNCH(F_argmax,1,64,&lb,&pb,&ab,&sb,&G,&one,&per,&one,&z,&zf);
+    int m1=1,m2=2; LAUNCH(F_lsel,SG,64,&lb,&ab,&sb,&nul,&n,&cap,&z,&z,&z,&D); LAUNCH(F_lsel,1,64,&lb,&ab,&sb,&nul,&n,&cap,&m1,&z,&z,&D); LAUNCH(F_lsel,SG,64,&lb,&ab,&sb,&nul,&n,&cap,&m2,&z,&z,&D);
+    LAUNCH(F_q8i,cap,64,&w_lm,&xb,&yb,&sb,&cap,&K,&z,&z,&z,&zf); }
+  CHECK(kuCtxSynchronize()); static uint8_t*h; if(!h) h=malloc(2*LM4_LSTB); for(int b=0;b<nv;b++) CHECK(kuMemcpyDtoH(h+b*LM4_LSTB,dLST+b*LM4_LSTB,272+8*(size_t)cap));
+  for(int b=0;b<nv;b++){ const uint8_t*hb=h+b*LM4_LSTB; uint32_t c; float th; memcpy(&c,hb,4); memcpy(&th,hb+4,4); const int*id=(const int*)(hb+272); const float*v=(const float*)(hb+272+4*cap); float lim=th+LM4_E+1e-3f*fabsf(th)+1e-3f;   /* every row off the list: exact < lim */
+    LM4_N++; LM4_NC+=c; if((int)c>LM4_NCMAX) LM4_NCMAX=c; int r=-1;
+    if(c<=(uint32_t)cap&&c>0){ if(smp){ LM4_SN++; r=lm4_sample(id,v,c,lim); if(r<0) LM4_SFB++; }
+      else { int best=0; for(uint32_t i=1;i<c;i++) if(v[i]>v[best]||(v[i]==v[best]&&id[i]<id[best])) best=i; if(v[best]>lim) r=id[best]; else LM4_GNP++; } }
+    if(r<0){ LM4_FB++; CUdeviceptr xb=x+(size_t)b*K*4; gemv_q8(w_lm,xb,dLOG,n,K);
+      if(smp){ static float*fl; if(!fl) fl=malloc(248320*4); CHECK(kuCtxSynchronize()); CHECK(kuMemcpyDtoH(fl,dLOG,n*4)); r=sample(fl); }
+      else { argmax_n(dLOG,dPART,dARG+16,n); CHECK(kuCtxSynchronize()); int rr[2]; CHECK(kuMemcpyDtoH(rr,dARG+16,8)); r=rr[0]; } }
+    out[b]=r;
+    if(LM4_CHK&&c<=(uint32_t)cap){ static float*ex,*ap; if(!ex){ ex=malloc(248320*4); ap=malloc(248320*4); dLOGX=dalloc(248320*4); }
+      CUdeviceptr xb=x+(size_t)b*K*4; gemv_q8(w_lm,xb,dLOGX,n,K); CHECK(kuCtxSynchronize()); CHECK(kuMemcpyDtoH(ex,dLOGX,n*4)); CHECK(kuMemcpyDtoH(ap,lg+(size_t)b*n*4,n*4));
+      int eb=0,abest=0; for(int i=1;i<n;i++){ if(ex[i]>ex[eb]) eb=i; if(ap[i]>ap[abest]) abest=i; } double em=0; for(int i=0;i<n;i++){ double e=fabs((double)ap[i]-ex[i]); if(e>em) em=e; }
+      if(em>LM4_EMAX) LM4_EMAX=em; double gap=ap[abest]-ap[eb]; if(gap>LM4_GAPMAX) LM4_GAPMAX=gap; if(!smp&&eb!=r) LM4_MISS++;
+      for(uint32_t i=0;i<c;i++) if(memcmp(&v[i],&ex[id[i]],4)) LM4_NOTBIT++; } }
+  LM4_T+=now()-t0; }
+static void lm4_report(void){ if(!LM4_N) return; printf("lm4: %ld picks (%ld sampled, %ld of them not provable; greedy not provable %ld), candidates mean %.1f max %d, fallbacks to the full head %ld, %.3f ms per pick (incl. sync + readback)",LM4_N,LM4_SN,LM4_SFB,LM4_GNP,(double)LM4_NC/LM4_N,LM4_NCMAX,LM4_FB,LM4_T/LM4_N*1e3);
+  if(LM4_CHK) printf("; check: misses %ld, max |approx - exact| %.4f, max gap of the exact argmax below the approximate max %.4f (greedy D %.2f), rescored values not bit-identical %ld",LM4_MISS,LM4_EMAX,LM4_GAPMAX,LM4_D>0?LM4_D:2*LM4_E+0.5f,LM4_NOTBIT);
+  printf("\n"); }
 static int step(int t,int want_logits,int pos,float**logits_out){
   bind(0); CUR_T=t; float x1[E]; embed(TOKS[t],x1); for(int s=0;s<HC;s++) memcpy(HOSTX+s*E,x1,E*4); CHECK(kuMemcpyHtoD(dX,HOSTX,HC*E*4)); { double a0=now(); ple_pre(TOKS,t,1); HT[1]+=now()-a0; }
   for(int L=0;L<NLAYERS;L++){
     if(L==PLE_LAYER){ double a0=now(); ple_run(TOKS,t,1,dX); HT[0]+=now()-a0; }
     run_layer(L,pos); }
   if(!want_logits&&!kld_want(t)) return -1;
-  HCW hh={w_head_norm,w_head_dn,w_head_up}; hc_mix(&hh,1); gemv_q8(w_lm,dMIX,dLOG,248320,E);
+  HCW hh={w_head_norm,w_head_dn,w_head_up}; hc_mix(&hh,1);
   static int cpu_am=-1, am_check; if(cpu_am<0){ cpu_am=getenv("Q4E_CPU_ARGMAX")!=0; am_check=getenv("Q4E_ARGMAX_CHECK")!=0; }
-  if(!logits_out&&!kld_want(t)&&!cpu_am){   /* greedy token on the GPU: read back 4 bytes instead of 1 MB of logits */
+  if(LM4_ON&&!logits_out&&!kld_want(t)&&!cpu_am&&!am_check){ int best; double c0=now(); lm4_pick(1,dMIX,dLOG,dPART,0,dARG,&best); HT[2]+=now()-c0; HT[5]+=1; return best; }
+  gemv_q8(w_lm,dMIX,dLOG,248320,E);
+  if(!logits_out&&!kld_want(t)&&!cpu_am&&!(SMP.temp>0)){   /* greedy token on the GPU: read back 4 bytes instead of 1 MB of logits */
     int n=248320,z=0,per=AM_PER,one=1,G=(n+AM_PER-1)/AM_PER; float zf=0; CUdeviceptr nul=dPAD;
     LAUNCH(F_argmax,G,64,&dLOG,&dPART,&dARG,&nul,&n,&z,&per,&z,&z,&zf); LAUNCH(F_argmax,1,64,&dLOG,&dPART,&dARG,&nul,&G,&one,&per,&z,&z,&zf);
     double c0=now(); CHECK(kuCtxSynchronize()); double c1=now(); int best; CHECK(kuMemcpyDtoH(&best,dARG,4)); HT[2]+=c1-c0; HT[3]+=now()-c1; HT[5]+=1;
@@ -527,7 +610,8 @@ static int step(int t,int want_logits,int pos,float**logits_out){
       if(b2!=best){ fprintf(stderr,"ARGMAX MISMATCH at t=%d: gpu %d cpu %d\n",t,best,b2); exit(6); } }
     return best; }
   double b0=now(); CHECK(kuCtxSynchronize()); double b1=now();
-  static float *lg; if(!lg) lg=malloc(248320*4); CHECK(kuMemcpyDtoH(lg,dLOG,248320*4)); double b2=now(); if(kld_want(t)) kld_eval(lg,t); if(logits_out) *logits_out=lg; int best=0; for(int i=1;i<248320;i++) if(lg[i]>lg[best]) best=i;
+  static float *lg; if(!lg) lg=malloc(248320*4); CHECK(kuMemcpyDtoH(lg,dLOG,248320*4)); double b2=now(); if(kld_want(t)) kld_eval(lg,t); if(logits_out) *logits_out=lg; if(!logits_out&&SMP.temp>0){ HT[2]+=b1-b0; HT[3]+=b2-b1; HT[5]+=1; return sample(lg); }
+  int best=0; for(int i=1;i<248320;i++) if(lg[i]>lg[best]) best=i;
   HT[2]+=b1-b0; HT[3]+=b2-b1; HT[4]+=now()-b2; HT[5]+=1; return best; }
 static int NOBATCH, SYNC_LAYERS=4;
 static int step_batch(int t0,int B,int want_logits,float**logits_out){
@@ -611,8 +695,6 @@ static void run_layer2(int L,int pos){
   for(int b=0;b<2;b++){ vbind(b); hc_combine(dFFN); } }
 /* sampling (serve mode; SMP.temp <= 0 = greedy): top-k, then temperature, then top-p over the kept tokens.  Drawing the token after A from the
  * target's distribution and accepting the MTP draft only when the drawn token equals it is exact speculative sampling for a one-token draft. */
-static struct { float temp,topp; int topk; uint64_t rng; } SMP;
-#define SMP_KMAX 4096
 static int cmp_cand(const void*a,const void*b){ float x=((const float*)a)[0],y=((const float*)b)[0]; return x<y?1:x>y?-1:0; }
 static int sample(const float*l){
   if(!(SMP.temp>0)){ int best=0; for(int i=1;i<248320;i++) if(l[i]>l[best]) best=i; return best; }
@@ -632,7 +714,9 @@ static void step2(int t,int pos,int*out){
   for(int L=0;L<NLAYERS;L++){
     if(L==PLE_LAYER) ple_run(TOKS,t,2,bX);
     run_layer2(L,pos); }
-  HCW hh={w_head_norm,w_head_dn,w_head_up}; hc_mix2(&hh,1); gemv2(w_lm,bMIX,dLOG2,248320,E);
+  HCW hh={w_head_norm,w_head_dn,w_head_up}; hc_mix2(&hh,1);
+  if(LM4_ON&&!kld_want(t)&&!kld_want(t+1)){ const size_t ps=((248320/AM_PER+1)*16+255)&~255ul; lm4_pick(2,bMIX,dLOG2,dPART2,ps,dARG,out); return; }
+  gemv2(w_lm,bMIX,dLOG2,248320,E);
   if(!(SMP.temp>0)&&!kld_want(t)&&!kld_want(t+1)){ const size_t ps=((248320/AM_PER+1)*16+255)&~255ul; int r4[4];
     for(int b=0;b<2;b++) argmax_dev(dLOG2+(size_t)b*248320*4,dPART2+b*ps,dARG+b*8);
     CHECK(kuCtxSynchronize()); CHECK(kuMemcpyDtoH(r4,dARG,16)); out[0]=r4[0]; out[1]=r4[2]; return; }
@@ -797,7 +881,12 @@ int main(int argc,char**argv){
   RT=malloc((size_t)MAXCTX*64*4); for(int p=0;p<MAXCTX;p++) for(int i=0;i<32;i++){ double th=p*pow(1e7,-2.0*i/64); RT[p*64+2*i]=(float)cos(th); RT[p*64+2*i+1]=(float)sin(th); }
   bX=dalloc((size_t)BMAX*HC*E*4); bXN=dalloc((size_t)BMAX*HC*E*4); bLI=dalloc((size_t)BMAX*512*4); bMIX=dalloc((size_t)BMAX*E*4); bY=dalloc((size_t)BMAX*12400*4); bBO=dalloc((size_t)BMAX*E*4); bQ=dalloc((size_t)BMAX*4096*4); bATT=dalloc((size_t)BMAX*4096*4); dATTP=dalloc((size_t)64*2*8*260*4); dATTPB=dalloc((size_t)PFA_PMAX*16*260*4); bGATE=dalloc((size_t)BMAX*4096*4); bFIN=dalloc((size_t)BMAX*4096*4); bLG=dalloc((size_t)BMAX*272*4); bID=dalloc((size_t)BMAX*64); bW=dalloc((size_t)BMAX*64);
   bGU8=dalloc((size_t)BMAX*2*NUSED*FFE*4); bSGU=dalloc((size_t)BMAX*2*FFE*4); bHH=dalloc((size_t)BMAX*9*FFE*4); bY9=dalloc((size_t)BMAX*9*E*4); bFFN=dalloc((size_t)BMAX*E*4); dXQ=dalloc((size_t)BMAX*(8192/256*88)*4+256); bGT=dalloc((size_t)BMAX*8192*4); bLST=dalloc((size_t)(256+256*BMAX)*4); dXQ2=dalloc((size_t)BMAX*9*176*4+256); dPAD=dalloc(64); dIDXO=dalloc((size_t)BMAX*640*4); dIDXQ=dalloc((size_t)BMAX*512*4); dIDXS=dalloc((size_t)BMAX*8192*4); dPART=dalloc((248320/AM_PER+1)*16); dPART2=dalloc(2*(((248320/AM_PER+1)*16+255)&~255ul)); dLOG2=dalloc((size_t)2*248320*4); dITEMS=dalloc(256); dARG=dalloc(64); dLOG=dalloc(248320*4); dEMB=dalloc(2048*4); dKEY=dalloc(8192*4); dVAL=dalloc(2048*4); HOSTX=malloc((size_t)BMAX*HC*E*4); bind(0);
-  { const TI*a[1]={tget("output.weight")}; w_lm=up_q8(a,1); } w_head_norm=up_f32(tget("output_hc_norm.weight")); w_head_dn=up_q8_1(tget("output_hc_down.weight")); w_head_up=up_q8_1(tget("output_hc_up.weight"));
+  { const TI*a[1]={tget("output.weight")}; w_lm=up_q8(a,1); }
+  { const char*e=getenv("Q4E_LM4"); LM4_ON=!e||strcmp(e,"0"); if((e=getenv("Q4E_LM4_D"))) LM4_D=atof(e); if((e=getenv("Q4E_LM4_E"))) LM4_E=atof(e); if((e=getenv("Q4E_LM4_DS"))) LM4_DS=atof(e); LM4_CHK=getenv("Q4E_LM4_CHECK")!=0;
+    if((e=getenv("Q4E_LM4_CAP"))) LM4_CAP=atoi(e); if((e=getenv("Q4E_LM4_CAPS"))) LM4_CAPS=atoi(e); if(LM4_CAP<16) LM4_CAP=16; if(LM4_CAPS<16) LM4_CAPS=16; if(LM4_CAPS>16384) LM4_CAPS=16384;
+    LM4_CAP=(LM4_CAP+3)&~3; LM4_CAPS=(LM4_CAPS+3)&~3; if(LM4_CAP>LM4_CAPS) LM4_CAPS=LM4_CAP;
+    if(LM4_ON){ double l0=now(); lm4_build(tget("output.weight")); dLST=dalloc(2*LM4_LSTB); GF(F_q4h,"q4_0p_gemv"); GF(F_q4h2,"q4_0p_gemv_v2"); GF(F_q8i,"q8_0p_gemv_idx"); GF(F_lsel,"lm_select");
+      atexit(lm4_report); printf("lm4: two-stage output layer on (error bound %.2f, greedy D %.2f capacity %d, sampling D %.2f + %.1f T capacity %d), 4-bit head built in %.2f s\n",LM4_E,LM4_D>0?LM4_D:2*LM4_E+0.5f,LM4_CAP,2*LM4_E,LM4_DS,LM4_CAPS,now()-l0); } } w_head_norm=up_f32(tget("output_hc_norm.weight")); w_head_dn=up_q8_1(tget("output_hc_down.weight")); w_head_up=up_q8_1(tget("output_hc_up.weight"));
   { TI*k=tgetf(PLE_LAYER,"ple_key.weight"),*v=tgetf(PLE_LAYER,"ple_value.weight"); PLE_WK=up_q8_1(k); PLE_WV=up_q8_1(v);
     #define HF(var,suffix,n) var=malloc((n)*4); memcpy(var,tdata(tgetf(PLE_LAYER,suffix)),(n)*4)
     HF(PLE_NK,"ple_norm_key.weight",8192); HF(PLE_NQ,"ple_norm_query.weight",8192); HF(PLE_NC,"ple_norm_conv.weight",8192);

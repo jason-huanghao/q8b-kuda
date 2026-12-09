@@ -198,3 +198,6 @@ the user: make Q4E_NPU default (prefill +13 %) on this evidence, or change the g
 on the NPU), N4 (overlap), K = 4096 double dequantization.
 
 ### Progress (2026-12-09 19:35): NPU prefill on by default (user decision, PROTOCOL.md exception). Q4E_NPU=0 = GPU only.
+
+### Progress (2026-12-09 20:35): step 38 = L done (RESULTS.md "MoE step 38"): ids identical, plain decode +3.9 %, MTP +1.6 % (unpinned), 0 fallbacks on the full model.
+Next: full-model serve check of the sampled path (next boot), then P (decode polish from a fresh profile), then N3 / N4.

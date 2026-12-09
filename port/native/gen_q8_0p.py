@@ -2,12 +2,17 @@
 """Native Vulkan Q8_0 GEMV on the unit-planar layout of port/q8_0_repack.h.
 usage: gen_q8_0p.py OUT.comp LG R TH [S [NV]]   (LG in 1,2,4,8,16 lanes per row; R rows per thread; TH threads per workgroup;
 NV input vectors per launch, weights read once: x_v = x + v*K floats, y_v = y + v*rows; per vector the arithmetic is that of NV = 1)
+gen_q8_0p.py OUT.comp LG R TH S 1 idx: indexed rows (step 38, exact rescoring of the output layer's candidates): P3 = int list, list[0] = count,
+list[68 + s] = row of slot s (lm_select.comp layout); p4 = capacity, p5 = K; y[s] = row list[68 + s] . x for s < min(count, capacity).  Same per-row arithmetic as the plain kernel
+with the same LG and S (R and TH do not change a row's summation order).  Launch capacity * TH / (TH / (LG * S) * R) threads; no q8b_rows_per_group.
 unit = 272 bytes = 17 x 16 B: chunk 0 = 8 fp16 scales, chunks 1..16 = 16 weights each.  Lane l of a row takes chunks l, l+LG, ... of every unit.
 Needs weight pointer 16-byte aligned, x pointer 16-byte aligned, K % 256 == 0."""
 import sys
 out, LG, R, TH = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4])
 S = int(sys.argv[5]) if len(sys.argv) > 5 else 1   # S unit-splitting segments per row (LG must be 16 when S > 1): 16*S lanes cooperate on a row
 NV = int(sys.argv[6]) if len(sys.argv) > 6 else 1
+IDX = len(sys.argv) > 7 and sys.argv[7] == 'idx'
+assert not IDX or NV == 1
 V = [''] if NV == 1 else ['v%d' % v for v in range(NV)]   # per-vector name suffix
 assert LG in (1, 2, 4, 8, 16) and R >= 1 and S in (1, 2, 4) and (S == 1 or LG == 16) and TH % (LG * S) == 0
 CH = 16 // LG; RPW = TH // (LG * S) * R
@@ -18,17 +23,29 @@ A('#extension GL_KHR_shader_subgroup_basic : require'); A('#extension GL_KHR_sha
 A('layout(buffer_reference, std430, buffer_reference_align = 16) readonly buffer KB0 { uvec4 w[]; };')
 A('layout(buffer_reference, std430, buffer_reference_align = 16) readonly buffer KB1 { vec4 x4[]; };')
 A('layout(buffer_reference, std430, buffer_reference_align = 4) writeonly buffer KB2 { float y[]; };')
-A('layout(push_constant) uniform PC {\n    KB0 P0;\n    KB1 P1;\n    KB2 P2;\n    int p3;\n    int p4;\n} pc;')
-A('layout(local_size_x = %d) in;' % TH); A('// q8b_rows_per_group %d' % RPW)
+if IDX:
+    A('layout(buffer_reference, std430, buffer_reference_align = 4) readonly buffer KB3 { int l[]; };')
+    A('layout(push_constant) uniform PC {\n    KB0 P0;\n    KB1 P1;\n    KB2 P2;\n    KB3 P3;\n    int p4;\n    int p5;\n    int p6;\n    int p7;\n    int p8;\n    float p9;\n} pc;')
+    A('layout(local_size_x = %d) in;' % TH); A('// q8b_shared 0')
+else:
+    A('layout(push_constant) uniform PC {\n    KB0 P0;\n    KB1 P1;\n    KB2 P2;\n    int p3;\n    int p4;\n} pc;')
+    A('layout(local_size_x = %d) in;' % TH); A('// q8b_rows_per_group %d' % RPW)
 A('float sb(uint q, int i) { return float(bitfieldExtract(int(q), 8 * i, 8)); }')
 A('float dot4(uint q, vec4 xv) { return dot(vec4(sb(q, 0), sb(q, 1), sb(q, 2), sb(q, 3)), xv); }')
 A('void main() {')
 A('    uint li = gl_LocalInvocationID.x;')
 A('    uint lane = li %% %du, seg = (li / %du) %% %du, grp = li / %du;' % (LG, LG, S, LG * S))
-A('    uint n = uint(pc.p3), nu = uint(pc.p4) >> 8;')
-A('    uint rb = (gl_WorkGroupID.x * %du + grp) * %du;' % (TH // (LG * S), R))
-A('    uint last = n - 1u;')
-for r in range(R): A('    uint o%d = min(rb + %du, last) * nu * 17u;%s' % (r, r, ''.join(' float a%d%s = 0.0;' % (r, v) for v in V)))
+if IDX:
+    A('    uint n = min(uint(pc.P3.l[0]), uint(pc.p4)), nu = uint(pc.p5) >> 8;')
+    A('    uint rb = (gl_WorkGroupID.x * %du + grp) * %du;' % (TH // (LG * S), R))
+    A('    if (gl_WorkGroupID.x * %du >= n) return;   // whole workgroup past the list' % RPW)
+    A('    uint last = n - 1u;')
+    for r in range(R): A('    uint o%d = uint(pc.P3.l[68u + min(rb + %du, last)]) * nu * 17u; float a%d = 0.0;' % (r, r, r))
+else:
+    A('    uint n = uint(pc.p3), nu = uint(pc.p4) >> 8;')
+    A('    uint rb = (gl_WorkGroupID.x * %du + grp) * %du;' % (TH // (LG * S), R))
+    A('    uint last = n - 1u;')
+    for r in range(R): A('    uint o%d = min(rb + %du, last) * nu * 17u;%s' % (r, r, ''.join(' float a%d%s = 0.0;' % (r, v) for v in V)))
 A('    for (uint u = seg; u < nu; u += %du) {' % S)
 for k in range(CH):
     A('        uint c%d = lane + %du;                       // chunk within the unit (0..15)' % (k, k * LG))

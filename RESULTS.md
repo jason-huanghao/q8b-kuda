@@ -808,3 +808,21 @@ build-llm-vk/q4e is now built with the NPU path whenever build-npu/dsp exists (s
 ADSP_LIBRARY_PATH defaults to <exe dir>/../build-npu/dsp, Q4E_DMABUF is set automatically, any NPU failure falls back to the GPU. The chat server
 (moe/server/q4server.py, q4e --serve) gets it too (stdout goes to the log before the NPU starts). 16 layers, 3000-token prompt, clocks not pinned:
 default 184.03 tok/s prefill ("npu: on", 612 matmuls) vs Q4E_NPU=0 169.59 tok/s; MTP ids identical in both. Exception recorded in PROTOCOL.md.
+
+### MoE step 38: two-stage output layer (2026-12-09; 16 layers logs/moe/lm4/, full model scripts/test-full-s38.sh -> logs/moe/quality/q4e-vs-exact-s38.log)
+A 4-bit copy of output.weight (q4_0p, least-squares fp16 scale per 32 weights, built at load in 7 s, +286 MB GPU) gives approximate logits; on the GPU, argmax,
+a histogram picks the widest margin d <= D whose rows fit the list capacity, the listed rows are recomputed exactly by q8_0p_gemv_idx (same per-row
+arithmetic as q8_0p_gemv: rescored values bit-identical, checked), and the host takes the best one only if it provably beats every row off the list
+(exact < A - d + E, E = 1.5 against a measured max |approx - exact| of 0.82); otherwise the exact full head. Serve-mode sampling (top-k / temperature /
+top-p) reproduces sample() over the list when the same top-k order and top-p cut can be shown, else exact head + sample(); RNG use is identical.
+| check | step 38 (NPU default + L) | N2 run (NPU, exact head) |
+|---|---|---|
+| 512 vs exact: prefill / decode KLD | 0.021471 / 0.007999 | 0.021471 / 0.007999 (identical: KLD positions use the exact head) |
+| 4096 vs llama.cpp: prefill / decode | 0.054418 / 0.052951 | identical |
+| generated ids, 5 prompts x 128 x plain + MTP (1280) | identical to the N2 run | - |
+| plain decode / MTP, 5 prompts (clocks NOT pinned) | 13.72 / 15.96 tok/s | 13.21 / 15.71 (+3.9 % / +1.6 %) |
+| prefill 3000 / 10,000 | 74.56 / 71.46 tok/s | 77.65 / 74.66 (not touched by L; unpinned clocks) |
+| head picks | 1307, candidates mean 2.1 / max 21, 0 fallbacks, 0 not provable | - |
+| lowest MemAvailable | 2.83 GiB | 3.17 GiB |
+16 layers (flat logits, the hard case): greedy 8 / 134 picks fell back, sampled 11 / 121; decode 27.09 -> 29.52, MTP 22.48 -> 24.12 tok/s; serve-protocol tokens
+(temperature 1.0 / top-k 20 / top-p 0.95 seed 7, greedy) identical with Q4E_LM4=0 and 1. Q4E_LM4=0 = exact head; Q4E_LM4_CHECK=1 counts misses (0 on 16 layers).

@@ -164,3 +164,18 @@ prefill +4-6 % short / +15 % at 10k. Two open items, both checked on 16 layers /
 The decode regression was the QSA indexer projection on one workgroup per decode token (not PLE). Split-K kernel + shared-memory select: 16 layers back to dense decode speed.
 New item from the profile: the batched indexer GEMM is ~12 % of a 10k prefill -> step 37 (tiled GEMM), then ONE full-model run (this boot, no full run yet) for A1 + step 37
 + A2 (Q4E_KLD_DENSE=1).
+
+### Progress (2026-12-09): full run of steps 36-37 + A2 done (RESULTS.md)
+Gates pass, ids identical, plain decode total 12.26 -> 13.07 tok/s, MTP 14.23 -> 15.52, 10k prefill 62.4 -> 66.0. A2 closed: engine dense 0.0535 vs sparse 0.0527 vs
+llama.cpp dense 0.0550 at 4k -> the selection is not the cause. Next: N2.
+
+### N2 design (2026-12-09, from N1/N1q numbers; not started)
+- Call sites: every quant_b + gemm_b pair of the batched prefill (q4e.c: GDN w_qkvzba 12352 x 2048, w_out 2048 x 4096; QSA w_qkv 9216 x 2048, w_o 2048 x 4096; shared
+  expert w_gu_sh / w_dn_sh) -> npu_gemm(w, x, ldx, y, ldy, rows, K, B) behind Q4E_NPU=1. Keep on the GPU: HC down (K = HC*E, 260 rows) and up (K = 256, silu/scale
+  pre-op), the routed experts (N3).
+- Memory: Q4E_NPU=1 implies Q4E_DMABUF=1; map every dense q8_0p weight once at load (40 layers of dense weights ~2.4 GB < 3.25 GiB mapped at once; check how small
+  maps pack in the DSP address space first) plus the batch buffers bMIX / bFIN / bGATE / bY / bBO (fp32, exported). No weight copy.
+- Sync per matmul: kuCtxSynchronize (GPU done writing x) -> FastRPC call (blocking; y flushed by the DSP) -> next GPU launches. Serial, so the gain is GPU time minus
+  NPU time minus ~0.5 ms per call; with the measured x3.8 the dense matmuls (~23 % of a 10k prefill on 16 layers, KUDA_VK_PROF) should save ~15 % of prefill time.
+  N4 (two half-passes in flight) removes the serialization later.
+- Checks: 16-layer KLD vs the GPU path (expect lower: fp16 activations), then full-model KLD 512 + 4k in the next free boot.

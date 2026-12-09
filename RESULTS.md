@@ -702,3 +702,25 @@ fp64 check of the selection (Q4E_QSACHK=1, 4 layers = one QSA layer, 3000-token 
 | step 37 (l16-s37, l16-10k-s37) | 167.0 (+2.3 %) | 162.3 (+9.6 %) | 28.42 / 28.19 / 28.16 / 26.44 / 25.53 |
 Generated ids identical on the three short prompts; the 3000-token prompt diverges at token 8 (selection ties in the prefill, 16-layer output is degenerate anyway):
 checked by the full-model KLD (scripts/test-full-s37.sh, with A2's dense pass).
+
+### MoE steps 36-37: full-model run + A2 (2026-12-09, scripts/test-full-s37.sh, logs/moe/quality/q4e-vs-exact-s37.log)
+| check | step 37 | step 35 |
+|---|---|---|
+| 512 tokens vs exact F16, batched prefill: KLD / top-1 | 0.016750 / 95.817 % | 0.016750 / 95.817 % |
+| 512 tokens vs exact F16, decode | 0.007999 / 97.778 % | 0.007999 / 97.778 % |
+| 4096 tokens vs llama.cpp Q4, batched prefill (sparse QSA) | 0.052702 / 93.942 % | 0.055115 / 93.845 % |
+| 4096 tokens vs llama.cpp Q4, decode (sparse QSA) | 0.052951 / 93.698 % | 0.052870 / 93.649 % |
+| 4096 tokens vs llama.cpp Q4, batched prefill, dense QSA (A2, same process) | 0.053507 / 93.576 % | - |
+512 tokens: identical to step 35 (below 2048 positions every pool is selected, so the dense pass is identical too); gates pass. MTP ids identical on all 5 prompts.
+A2: the engine's dense attention (0.0535) is as far from llama.cpp's sparse model as the engine's sparse attention (0.0527) and as llama.cpp's own dense attention
+(0.0550, step 33). The selection changes the 4k result only a little; the ~0.053 at 4k is the distance any change of the attention path produces at that length
+(long-context sensitivity), not a wrong selection. A2 closed; no further work unless a task-level quality problem shows up.
+| prompt | prefill tok/s (step 35) | plain decode tok/s (step 35) | MTP tok/s |
+|---|---|---|---|
+| agent (60) | 54.40 (55.51) | 13.52 (12.81) | 16.56 |
+| zh (37) | 46.86 (47.71) | 13.38 (12.77) | 15.97 |
+| code (51) | 50.57 (52.65) | 13.48 (12.84) | 16.80 |
+| 3000 tokens | 68.66 (67.01) | 12.76 (11.77) | 14.53 |
+| 10,000 tokens | 66.00 (62.37) | 12.28 (11.29) | 14.11 |
+| total, 5 prompts x 128 tokens | | 13.07 (12.26, +6.6 %) | 15.52 (14.23, +9.1 %) |
+Decode is back above step 32 (13.36 / 13.27 short); 10k prefill +5.8 %. Lowest MemAvailable 3.30 GiB; Unevictable 0.60 -> 0.05 GiB after the run.

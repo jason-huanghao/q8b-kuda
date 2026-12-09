@@ -767,3 +767,17 @@ Conclusion: the NPU path is correct and numerically better per call, yet the ful
 expert activations / batched kernels) and the 512-token KLD reacts strongly to small changes. Q4E_NPU stays opt-in (off by default). Open: is +0.0047 systematic or
 the metric's sensitivity? Next boot: test-full-n2.sh with Q4E_NPU_MASK=18 (classes that moved the 16-layer metric down), or a GPU-only run with an equally small
 perturbation to measure the noise floor.
+
+### NPU step N2: full-model run with Q4E_NPU_MASK=18 (2026-12-09 18:02, fresh boot, clocks NOT pinned: speed indicative only; logs/moe/quality/q4e-vs-exact-n2-m18.log)
+NPU only for the out-projections (2048 x 4096) and the shared expert gate/up (1024 x 2048); GDN in-projection and QSA qkv on the GPU.
+| check | GPU only (step 37) | NPU all (N2) | NPU mask 18 |
+|---|---|---|---|
+| 512 prefill vs exact: KLD / top-1 / PPL ratio / max KLD | 0.016750 / 95.817 % / 1.01179 / 1.18 | 0.021471 / 95.163 % / 1.01263 / 1.82 | 0.018365 / 94.641 % / 1.00714 / 0.78 |
+| 512 decode vs exact (no NPU) | 0.007999 | 0.007999 | 0.007999 |
+| 4096 prefill vs llama.cpp Q4: KLD / top-1 | 0.052702 / 93.942 % | 0.054418 / 93.258 % | 0.056147 / 93.234 % |
+| prefill 3000 / 10,000 tok/s | 68.66 / 66.00 | 77.65 / 74.66 | 68.67 / 66.20 |
+- Mask 18 gives no prefill speed: the gain of N2 comes from the GDN in-projection and the QSA qkv.
+- Quality metrics do not order consistently: mask 18 changes the fewest numbers, yet has the worst 4k KLD and the worst 512 top-1, and at the same time the best
+  512 PPL ratio and max KLD. With every NPU call verified more accurate than the GPU path, this points at the metric's sensitivity (765 positions, heavy-tailed
+  per-position KLD) rather than a systematic NPU error. The gate as defined is failed by both NPU variants; deciding needs error bars: a paired per-position
+  comparison (GPU and NPU prefill passes on the same positions in one process).

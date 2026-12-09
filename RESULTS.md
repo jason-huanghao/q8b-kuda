@@ -669,3 +669,23 @@ Pitfalls found (for later steps): (1) HAP_compute_res in cache mode only reserve
 with AEE_EBADPERMS (0x4e) and hmx_lock returns 1. (2) V68 HMX needs its own power vote (HAP_power_set_HMX). (3) int8 -> fp16 via the 0x6600 magic number is NOT exact through
 a qf16 subtraction (qf16 keeps one significant bit less than fp16: NMSE 1.2e-4); exact: (1536 + q)*d - 1536*d in qf32, rounded once. (4) A 32-vector transpose in one pass
 spills to the DDR stack (4 KB frame): 3x slower than two passes of <= 8 live vectors.
+
+### MoE step 36 (A1): decode regression of steps 34-35 found and fixed - QSA indexer on one workgroup (2026-12-09, 16 layers)
+16-layer runs (logs/moe/a1/), prompts of 60 / 37 / 51 / 3000 tokens from the step-32 set, 128 tokens greedy, plain decode tok/s (16 layers: 4 QSA layers, as in 40 layers 10 of 40):
+| build / switch | 60 | 37 | 51 | 3000 | log |
+|---|---|---|---|---|---|
+| step 35 (HEAD before this step) | 26.98 | 26.66 | 26.63 | 24.86 | l16-head |
+| step 35, Q4E_PLE_HOST=1 (PLE back on the CPU) | 26.44 | 25.88 | 25.70 | 23.63 | l16-plehost |
+| step 35, Q4E_QSA_DENSE=1 (no indexer, dense attention) | 28.87 | 28.34 | 28.33 | 26.98 | l16-qsadense |
+| step 36: indexer projection split over K for <= 4 tokens | 28.54 | 28.45 | 28.29 | 26.77 | l16-idxgv |
+| same, Q4E_IDXG_OLD=1 (old kernel) | 27.15 | 26.67 | 26.89 | 24.90 | l16-idxgold |
+| step 36 + selection scores cached in shared memory (final) | 28.71 | 28.40 | 28.22 | 26.92 | l16-sel |
+| Q4E_QSA_DENSE=1, same build | 28.85 | 28.44 | 28.39 | 27.81 | l16-qsadense2 |
+10,000-token prompt (--ctx 12288): final 25.69 tok/s, dense 25.67 (l16-10k-sel, l16-10k-dense).
+Cause: qsa_idx_gemm gives one thread 4 rows x the whole K = 2048; a decode token (B = 1) ran its 128 indexer rows (640 beyond 2051 positions) on ONE workgroup (three),
+latency-bound, in every QSA layer. PLE on the GPU is not the cause (on the CPU it is slower). Fix: port/native/qsa_idx_gemv.comp (one workgroup = 4 rows, the 64 threads
+split K, subgroupAdd) for B <= 4; qsa_idx_select reads the scores once into shared memory (contexts up to 16384) instead of 31 times from global memory.
+Decode is back to the dense speed on short prompts (+5-7 % vs step 35) and at 3000 tokens (+8 %, within ~3 % of dense, run-to-run noise at 3k is ~3 %); generated ids
+identical to the old kernel's (l16-idxgv vs l16-idxgold, l16-sel vs l16-idxgv). Step-35 backend vs this one (port/backend_vk.c with the opt-in dma-buf export): ids identical.
+Found on the way (prefill, step 37): the batched qsa_idx_gemm takes 59.6 ms per 512-token pass beyond 2048 positions (640 x 2048 x 512, ~22 GFLOPS): ~8 s of a ~65 s
+10k-token prefill on 16 layers (KUDA_VK_PROF, l16-10k-prof).

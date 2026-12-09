@@ -159,3 +159,8 @@ prefill +4-6 % short / +15 % at 10k. Two open items, both checked on 16 layers /
   (6.7 ms busy) is the bottleneck, HMX 4.5 ms. Ideas before N2 freezes the dequantizer: fewer HVX ops per weight, skip the 25 MB y flush (fp16 outputs, or a buffer the
   DSP maps uncached), let the HMX thread take HVX work while it waits.
 - D2 = yes: NPU fp16 matmul error NMSE 1.3e-7 vs 9.2e-5 for the GPU int8 path (720x smaller): the prefill KLD should get margin from N2; Q not needed.
+
+### Progress (2026-12-09): A1 fixed (step 36, RESULTS.md)
+The decode regression was the QSA indexer projection on one workgroup per decode token (not PLE). Split-K kernel + shared-memory select: 16 layers back to dense decode speed.
+New item from the profile: the batched indexer GEMM is ~12 % of a 10k prefill -> step 37 (tiled GEMM), then ONE full-model run (this boot, no full run yet) for A1 + step 37
++ A2 (Q4E_KLD_DENSE=1).

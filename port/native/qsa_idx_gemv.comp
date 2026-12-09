@@ -1,0 +1,33 @@
+#version 450
+// QSA indexer projections for up to 4 tokens (decode, MTP verify; A1 fix): the same y[b][r] = sum_k W[r][k] x[b][k] as qsa_idx_gemm, but split over K.
+// qsa_idx_gemm gives one thread 4 rows x the whole K = 2048, so a decode token ran 128 rows on ONE workgroup (640 rows on three beyond 2051 positions).
+// Here one workgroup (= one subgroup of 64 on Turnip A690) = 4 rows x all tokens, each thread every 64th vec4 of K, reduced with subgroupAdd.
+//   Same parameters as qsa_idx_gemm: P0 = BF16 W[rows][K], P1 = float x[B][p6], P2 = float y[B][p7], P3 unused; p4 = rows (multiple of 4),
+//   p5 = K (multiple of 16), p8 = B (1..4).  Launch: p4/4 workgroups of 64 threads.
+#extension GL_EXT_buffer_reference : require
+#extension GL_EXT_buffer_reference2 : require
+#extension GL_KHR_shader_subgroup_basic : require
+#extension GL_KHR_shader_subgroup_arithmetic : require
+layout(buffer_reference, std430, buffer_reference_align = 16) readonly buffer KB0 { uvec2 w[]; };   // 4 bf16
+layout(buffer_reference, std430, buffer_reference_align = 16) readonly buffer KB1 { vec4 x[]; };
+layout(buffer_reference, std430, buffer_reference_align = 4) writeonly buffer KB2 { float y[]; };
+layout(buffer_reference, std430, buffer_reference_align = 16) buffer KB3 { vec4 u[]; };
+layout(push_constant) uniform PC { KB0 P0; KB1 P1; KB2 P2; KB3 P3; int p4; int p5; int p6; int p7; int p8; float p9; } pc;
+layout(local_size_x = 64) in;
+// q8b_shared 0
+vec4 bf(uvec2 u) { return uintBitsToFloat(uvec4(u.x << 16, u.x & 0xffff0000u, u.y << 16, u.y & 0xffff0000u)); }
+void main() {
+    uint r0 = gl_WorkGroupID.x * 4u, t = gl_LocalInvocationID.x, K4 = uint(pc.p5) >> 2, B = uint(pc.p8), xs = uint(pc.p6) >> 2;
+    uint tb0 = 0u, tb1 = min(1u, B - 1u) * xs, tb2 = min(2u, B - 1u) * xs, tb3 = min(3u, B - 1u) * xs;
+    vec4 a0 = vec4(0.0), a1 = vec4(0.0), a2 = vec4(0.0), a3 = vec4(0.0);   // a<row>[token]
+    for (uint k = t; k < K4; k += 64u) {
+        vec4 w0 = bf(pc.P0.w[r0 * K4 + k]), w1 = bf(pc.P0.w[(r0 + 1u) * K4 + k]), w2 = bf(pc.P0.w[(r0 + 2u) * K4 + k]), w3 = bf(pc.P0.w[(r0 + 3u) * K4 + k]);
+        mat4 x = mat4(pc.P1.x[tb0 + k], pc.P1.x[tb1 + k], pc.P1.x[tb2 + k], pc.P1.x[tb3 + k]);   // columns = tokens
+        a0 += w0 * x; a1 += w1 * x; a2 += w2 * x; a3 += w3 * x;
+    }
+    a0 = subgroupAdd(a0); a1 = subgroupAdd(a1); a2 = subgroupAdd(a2); a3 = subgroupAdd(a3);
+    if (t == 0u) {
+        uint ys = uint(pc.p7);
+        for (uint b = 0u; b < B; b++) { uint o = b * ys + r0; pc.P2.y[o] = a0[b]; pc.P2.y[o + 1u] = a1[b]; pc.P2.y[o + 2u] = a2[b]; pc.P2.y[o + 3u] = a3[b]; }
+    }
+}

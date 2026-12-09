@@ -1,0 +1,24 @@
+memguard: start, MemAvailable 26.00 GiB, floor 2.0 GiB
+mem guard: MemAvailable 26.00 GiB, need 10.01 + margin 3.00 GiB, floor 1.50 GiB
+dense6: GDN in-projection, QSA qkv and out-projections requantized to 6 bits (q6_0p) at load
+lm4: two-stage output layer on (error bound 1.50, greedy D 3.50 capacity 1024, sampling D 3.00 + 10.0 T capacity 4096), 4-bit head built in 6.95 s
+loaded layer 7, device 5.36 GiB, 14.0 s
+loaded layer 15, device 9.34 GiB, 20.2 s
+WARNING: kld with 16 of 40 layers is meaningless except as a smoke test
+streamed expert layers: 0 of 16; device bytes 9.34 GiB; load 20.2 s
+dense6: requantization 4.3 s, relative error energy vs the Q8_0 weights 6.131e-04
+kld: /tmp/claude-1000/s/139475362552/scratchpad/l16-q8dec.bin n_ctx 512 chunks 3 (using 3), scoring positions 256..510, path batched prefill (int8 GEMM)
+kld: chunk 0 done, running mean KLD 0.003183, same top 87.06%, PPL ours 64332.6762 base 63417.7424 (6.2 s)
+kld: chunk 1 done, running mean KLD 0.003521, same top 85.29%, PPL ours 53846.8586 base 53135.3458 (12.6 s)
+kld: chunk 2 done, running mean KLD 0.005702, same top 85.49%, PPL ours 36296.5701 base 36105.2202 (19.1 s)
+KLD RESULT: positions 765 | mean KLD 0.005702 | max KLD 0.1036 (pos 317) | same top-1 85.490% | PPL ours 36296.5701 llama.cpp 36105.2202 (ratio 1.00530) | RMS dp 0.0142% max |dp| 0.0016
+KLD by position quarter (256..510):  [0] mean 0.006290 top1 86.98%  [1] mean 0.006675 top1 84.90%  [2] mean 0.005664 top1 84.90%  [3] mean 0.004155 top1 85.19%
+kld: /tmp/claude-1000/s/139475362552/scratchpad/l16-q8dec.bin n_ctx 512 chunks 3 (using 3), scoring positions 256..510, path decode (per-token GEMV)
+kld: chunk 0 done, running mean KLD 0.002516, same top 88.63%, PPL ours 64266.6081 base 63417.7424 (15.9 s)
+kld: chunk 1 done, running mean KLD 0.002829, same top 88.24%, PPL ours 54088.8383 base 53135.3458 (32.2 s)
+kld: chunk 2 done, running mean KLD 0.004959, same top 88.50%, PPL ours 36025.6793 base 36105.2202 (48.2 s)
+KLD RESULT: positions 765 | mean KLD 0.004959 | max KLD 0.1142 (pos 349) | same top-1 88.497% | PPL ours 36025.6793 llama.cpp 36105.2202 (ratio 0.99780) | RMS dp 0.0146% max |dp| 0.0027
+KLD by position quarter (256..510):  [0] mean 0.005326 top1 86.46%  [1] mean 0.006674 top1 91.15%  [2] mean 0.004479 top1 86.46%  [3] mean 0.003331 top1 89.95%
+mem guard: lowest MemAvailable during kld 16.37 GiB
+memguard: done rc=0, lowest MemAvailable 16.37 GiB
+gpu-run: rc=0, Unevictable 1.60 -> 1.60 GiB

@@ -826,3 +826,20 @@ top-p) reproduces sample() over the list when the same top-k order and top-p cut
 | lowest MemAvailable | 2.83 GiB | 3.17 GiB |
 16 layers (flat logits, the hard case): greedy 8 / 134 picks fell back, sampled 11 / 121; decode 27.09 -> 29.52, MTP 22.48 -> 24.12 tok/s; serve-protocol tokens
 (temperature 1.0 / top-k 20 / top-p 0.95 seed 7, greedy) identical with Q4E_LM4=0 and 1. Q4E_LM4=0 = exact head; Q4E_LM4_CHECK=1 counts misses (0 on 16 layers).
+
+### Step C0 + C (part 1): 6-bit dense weights (2026-12-09, user decision "做 C"; logs/moe/c6/, synthetic kernel tests via port/test/q8gemv_test.c / q8i8_test.c)
+Format q6_0p (port/q6_0p.h): 256 weights = 208 bytes (8 fp16 scales, low-nibble plane, interleaved 2-bit high plane so that one AND/OR per 4 weights
+rebuilds the bytes u = q + 32; sum q*x = sum u*x - 32 sum x). Requantized from the Q8_0 rows at load (least-squares scale per 32, 8 threads, 4.3 s for 16
+layers, never written to disk); relative error energy vs the Q8_0 weights 6.1e-4.
+| kernel (synthetic, 8 rotating weight copies) | q6_0p | q8_0p |
+|---|---|---|
+| GEMV 12352 x 2048 (config 8 8 128 4) | 382 us, 53.7 GB/s | 483 us |
+| GEMV 2048 x 4096 | 155 us, 44.1 GB/s | 185 us |
+| 2-vector GEMV (MTP verify) | bit-identical per vector to the 1-vector kernel | - |
+| int8-dot GEMM, 8 tokens, 12352 x 2048 | 934 us (PASS vs same-quantization reference) | ~825 us |
+C0 gate (6-bit GEMV >= ~52 GB/s) passed. Engine (Q4E_DENSE6=1, off by default): GDN in-projection, QSA qkv and both out-projections of the 40 main layers
+(74 % of the dense Q8_0 bytes; the HC, shared-expert and MTP-block weights stay Q8_0: their kernels would need more image slots, 63 of 64 used).
+The NPU has no q6_0p dequantizer yet, so these prefill matmuls run on the GPU when the format is on.
+16 layers, GPU only (KLD vs the Q8_0 engine's own decode path, a smoke test only): q6 decode 0.004959, q6 batched 0.005702; the Q8_0 int8 batched path is
+0.004402 from the same reference. Plain decode 31.96 -> 33.11 tok/s (+3.6 %, unpinned; about half the plan's +9-13 %, which assumed all dense tensors).
+Next: full-model KLD and speed (scripts/test-full-c6.sh) in a fresh boot.

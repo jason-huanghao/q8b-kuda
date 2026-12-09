@@ -1,0 +1,22 @@
+memguard: start, MemAvailable 25.99 GiB, floor 2.0 GiB
+mem guard: MemAvailable 25.99 GiB, need 10.01 + margin 3.00 GiB, floor 1.50 GiB
+lm4: two-stage output layer on (error bound 1.50, greedy D 3.50 capacity 1024, sampling D 3.00 + 10.0 T capacity 4096), 4-bit head built in 6.90 s
+loaded layer 7, device 5.42 GiB, 12.2 s
+loaded layer 15, device 9.46 GiB, 16.6 s
+WARNING: kld with 16 of 40 layers is meaningless except as a smoke test
+streamed expert layers: 0 of 16; device bytes 9.46 GiB; load 16.6 s
+kld: /tmp/claude-1000/s/139475362552/scratchpad/l16-q8dec.bin n_ctx 512 chunks 3 (using 3), scoring positions 256..510, path batched prefill (int8 GEMM)
+kld: chunk 0 done, running mean KLD 0.002044, same top 90.20%, PPL ours 63618.2929 base 63417.7424 (6.2 s)
+kld: chunk 1 done, running mean KLD 0.002463, same top 88.82%, PPL ours 53475.1755 base 53135.3458 (12.5 s)
+kld: chunk 2 done, running mean KLD 0.004402, same top 88.89%, PPL ours 35502.0308 base 36105.2202 (18.9 s)
+KLD RESULT: positions 765 | mean KLD 0.004402 | max KLD 0.1284 (pos 377) | same top-1 88.889% | PPL ours 35502.0308 llama.cpp 36105.2202 (ratio 0.98329) | RMS dp 0.0283% max |dp| 0.0064
+KLD by position quarter (256..510):  [0] mean 0.004079 top1 89.58%  [1] mean 0.006359 top1 89.06%  [2] mean 0.004163 top1 85.42%  [3] mean 0.002985 top1 91.53%
+kld: /tmp/claude-1000/s/139475362552/scratchpad/l16-q8dec.bin n_ctx 512 chunks 3 (using 3), scoring positions 256..510, path decode (per-token GEMV)
+kld: chunk 0 done, running mean KLD -0.000000, same top 100.00%, PPL ours 63417.6245 base 63417.7424 (16.8 s)
+kld: chunk 1 done, running mean KLD -0.000000, same top 100.00%, PPL ours 53135.2066 base 53135.3458 (33.7 s)
+kld: chunk 2 done, running mean KLD -0.000000, same top 100.00%, PPL ours 36105.1859 base 36105.2202 (50.6 s)
+KLD RESULT: positions 765 | mean KLD -0.000000 | max KLD 0.0000 (pos 465) | same top-1 100.000% | PPL ours 36105.1859 llama.cpp 36105.2202 (ratio 1.00000) | RMS dp 0.0000% max |dp| 0.0000
+KLD by position quarter (256..510):  [0] mean -0.000000 top1 100.00%  [1] mean -0.000000 top1 100.00%  [2] mean -0.000000 top1 100.00%  [3] mean 0.000000 top1 100.00%
+mem guard: lowest MemAvailable during kld 15.68 GiB
+memguard: done rc=0, lowest MemAvailable 15.68 GiB
+gpu-run: rc=0, Unevictable 1.60 -> 1.60 GiB

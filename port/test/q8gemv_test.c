@@ -4,6 +4,7 @@
  * env NV=n BASE=kernel1: KERNEL takes n vectors; every vector must be bit-identical to the 1-vector kernel BASE on the same x. */
 #include <kuda.h>
 #include "q8_0_repack.h"
+#include "q6_0p.h"
 #include <math.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -20,11 +21,14 @@ int main(int argc,char**argv){
   uint8_t*w=malloc(wbytes); float*x=malloc((size_t)K*4), *y=malloc((size_t)rows*4); double*ref=malloc((size_t)rows*8);
   for(unsigned r=0;r<rows;r++) for(size_t b=0;b<nb;b++){ uint8_t*p=w+r*rowb+b*34; float d=0.002f+0.0001f*(rnd()%100); uint16_t h=f2h(d); memcpy(p,&h,2); for(int i=0;i<32;i++) p[2+i]=(uint8_t)(int8_t)((int)(rnd()%255)-127); }
   for(unsigned i=0;i<K;i++) x[i]=((int)(rnd()%2001)-1000)*0.001f;
+  int q6=strstr(kn,"q6_0p")!=0; uint8_t*w6=0; size_t w6bytes=(size_t)rows*(K/256)*208;   /* 6-bit: requantize the synthetic Q8_0 rows (q6 = round(q8 / 4) clamped), reference from the 6-bit values */
+  if(q6){ w6=malloc(w6bytes); for(unsigned r=0;r<rows;r++) for(size_t b=0;b<nb;b++){ uint8_t*p=w+r*rowb+b*34; int8_t qq[32]; for(int i=0;i<32;i++){ int v=(int)lrintf((int8_t)p[2+i]/4.0f); qq[i]=v<-32?-32:v>31?31:v; p[2+i]=(uint8_t)qq[i]; }
+      uint16_t h; memcpy(&h,p,2); q6_0p_put_block(w6+((size_t)r*(K/256)+b/8)*208,(int)(b%8),h,qq); } }
   double maxref=0; for(unsigned r=0;r<rows;r++){ double acc=0; for(size_t b=0;b<nb;b++){ const uint8_t*p=w+r*rowb+b*34; uint16_t h; memcpy(&h,p,2); double d=h2f(h),t=0; for(int i=0;i<32;i++) t+=(double)(int8_t)p[2+i]*x[b*32+i]; acc+=d*t; } ref[r]=acc; if(fabs(acc)>maxref) maxref=fabs(acc); }
   CHECK(kuInit(0)); CUdevice dev; CHECK(kuDeviceGet(&dev,0)); CUcontext ctx; CHECK(kuCtxCreate(&ctx,0,dev)); CUmodule mod; CHECK(kuModuleLoad(&mod,img));
   CUfunction fn; CHECK(kuModuleGetFunction(&fn,mod,kn));
   CUdeviceptr dw,dx,dy; CHECK(kuMemAlloc(&dw,wbytes)); CHECK(kuMemAlloc(&dx,(size_t)K*4)); CHECK(kuMemAlloc(&dy,(size_t)rows*4));
-  const uint8_t*wsrc=w; uint8_t*pk=0; if(strchr(kn,'p')&&strstr(kn,"q8_0p")){ pk=malloc(wbytes); q8_0_repack_units(pk,w,wbytes/272); wsrc=pk; } CHECK(kuMemcpyHtoD(dw,wsrc,wbytes)); CHECK(kuMemcpyHtoD(dx,x,(size_t)K*4));
+  const uint8_t*wsrc=w; uint8_t*pk=0; if(strchr(kn,'p')&&strstr(kn,"q8_0p")){ pk=malloc(wbytes); q8_0_repack_units(pk,w,wbytes/272); wsrc=pk; } if(q6){ wsrc=w6; wbytes=w6bytes; } CHECK(kuMemcpyHtoD(dw,wsrc,wbytes)); CHECK(kuMemcpyHtoD(dx,x,(size_t)K*4));
   /* env ROT=n: time over n copies of the weights in turn (>= ~64 MB in all), so each launch reads DRAM as in the engine instead of the SoC system cache */
   int nrot=getenv("ROT")?atoi(getenv("ROT")):1; if(nrot<1) nrot=1; if(nrot>32) nrot=32; CUdeviceptr rot[32]; rot[0]=dw; for(int j=1;j<nrot;j++){ CHECK(kuMemAlloc(&rot[j],wbytes)); CHECK(kuMemcpyHtoD(rot[j],wsrc,wbytes)); } free(pk);
   int n=rows,k=K; void*args[]={&dw,&dx,&dy,&n,&k};

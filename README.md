@@ -66,6 +66,7 @@ Apache License 2.0 (`LICENSE`), the license of the upstream EwokOS code that par
 `port/patches/*`, the shader conversion inputs). Third-party code that is fetched, not vendored, keeps its own license: EwokOS (Apache-2.0),
 llama.cpp and the strongtz V68 port (MIT), the Qualcomm Hexagon SDK (Qualcomm's license; not included, install it yourself).
 Models are not included; Qwen4-35B-A3B follows its own license.
+Files that contain MIT-licensed material from llama.cpp / the V68 fork are listed with that license in `THIRD_PARTY_NOTICES.md`.
 
 `CLAUDE.md`, `.claude/settings.json`, `OPTIMIZATION_LOG.md` and `notes/` are the working notes of the Claude Code sessions that did this work
 (rules, automatic-reboot handoff); they are kept for the record.

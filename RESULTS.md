@@ -724,3 +724,20 @@ A2: the engine's dense attention (0.0535) is as far from llama.cpp's sparse mode
 | 10,000 tokens | 66.00 (62.37) | 12.28 (11.29) | 14.11 |
 | total, 5 prompts x 128 tokens | | 13.07 (12.26, +6.6 %) | 15.52 (14.23, +9.1 %) |
 Decode is back above step 32 (13.36 / 13.27 short); 10k prefill +5.8 %. Lowest MemAvailable 3.30 GiB; Unevictable 0.60 -> 0.05 GiB after the run.
+
+### NPU step N2: dense prefill matmuls on the Hexagon NPU (2026-12-09, 16 layers; logs/moe/n2/)
+Engine build NPU=1 scripts/build-q4e.sh -> build-llm-vk/q4e-npu, run with Q4E_NPU=1 (implies Q4E_DMABUF=1) and ADSP_LIBRARY_PATH=build-npu/dsp. Prefill passes of
+>= 64 tokens (Q4E_NPU_MINB) send the GDN in-projection (12352 x 2048), the QSA qkv (9216 x 2048), both out-projections (2048 x 4096) and the shared expert gate/up
+(1024 x 2048) to the NPU: each weight and batch buffer is mapped into the DSP once (57 dma-buf maps for 16 layers), the call is kuCtxSynchronize + one FastRPC call,
+fp32 x read from and fp32 y written to GPU memory, no copy. The shared expert down projection (2048 x 512) stays on the GPU (Q4E_NPU_MINK=1024: 2.6 ms on the NPU).
+Fix on the DSP: cache maintenance covered m * stride, past the end of column slices (x = bHH + 8 slots) -> AEE_EBADPERMS 0x4e; now (m-1) * stride + cols.
+Q4E_NPU_CHK=1 (l4-chk.log, 228 calls, 4 layers, 3000-token prompt): NMSE NPU vs GPU int8 path <= 7.3e-6 (in-projections), <= 2.3e-4 (K = 4096 out-projections),
+i.e. the GPU int8 error (N1q: NPU 1.3e-7 vs fp64, GPU 9.2e-5). NPU time per call (DSP side, 512 tokens): 12352 x 2048 9.6-11.3 ms, 9216 x 2048 8.1-8.8,
+2048 x 4096 8.2-9.9 (mb halves to 256 at K = 4096: the weights are dequantized twice), 1024 x 2048 1.4-1.5.
+| 16 layers | prefill 3000 tok | prefill 10,000 tok | decode 60 / 37 / 51 / 3000 / 10,000 |
+|---|---|---|---|
+| step 37, GPU only (l16-s37, l16-10k-s37) | 166.95 tok/s | 162.31 tok/s | 28.42 / 28.19 / 28.16 / 26.44 / 25.53 |
+| N2, Q4E_NPU=1 (l16-npu, l16-10k-npu) | 180.17 (+7.9 %) | 174.83 (+7.7 %) | 28.27 / 27.25 / 27.17 / 25.88 / 25.47 |
+Short prompts (< 64 tokens) do not use the NPU (decode differences = run-to-run noise of this build; decode never calls the NPU). MTP ids identical to plain on all
+prompts. The serial GPU -> NPU -> GPU hand-off costs the rest: 1018 calls per 10k prefill, DSP busy 6.5 s of 57 s. Quality (fp16 activations, expected lower prefill
+KLD): scripts/test-full-n2.sh in the next boot (one full run per boot; this boot's run was steps 36-37).

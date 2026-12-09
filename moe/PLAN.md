@@ -179,3 +179,9 @@ llama.cpp dense 0.0550 at 4k -> the selection is not the cause. Next: N2.
   NPU time minus ~0.5 ms per call; with the measured x3.8 the dense matmuls (~23 % of a 10k prefill on 16 layers, KUDA_VK_PROF) should save ~15 % of prefill time.
   N4 (two half-passes in flight) removes the serialization later.
 - Checks: 16-layer KLD vs the GPU path (expect lower: fp16 activations), then full-model KLD 512 + 4k in the next free boot.
+
+### Progress (2026-12-09): N2 done on 16 layers (RESULTS.md "NPU step N2")
+Prefill +7.7-7.9 % (3k / 10k), NMSE vs the GPU path = the GPU's int8 error. Open:
+- full-model KLD with the NPU (scripts/test-full-n2.sh) in the next boot - the gate for turning Q4E_NPU on by default;
+- K = 4096 out-projections: mb 256 dequantizes the weights twice (split the activation tiles over both VTCM pages, or keep W tiles and loop m inside);
+- serialization: kuCtxSynchronize + blocking call per matmul; N4 (overlap the NPU matmul of one half-pass with GPU work of the other) is where the rest is.

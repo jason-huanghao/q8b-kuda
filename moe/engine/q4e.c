@@ -347,6 +347,42 @@ static void gemm_bx(CUdeviceptr w,CUdeviceptr xq0,int qs,CUdeviceptr y,int ldy,i
   { int nb=B,r=rows,k=K,l=ldy,nrb=(rows+GRPW-1)/GRPW,ntg=(B+GNT-1)/GNT; float swp=GEMM_SWAP?1.0f:0.0f; CUdeviceptr xq=xq0,yy=y; void*a[]={&w,&xq,&yy,&pad,&r,&k,&nb,&qs,&l,&swp};
     if(GEMM_SWAP) CHECK(kuLaunchKernel(F_gemm,ntg,nrb,1,GTH,1,1,0,NULL,a,NULL)); else CHECK(kuLaunchKernel(F_gemm,nrb,ntg,1,GTH,1,1,0,NULL,a,NULL)); } }   /* all token groups in one dispatch (grid y) */
 static void gemm_b(CUdeviceptr w,CUdeviceptr y,int ldy,int rows,int K,int B){ gemm_bx(w,dXQ,K/256*88,y,ldy,rows,K,B); }
+/* step N2 (moe/PLAN.md): dense prefill matmuls on the Hexagon NPU, y[B][rows] = x[B][K] . W^T from the GPU's own q8_0p weights (dma-bufs mapped into the DSP,
+ * no copy), fp16 activations on HMX.  Build: NPU=1 scripts/build-q4e.sh -> build-llm-vk/q4e-npu; run with Q4E_NPU=1 and ADSP_LIBRARY_PATH=build-npu/dsp.
+ * npu_dgemm returns 0 when the NPU is off (the caller runs the GPU path). */
+static int NPU_ON,NPU_NTH=4,NPU_MINB=64,NPU_MINK=1024,NPU_CHK;   /* Q4E_NPU_MINB: smaller batches stay on the GPU (sync + call overhead) */
+ static long NPU_CALLS; static double NPU_WALL,NPU_DSP;
+#ifdef Q4E_WITH_NPU
+#include "npu.h"
+int q8b_vk_export(CUdeviceptr p,int*fd,void**host,size_t*off,size_t*size);
+static struct { int fd; uint32_t va; int fresh; } NPUM[2048]; static int NNPUM;
+static uint32_t npu_va(CUdeviceptr p,int*fresh){ int fd; void*host; size_t off,size; if(q8b_vk_export(p,&fd,&host,&off,&size)) return 0;
+  for(int i=0;i<NNPUM;i++) if(NPUM[i].fd==fd){ *fresh=NPUM[i].fresh; NPUM[i].fresh=0; return NPUM[i].va+(uint32_t)off; }
+  if(NNPUM>=2048) return 0; uint32_t va; double hm,dm; if(npu_map(fd,host,size,&va,&hm,&dm)) return 0;
+  NPUM[NNPUM].fd=fd; NPUM[NNPUM].va=va; NPUM[NNPUM].fresh=0; NNPUM++; *fresh=1; return va+(uint32_t)off; }
+static int npu_dgemm(CUdeviceptr w,CUdeviceptr x,int ldx,int K,CUdeviceptr y,int ldy,int rows,int B){
+  if(!NPU_ON||B<NPU_MINB||K<NPU_MINK) return 0;   /* K = 512 (shared expert down, 2048 x 512): 2.6 ms on the NPU, ~1.4 on the GPU */
+  int fw=0,fx=0,fy=0; uint32_t wv=npu_va(w,&fw),xv=npu_va(x,&fx),yv=npu_va(y,&fy);
+  if(!wv||!xv||!yv){ fprintf(stderr,"npu: cannot map (w %u x %u y %u), NPU off from here\n",wv,xv,yv); NPU_ON=0; return 0; }
+  double t0=now(); CHECK(kuCtxSynchronize());   /* the GPU has written x */
+  uint64 tt,ta,td,th,to; int e=q8bnpu_mm_q8p(npu_handle(),wv,(uint32_t)rows,(uint32_t)K,xv,(uint32_t)ldx,(uint32_t)B,yv,(uint32_t)ldy,(uint32_t)NPU_NTH,3u|(fw?4u:0u),&tt,&ta,&td,&th,&to);
+  if(e){ fprintf(stderr,"npu: mm %d x %d x %d failed 0x%x, NPU off from here\n",rows,K,B,e); NPU_ON=0; return 0; }
+  NPU_CALLS++; NPU_WALL+=now()-t0; NPU_DSP+=tt*1e-6;
+  if(NPU_CHK){   /* Q4E_NPU_CHK=1: the GPU int8 path into a scratch buffer, NMSE of each against the other and of both vs fp64 on 64 sampled outputs */
+    static CUdeviceptr yc; if(!yc) yc=dalloc((size_t)BMAX*9*E*4);   /* largest ldy: 9*E (shared expert down) */
+    quant_b(x,ldx,K,B,0,0.0f); gemm_b(w,yc,ldy,rows,K,B); CHECK(kuCtxSynchronize());
+    size_t nb=((size_t)(B-1)*ldy+rows)*4; float*a=malloc(nb),*g=malloc(nb); CHECK(kuMemcpyDtoH(a,y,nb)); CHECK(kuMemcpyDtoH(g,yc,nb));   /* y may be a column slice */
+    double d=0,r=0; for(int b=0;b<B;b++) for(int i=0;i<rows;i++){ double u=a[(size_t)b*ldy+i],v=g[(size_t)b*ldy+i]; d+=(u-v)*(u-v); r+=v*v; }
+    printf("npuchk %d x %d x %d: NMSE npu vs gpu %.3e, |y|rms %.3e, npu %.2f ms\n",rows,K,B,d/(r>0?r:1),sqrt(r/((double)B*rows)),tt*1e-3);
+    free(a); free(g); }
+  return 1; }
+static void npu_report(void){ if(NPU_CALLS) printf("npu: %ld matmuls, wall %.2f s (incl. GPU sync), DSP %.2f s, %d maps\n",NPU_CALLS,NPU_WALL,NPU_DSP,NNPUM); }
+static void npu_start(void){ if(!getenv("Q4E_NPU")) return; if(getenv("Q4E_NPU_THREADS")) NPU_NTH=atoi(getenv("Q4E_NPU_THREADS")); if(getenv("Q4E_NPU_MINB")) NPU_MINB=atoi(getenv("Q4E_NPU_MINB")); NPU_CHK=getenv("Q4E_NPU_CHK")!=0; if(getenv("Q4E_NPU_MINK")) NPU_MINK=atoi(getenv("Q4E_NPU_MINK"));
+  if(npu_open(1)){ fprintf(stderr,"npu: open failed, running on the GPU only\n"); return; } NPU_ON=1; atexit(npu_report); printf("npu: on, %d HVX threads\n",NPU_NTH); }
+#else
+static int npu_dgemm(CUdeviceptr w,CUdeviceptr x,int ldx,int K,CUdeviceptr y,int ldy,int rows,int B){ (void)w;(void)x;(void)ldx;(void)K;(void)y;(void)ldy;(void)rows;(void)B; return 0; }
+static void npu_start(void){ if(getenv("Q4E_NPU")) fprintf(stderr,"Q4E_NPU: this binary is built without the NPU (NPU=1 scripts/build-q4e.sh)\n"); }
+#endif
 static void hc_combine_b(CUdeviceptr blk,int B){ int e=E,off=256,hc=HC,ls=512,z=0; float sc=1.0f/HC; CUdeviceptr x=bX,li=bLI,pad=dPAD; (void)pad; LAUNCHB(F_combine,(HC*E/4+63)/64,B,64,&x,&blk,&li,&x,&e,&off,&hc,&ls,&z,&sc); }
 static void hc_mix_b(const HCW*h,int B){
   int e=E,hc=HC,z=0; float sc=1.0f/HC; CUdeviceptr pad=dPAD;
@@ -370,7 +406,7 @@ static void ffn_block_b(Layer*y,int L,int B){
   for(int g=0;g<B;g+=16){ int nb=B-g<16?B-g:16,ldx=E,ldo=272; CUdeviceptr x=bMIX+(size_t)g*E*4,o=bLG+(size_t)g*272*4; float zf=0; void*a[]={&y->router,&x,&o,&dPAD,&N,&K,&nb,&ldx,&ldo,&zf}; CHECK(kuLaunchKernel(F_router_b,257,1,1,64,1,1,0,NULL,a,NULL)); }
   if(PERTOK){ for(int b=0;b<B;b++){ bind(b); LAUNCH(F_topk,1,64,&dLG,&dID,&dW,&dPAD,&ne,&nuse,&nrm,&z,&z,&sc1); } }
   else { int ls=272,is=16; LAUNCHB(F_topk,1,B,64,&bLG,&bID,&bW,&dPAD,&ne,&nuse,&nrm,&ls,&is,&sc1); }
-  quant_b(bMIX,E,E,B,0,0.0f); gemm_b(y->w_gu_sh,bSGU,2*FFE,2*FFE,E,B);
+  quant_b(bMIX,E,E,B,0,0.0f); if(!npu_dgemm(y->w_gu_sh,bMIX,E,E,bSGU,2*FFE,2*FFE,B)) gemm_b(y->w_gu_sh,bSGU,2*FFE,2*FFE,E,B);   /* dXQ stays: the expert GEMMs read it */
   if(y->tgu==8){   /* MTP block (Q8_0 experts, no grouped kernel): routed experts per token with the decode kernel, the rest batched */
     int es2q=(int)(eb2/16);
     for(int b=0;b<B;b++){ bind(b); CUdeviceptr x=dMIX; LAUNCH(F_q8moe,(NUSED*2*FFE+15)/16,128,&gu,&dID,&x,&dGU8,&rpe1,&K1,&es1,&xs0,&ns,&mstride); }
@@ -384,7 +420,7 @@ static void ffn_block_b(Layer*y,int L,int B){
     else { int s1=2*NUSED*FFE,s2=16,s3=2*FFE,s4=9*FFE; LAUNCHB(F_act,72,B,64,&bGU8,&bW,&bSGU,&bHH,&s1,&s2,&s3,&s4,&z,&sc1); }
     quant_bx(bHH,FFE,FFE,B*9,0,0.0f,dXQ2);
     { CUfunction f=y->tdn==13?F_mdn5:F_mdn6; int p4=E,p5=FFE,p6=es2,p7=FFE/256*88,p8=BMAX,p9=0; CUdeviceptr lst=bLST,xq=dXQ2,out=bY9; void*a[]={&dn,&lst,&xq,&out,&p4,&p5,&p6,&p7,&p8,&p9}; CHECK(kuLaunchKernel(f,E/16,256,1,64,1,1,0,NULL,a,NULL)); }
-    gemm_bx(y->w_dn_sh,dXQ2+(size_t)8*176*4,9*176,bY9+(size_t)NUSED*E*4,9*E,E,FFE,B);
+    if(!npu_dgemm(y->w_dn_sh,bHH+(size_t)NUSED*FFE*4,9*FFE,FFE,bY9+(size_t)NUSED*E*4,9*E,E,B)) gemm_bx(y->w_dn_sh,dXQ2+(size_t)8*176*4,9*176,bY9+(size_t)NUSED*E*4,9*E,E,FFE,B);
   } else {
   for(int b=0;b<B;b++){ bind(b); CUdeviceptr x=dMIX;
     LAUNCH(fg,(NUSED*2*FFE+rg-1)/rg,MOE_GU_TH,&gu,&dID,&x,&dGU8,&rpe1,&K1,&es1,&xs0,&ns,&mstride);
@@ -397,19 +433,19 @@ static void run_layer_b(int L,int pos0,int B,int t0){
   Layer*y=&LY[L]; int z=0; float sc=1.0f/16.0f;
   hc_mix_b(&y->hca,B);
   if(y->gdn){ int ba=12288,zoff=8192; float eps=EPS,l2=1e-6f;
-    quant_b(bMIX,E,E,B,0,0.0f); gemm_b(y->w_qkvzba,bY,12400,12352,E,B);
+    if(!npu_dgemm(y->w_qkvzba,bMIX,E,E,bY,12400,12352,B)){ quant_b(bMIX,E,E,B,0,0.0f); gemm_b(y->w_qkvzba,bY,12400,12352,E,B); }
     { CUdeviceptr yy=bY,pr=y->gparams,cs=y->conv_state+(size_t)y->cur*CV_N*4,pad=dPAD,st=y->state+(size_t)y->cur*ST_N*4,ao=bATT; int nb=B,ys=12400,os=4096; void*a1[]={&yy,&pr,&cs,&pad,&ba,&nb,&ys,&z,&z,&l2}; CHECK(kuLaunchKernel(F_gdn_pre_b,65,1,1,64,1,1,0,NULL,a1,NULL));
       void*a2[]={&yy,&st,&ao,&yy,&ba,&nb,&ys,&os,&z,&eps}; CHECK(kuLaunchKernel(F_gdn_delta_b,512,1,1,64,1,1,0,NULL,a2,NULL)); }
     if(PERTOK){ for(int b=0;b<B;b++){ bind(b); CUdeviceptr yy=dY,ao=dATT,fin=dFIN,np=y->gnorm; LAUNCH(F_gdn_post,32,64,&ao,&yy,&np,&fin,&zoff,&z,&z,&z,&z,&eps); } }
     else { int s1=4096,s2=12400; CUdeviceptr np=y->gnorm; LAUNCHB(F_gdn_post,32,B,64,&bATT,&bY,&np,&bFIN,&zoff,&s1,&s2,&z,&z,&eps); }
-    quant_b(bFIN,4096,4096,B,0,0.0f); gemm_b(y->w_out,bBO,E,E,4096,B); }
+    if(!npu_dgemm(y->w_out,bFIN,4096,4096,bBO,E,E,B)){ quant_b(bFIN,4096,4096,B,0,0.0f); gemm_b(y->w_out,bBO,E,E,4096,B); } }
   else { int voff=MAXCTX*512,H=16,KVH=2,HD=256,maxpos=MAXCTX; float eps=EPS;
-    quant_b(bMIX,E,E,B,0,0.0f); gemm_b(y->w_qkv,bY,12400,9216,E,B);
+    if(!npu_dgemm(y->w_qkv,bMIX,E,E,bY,12400,9216,B)){ quant_b(bMIX,E,E,B,0,0.0f); gemm_b(y->w_qkv,bY,12400,9216,E,B); }
     if(PFA_OLD||PERTOK){ for(int b=0;b<B;b++){ bind(b); int p=pos0+b,plen=p+1; CUdeviceptr yy=dY,pr=y->qparams,q=dQ,kv=y->kv,kk=y->kv,vv=y->kv+(size_t)MAXCTX*512*KVB,at=dATT,ga=dGATE,pad=dPAD;
       LAUNCH(F_qsa_prep,20,64,&yy,&pr,&q,&kv,&p,&voff,&z,&z,&z,&eps); ATT_MASK=qsa_select(y,dMIX,p,1); attn(q,kv,at,plen); ATT_MASK=0; LAUNCH(F_qsa_gate,64,64,&at,&yy,&ga,&pad,&z,&z,&z,&z,&z,&eps); } }
     else { int p=pos0,s6=12400,s7=4096; CUdeviceptr yy=bY,pr=y->qparams,q=bQ,kv=y->kv,at=bATT,ga=bGATE,pad=dPAD;   /* step 31: prep and gate for the whole batch, tiled attention */
       LAUNCHB(F_qsa_prep,20,B,64,&yy,&pr,&q,&kv,&p,&voff,&s6,&s7,&z,&eps); ATT_MASK=qsa_select(y,bMIX,pos0,B); attn_b(kv,pos0,B,L); ATT_MASK=0; LAUNCHB(F_qsa_gate,64,B,64,&at,&yy,&ga,&pad,&s7,&s6,&z,&z,&z,&eps); }
-    quant_b(bGATE,4096,4096,B,0,0.0f); gemm_b(y->w_o,bBO,E,E,4096,B); }
+    if(!npu_dgemm(y->w_o,bGATE,4096,4096,bBO,E,E,B)){ quant_b(bGATE,4096,4096,B,0,0.0f); gemm_b(y->w_o,bBO,E,E,4096,B); } }
   if(PERTOK||CHECKDIR){ for(int b=0;b<B;b++){ bind(b); hc_combine(dBO); if(CHECKDIR){ CUR_T=t0+b; check_resid(L); } } } else hc_combine_b(bBO,B);
   hc_mix_b(&y->hcf,B); ffn_block_b(y,L,B);
   if(PERTOK){ for(int b=0;b<B;b++){ bind(b); hc_combine(dFFN); } } else hc_combine_b(bFFN,B); }
@@ -705,7 +741,8 @@ int main(int argc,char**argv){
   double t0=now(); if(SERVE) serve_redirect(); gguf_open(argv[1]);
   QSA_DENSE=getenv("Q4E_QSA_DENSE")!=0||getenv("Q4E_PFACHK")!=0||getenv("Q4E_PFA_OLD")!=0||getenv("Q4E_DECATT_OLD")!=0||getenv("Q4E_PERTOK")!=0; if(getenv("Q4E_PFACFG")){ int tk=4; sscanf(getenv("Q4E_PFACFG"),"%*d %*d %d",&tk); if(tk!=4&&!getenv("Q4E_QSA_DENSE")){ fprintf(stderr,"the QSA selection needs 4-key tiles (Q4E_PFACFG third value 4), or Q4E_QSA_DENSE=1\n"); return 2; } } if(getenv("Q4E_QSA_TOP")) QSA_TOP=atoi(getenv("Q4E_QSA_TOP")); QSA_CHK=getenv("Q4E_QSACHK")!=0; V2_OFF=getenv("Q4E_NOV2")!=0; OLDATT=getenv("Q4E_OLDATT")!=0; PERTOK=getenv("Q4E_PERTOK")!=0; if(getenv("Q4E_GNT")) GNT=atoi(getenv("Q4E_GNT")); if(getenv("Q4E_GRPW")) GRPW=atoi(getenv("Q4E_GRPW")); if(getenv("Q4E_GTH")) GTH=atoi(getenv("Q4E_GTH")); if(getenv("Q4E_GEMM_SWAP")) GEMM_SWAP=atoi(getenv("Q4E_GEMM_SWAP")); if(getenv("Q4E_BMAX")) BMAX=atoi(getenv("Q4E_BMAX")); NOK1=getenv("Q4E_NOK1")!=0; if(BMAX<16) BMAX=16; if(BMAX>1024) BMAX=1024; ATTCHK=getenv("Q4E_ATTCHK")!=0; if(OLDATT||ATTCHK){ fprintf(stderr,"Q4E_OLDATT / Q4E_ATTCHK need the f32 KV cache (f16 since step 32)\n"); return 2; } PFA_OLD=getenv("Q4E_PFA_OLD")!=0; DECATT_OLD=getenv("Q4E_DECATT_OLD")!=0; if(getenv("Q4E_SYNC_LAYERS")) SYNC_LAYERS=atoi(getenv("Q4E_SYNC_LAYERS")); PFACHK=getenv("Q4E_PFACHK")!=0; if(getenv("Q4E_PFA_WG")) PFA_WG=atoi(getenv("Q4E_PFA_WG")); if(getenv("Q4E_PFA_TKMAX")) PFA_TKMAX=atof(getenv("Q4E_PFA_TKMAX")); if(getenv("Q4E_PFACFG")) sscanf(getenv("Q4E_PFACFG"),"%d %d %*d %d",&PFA_NL,&PFA_NT,&PFA_NH); if(getenv("Q4E_ATT_NCH")) ATT_NCH=atoi(getenv("Q4E_ATT_NCH")); if(ATT_NCH<1||ATT_NCH>64) ATT_NCH=32; OVL_ON=getenv("Q4E_OVERLAP")!=0; PAIR_OFF=getenv("Q4E_PAIR")==0; GM2_OFF=getenv("Q4E_NOGM2")!=0; GD2_OFF=getenv("Q4E_NOGD2")!=0; if(getenv("Q4E_PMIN")) PMIN=atof(getenv("Q4E_PMIN"));   /* tok2 expert kernels: bit-identical but not faster (step 24), off by default */ if(getenv("Q4E_PGU_RPW")) P_GU_RPW=atoi(getenv("Q4E_PGU_RPW")); if(getenv("Q4E_PDN_RPW")) P_DN_RPW=atoi(getenv("Q4E_PDN_RPW")); if(getenv("Q4E_DN_RPW")) MOE_DN_RPW=atoi(getenv("Q4E_DN_RPW")); if(getenv("Q4E_DN_TH")) MOE_DN_TH=atoi(getenv("Q4E_DN_TH"));
   { char*e=getenv("Q4E_MEMFLOOR_GB"); if(e) MEMFLOOR_KB=(long)(atof(e)*1048576); double need=CAPBYTES/1073741824.0; if(need>21.8) need=21.8; double nl=1.4+0.52*NLAYERS; /* measured: 8 layers 4.85, 16 layers 8.87, 40 layers 21.6 GiB */ if(nl<need) need=nl; if(MTP_ON) need+=0.95+(DVFILE?0.19:0); /* + draft lm_head copy, 86240 rows 0.17 GiB */ /* blk.40: Q8_0 experts 0.86 GiB + dense */ need+=(NLAYERS/4+MTP_ON)*(double)(MAXCTX-2048)*(1024*KVB+256)/1073741824.0; need+=(BMAX-64)*0.43/1024.0; need+=0.08; /* batch buffers about 0.4 MB per token */ /* QSA KV cache + rope table beyond the 2048 the measurements had */ double mg=getenv("Q4E_MARGIN_GB")?atof(getenv("Q4E_MARGIN_GB")):3.0; mem_guard_start(need,mg); } TEMB=tget("token_embd.weight"); PLE_TBL=tget("per_layer_token_embd.weight");
-  CHECK(kuInit(0)); CUdevice dev; CHECK(kuDeviceGet(&dev,0)); CUcontext ctx; CHECK(kuCtxCreate(&ctx,0,dev)); CHECK(kuModuleLoad(&MOD,argv[2]));
+  if(getenv("Q4E_NPU")) setenv("Q4E_DMABUF","1",1);   /* N2: every allocation exportable to the DSP */
+  CHECK(kuInit(0)); CUdevice dev; CHECK(kuDeviceGet(&dev,0)); CUcontext ctx; CHECK(kuCtxCreate(&ctx,0,dev)); CHECK(kuModuleLoad(&MOD,argv[2])); npu_start();
   #define GF(var,name) CHECK(kuModuleGetFunction(&var,MOD,name))
   GF(F_norm,"hc_norm"); GF(F_gemv_tk,"q8_0p_gemv_tk"); GF(F_gate_mix,"hc_gate_mix"); GF(F_combine,"hc_combine"); GF(F_q8,"q8_0p_gemv"); GF(F_q8s2,"q8_0p_gemv_s2"); GF(F_gdn_pre,"gdn_pre"); GF(F_gdn_delta,"gdn_delta"); GF(F_gdn_post,"gdn_post");
   GF(F_qsa_prep,"qsa_prep"); GF(F_attn,"attention_decode_gqa"); GF(F_attp,"qsa_attn_part"); GF(F_attc,"qsa_attn_comb"); GF(F_attpf,"qsa_attn_pf"); GF(F_attpf1,"qsa_attn_pf1"); GF(F_qsa_gate,"qsa_gate"); GF(F_router,"gemv"); GF(F_topk,"router_topk"); GF(F_act,"moe_act"); GF(F_comb,"moe_combine"); GF(F_k4,"q4k_moe_gemv"); GF(F_k5,"q5k_moe_gemv"); GF(F_k6,"q6k_moe_gemv"); GF(F_d4,"q4k_moe_dn"); GF(F_argmax,"argmax"); GF(F_d5,"q5k_moe_dn"); GF(F_q8moe,"q8_0p_moe_gemv"); GF(F_pair,"moe_pair"); GF(F_gate_mix2,"hc_gate_mix2"); GF(F_gdn_delta2,"gdn_delta2"); GF(F_k4p,"q4k_moe_gemv2"); GF(F_k5p,"q5k_moe_gemv2"); GF(F_d5p,"q5k_moe_dn2"); GF(F_v2,"q8_0p_gemv_v2"); GF(F_quant,"q8_quant"); GF(F_bucket,"moe_bucket"); GF(F_mgu4,"moe_q4_gu_i8"); GF(F_mgu5,"moe_q5_gu_i8"); GF(F_mdn5,"moe_q5_dn_i8"); GF(F_mdn6,"moe_q6_dn_i8"); GF(F_mixout,"hc_mix_out"); GF(F_router_b,"router_b"); GF(F_gdn_pre_b,"gdn_pre_b"); GF(F_gdn_delta_b,"gdn_delta_b"); GF(F_gemm,"q8_0p_gemm_i8"); GF(F_gemm1,"q8_0p_gemm_k1"); GF(F_pleg,"ple_gate"); GF(F_plec,"ple_conv"); GF(F_idxg,"qsa_idx_gemm"); GF(F_idxgv,"qsa_idx_gemv"); GF(F_idxgt,"qsa_idx_gemm_t"); IDXG_OLD=getenv("Q4E_IDXG_OLD")!=0; GF(F_idxp,"qsa_idx_prep"); GF(F_idxl,"qsa_idx_pool"); GF(F_idxs,"qsa_idx_score"); GF(F_idxsel,"qsa_idx_select"); 

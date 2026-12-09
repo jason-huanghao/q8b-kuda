@@ -391,7 +391,9 @@ AEEResult q8bnpu_mm_q8p(remote_handle64 h, uint32_t w_va, uint32_t n, uint32_t k
     c->w = (const uint8_t *)(uintptr_t)w_va; c->k = k; c->wrow = k / 256 * UNIT; c->n = n; c->nku = k / 256; c->nkt = k / 32;
     c->xstride = xstride; c->ystride = ystride; c->dbg = flags; c->hmx_us = c->w0_us = 0;
     /* flags: 1 = invalidate x (written by the CPU/GPU), 4 = invalidate W (once after upload), 2 = flush y */
-    if (flags & 1) qurt_mem_cache_clean((qurt_addr_t)x_va, (qurt_size_t)m * xstride * 4, QURT_MEM_CACHE_INVALIDATE, QURT_MEM_DCACHE);
+    /* cache ranges end at the last element used: x / y may be column slices of a larger buffer (x[m][k] at stride xstride), and a range past
+     * the mapping fails with AEE_EBADPERMS */
+    if (flags & 1) qurt_mem_cache_clean((qurt_addr_t)x_va, ((qurt_size_t)(m - 1) * xstride + k) * 4, QURT_MEM_CACHE_INVALIDATE, QURT_MEM_DCACHE);
     if (flags & 4) qurt_mem_cache_clean((qurt_addr_t)w_va, (qurt_size_t)n * c->wrow, QURT_MEM_CACHE_INVALIDATE, QURT_MEM_DCACHE);
     /* VTCM budget (HMX page): activations mb*k*2 + 2 weight buffers G*32*k*2 + 2 output buffers mb*G*32*2; scratch 16 KB per worker
      * in the aux pages (or the page's tail) */
@@ -431,7 +433,7 @@ AEEResult q8bnpu_mm_q8p(remote_handle64 h, uint32_t w_va, uint32_t n, uint32_t k
         for (uint32_t st = 0; st < c->ng + 2; st++) { c->step = st; run_phase(c, PH_STEP); }
         ts += HAP_perf_get_time_us() - b;
     }
-    if (flags & 2) qurt_mem_cache_clean((qurt_addr_t)y_va, (qurt_size_t)m * ystride * 4, QURT_MEM_CACHE_FLUSH, QURT_MEM_DCACHE);
+    if (flags & 2) qurt_mem_cache_clean((qurt_addr_t)y_va, ((qurt_size_t)(m - 1) * ystride + n) * 4, QURT_MEM_CACHE_FLUSH, QURT_MEM_DCACHE);
     if (flags & 0x100) { *us_tot = c->G; *us_act = mb_max; *us_dq = c->ng; *us_hmx = c->hmx_size; *us_out = c->aux_size; return 0; }
     *us_tot = HAP_perf_get_time_us() - t0; *us_act = ta; *us_dq = ts; *us_hmx = c->hmx_us; *us_out = c->w0_us;
     return AEE_SUCCESS;

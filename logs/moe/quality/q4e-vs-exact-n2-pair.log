@@ -1,0 +1,44 @@
+memguard: start, MemAvailable 26.31 GiB, floor 2.0 GiB
+heapshim: GPU heap 24.00 GiB (3/4 of RAM would be 23.02 GiB)
+mem guard: MemAvailable 26.31 GiB, need 23.45 + margin 2.00 GiB, floor 1.50 GiB
+npu: on, 4 HVX threads
+loaded layer 7, device 5.19 GiB, 5.4 s
+loaded layer 15, device 9.27 GiB, 9.9 s
+loaded layer 23, device 13.35 GiB, 14.0 s
+loaded layer 31, device 17.43 GiB, 18.4 s
+loaded layer 39, device 22.18 GiB, 23.8 s
+draft vocabulary moe/engine/draft-vocab.bin: 86240 of 248320 tokens, draft lm_head 179 MiB
+loaded MTP block (blk.40), device 23.23 GiB
+streamed expert layers: 0 of 40; device bytes 23.23 GiB; load 24.9 s
+kld: logs/moe/quality/kld-exact-512.bin n_ctx 512 chunks 3 (using 3), scoring positions 256..510, path batched prefill (int8 GEMM)
+kld: chunk 0 done, running mean KLD 0.019183, same top 96.08%, PPL ours 1.9095 base 1.8929 (9.6 s)
+kld: chunk 1 done, running mean KLD 0.021762, same top 94.90%, PPL ours 1.9689 base 1.9536 (18.9 s)
+kld: chunk 2 done, running mean KLD 0.021471, same top 95.16%, PPL ours 2.2947 base 2.2660 (28.1 s)
+KLD RESULT: positions 765 | mean KLD 0.021471 | max KLD 1.8238 (pos 401) | same top-1 95.163% | PPL ours 2.2947 llama.cpp 2.2660 (ratio 1.01263) | RMS dp 5.4675% max |dp| 0.8354
+KLD by position quarter (256..510):  [0] mean 0.015670 top1 97.92%  [1] mean 0.007933 top1 95.83%  [2] mean 0.035252 top1 93.23%  [3] mean 0.027117 top1 93.65%
+kld: extra prefill pass with the NPU off (Q4E_KLD_PAIR), same process
+kld: logs/moe/quality/kld-exact-512.bin n_ctx 512 chunks 3 (using 3), scoring positions 256..510, path batched prefill (int8 GEMM)
+kld: chunk 0 done, running mean KLD 0.012459, same top 96.47%, PPL ours 1.9175 base 1.8929 (10.2 s)
+kld: chunk 1 done, running mean KLD 0.016872, same top 95.29%, PPL ours 1.9702 base 1.9536 (20.2 s)
+kld: chunk 2 done, running mean KLD 0.016750, same top 95.82%, PPL ours 2.2928 base 2.2660 (30.6 s)
+KLD RESULT: positions 765 | mean KLD 0.016750 | max KLD 1.1787 (pos 401) | same top-1 95.817% | PPL ours 2.2928 llama.cpp 2.2660 (ratio 1.01179) | RMS dp 4.1670% max |dp| 0.3662
+KLD by position quarter (256..510):  [0] mean 0.011250 top1 97.40%  [1] mean 0.008867 top1 95.83%  [2] mean 0.025986 top1 95.83%  [3] mean 0.020961 top1 94.18%
+kld pair logs/moe/quality/kld-exact-512.bin, 765 positions: NPU prefill 0.021471 +- 0.003691, GPU prefill 0.016750 +- 0.001959 (mean +- standard error); paired difference NPU - GPU +0.004721 +- 0.002711, bootstrap 95 % interval +0.000458 .. +0.010711; the 10 positions with the largest |difference| sum to +0.004185; top-1 NPU 95.163 % GPU 95.817 % (right only on NPU 12, only on GPU 17)
+kld pair: per-position values in logs/moe/quality/n2pair-kld-exact-512.bin.tsv
+kld: logs/moe/quality/long/q4-sparse-4096.bin n_ctx 4096 chunks 2 (using 2), scoring positions 2048..4094, path batched prefill (int8 GEMM)
+kld: chunk 0 done, running mean KLD 0.048450, same top 92.87%, PPL ours 3.4777 base 3.4892 (77.5 s)
+kld: chunk 1 done, running mean KLD 0.054418, same top 93.26%, PPL ours 3.1949 base 3.1827 (155.1 s)
+KLD RESULT: positions 4094 | mean KLD 0.054418 | max KLD 4.4574 (pos 2399) | same top-1 93.258% | PPL ours 3.1949 llama.cpp 3.1827 (ratio 1.00382) | RMS dp 8.4697% max |dp| 0.9473
+KLD by position quarter (2048..4094):  [0] mean 0.070599 top1 92.38%  [1] mean 0.039675 top1 94.04%  [2] mean 0.057293 top1 92.29%  [3] mean 0.050096 top1 94.32%
+kld: extra prefill pass with the NPU off (Q4E_KLD_PAIR), same process
+kld: logs/moe/quality/long/q4-sparse-4096.bin n_ctx 4096 chunks 2 (using 2), scoring positions 2048..4094, path batched prefill (int8 GEMM)
+kld: chunk 0 done, running mean KLD 0.049195, same top 93.21%, PPL ours 3.4503 base 3.4892 (84.4 s)
+kld: chunk 1 done, running mean KLD 0.052702, same top 93.94%, PPL ours 3.1905 base 3.1827 (167.0 s)
+KLD RESULT: positions 4094 | mean KLD 0.052702 | max KLD 3.8151 (pos 3783) | same top-1 93.942% | PPL ours 3.1905 llama.cpp 3.1827 (ratio 1.00245) | RMS dp 8.1679% max |dp| 0.9263
+KLD by position quarter (2048..4094):  [0] mean 0.069385 top1 93.26%  [1] mean 0.038036 top1 94.43%  [2] mean 0.050249 top1 93.36%  [3] mean 0.053140 top1 94.72%
+kld pair logs/moe/quality/long/q4-sparse-4096.bin, 4094 positions: NPU prefill 0.054418 +- 0.002949, GPU prefill 0.052702 +- 0.002544 (mean +- standard error); paired difference NPU - GPU +0.001716 +- 0.002421, bootstrap 95 % interval -0.002982 .. +0.006737; the 10 positions with the largest |difference| sum to +0.001908; top-1 NPU 93.258 % GPU 93.942 % (right only on NPU 96, only on GPU 124)
+kld pair: per-position values in logs/moe/quality/n2pair-q4-sparse-4096.bin.tsv
+mem guard: lowest MemAvailable during kld 3.05 GiB
+npu: 2280 matmuls, wall 103.44 s (incl. GPU sync), DSP 13.79 s, 126 maps
+memguard: done rc=0, lowest MemAvailable 3.06 GiB
+gpu-run: rc=0, Unevictable 0.59 -> 3.95 GiB

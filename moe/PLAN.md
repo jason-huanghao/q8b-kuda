@@ -190,3 +190,9 @@ Prefill +7.7-7.9 % (3k / 10k), NMSE vs the GPU path = the GPU's int8 error. Open
 NPU calls are more accurate than the GPU on every check (fp64, all 40 layers, no stale data, no bias); 16-layer KLD vs our decode path shows dense precision does not
 set the prefill gap. Q4E_NPU stays opt-in. Before N3/N4: settle in the next boot whether +0.0047 is systematic (Q4E_NPU_MASK=18 full run) or metric sensitivity;
 the prefill-vs-exact gap itself points at the int8 expert activations (C / N3 target).
+
+### Progress (2026-12-09 18:55): N2 paired full-model check done (RESULTS.md "NPU step N2: paired full-model check")
+512: NPU - GPU +0.0047, 95 % interval +0.0005..+0.0107, but median difference 0, sign test even, 89 % of the gap from 10 positions (half from one). 4k: +0.0017,
+interval includes 0. No systematic quality loss; the formal gate is still failed because one flipped position moves its mean by up to 0.0024. Decision for
+the user: make Q4E_NPU default (prefill +13 %) on this evidence, or change the gate (more positions / paired test). Next technical steps unchanged: N3 (experts
+on the NPU), N4 (overlap), K = 4096 double dequantization.

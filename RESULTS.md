@@ -781,3 +781,24 @@ NPU only for the out-projections (2048 x 4096) and the shared expert gate/up (10
   512 PPL ratio and max KLD. With every NPU call verified more accurate than the GPU path, this points at the metric's sensitivity (765 positions, heavy-tailed
   per-position KLD) rather than a systematic NPU error. The gate as defined is failed by both NPU variants; deciding needs error bars: a paired per-position
   comparison (GPU and NPU prefill passes on the same positions in one process).
+
+### NPU step N2: paired full-model check (2026-12-09 18:42, fresh boot after an automatic reboot; scripts/test-full-n2-pair.sh, logs/moe/quality/q4e-vs-exact-n2-pair.log)
+One process, every KLD file scored twice on the same positions: batched prefill with the NPU (all classes) and with the NPU off (Q4E_KLD_PAIR). Both passes reproduce
+the separate runs bit for bit (NPU 0.021471, GPU 0.016750 at 512; 0.054418 / 0.052702 at 4k). Per-position values: logs/moe/quality/n2pair-*.tsv.
+| | 512 vs exact F16 (765 positions) | 4096 vs llama.cpp Q4 (4094 positions) |
+|---|---|---|
+| mean KLD NPU / GPU (+- standard error) | 0.021471 +- 0.003691 / 0.016750 +- 0.001959 | 0.054418 +- 0.002949 / 0.052702 +- 0.002544 |
+| paired mean difference NPU - GPU, bootstrap 95 % | +0.004721 +- 0.002711, +0.000458 .. +0.010711 | +0.001716 +- 0.002421, -0.002982 .. +0.006737 |
+| median per-position difference | 0.000000 | 0.000000 |
+| positions where NPU / GPU is lower (sign test) | 377 / 388 (z +0.40) | 2061 / 2033 (z -0.44) |
+| median KLD NPU / GPU | 0.00128 / 0.00131 | 0.00283 / 0.00280 |
+| share of the mean difference from the 10 largest positions | +0.004185 of +0.004721 | +0.001908 of +0.001716 |
+| largest single position | chunk 0 pos 491: NPU 1.805, GPU 0.0002 (+0.00236 on the mean) | +0.00098 on the mean |
+| top-1 right only on NPU / only on GPU | 12 / 17 | 96 / 124 |
+- At 512 tokens the whole gap is a handful of positions where the next-token distribution flips (half of it one position); the body of the distribution is
+  unchanged (median, 90th percentile 0.0447 vs 0.0453, sign test even). At 4k the difference is inside the interval. No systematic quality loss from the NPU.
+- The 4k top-1 flips lean to the GPU (96 vs 124, z ~1.9): the 4k reference is llama.cpp Q4 with int8-rounded activations, which the GPU int8 path shares.
+- The gate (PROTOCOL.md: mean KLD <= 0.0183, top-1 >= 95.16 % on these 765 positions) is still formally failed by the NPU run (0.02147): with this heavy-tailed
+  per-position KLD a single flipped position moves the mean by up to 0.0024, i.e. the gate's resolution is coarser than the N2 effect. Q4E_NPU stays opt-in
+  until the user decides (accept on the paired evidence, or a gate with more positions / a paired test).
+- Leak: Unevictable 0.59 -> 3.95 GiB after this run (no further full run this boot).

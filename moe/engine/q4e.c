@@ -473,6 +473,7 @@ static int TOKS[CTX_LIMIT+16];
 static int KLD_ON, KLD_FIRST, KLD_LAST; static const uint16_t *KLD_BASE; static int KLD_NV; static uint16_t*KLD_SAVEBUF;  /* rows for positions FIRST..LAST of the current chunk */
 static double K_nll,K_nllb,K_kld,K_pd2,K_maxpd; static long K_n,K_same; static double K_kldmax; static int K_kldmax_pos;
 static double K_bk[4]; static long K_bn[4],K_bs[4];   /* quarters of the scored position range */
+static int KP_CUR=-1; static double*KPV[4]; static char*KPS[4]; static long KPN[4];   /* per-position KLD and same-top-1 of each pass (Q4E_KLD_PAIR) */
 static void kld_eval(const float*lg,int pos){
   const uint16_t*bp=KLD_BASE+(size_t)(pos-KLD_FIRST)*KLD_NV; int tok=TOKS[pos+1]; const int NVOC=248320;
   float mx=lg[0]; int im=0; for(int i=1;i<NVOC;i++) if(lg[i]>mx){ mx=lg[i]; im=i; }
@@ -482,9 +483,26 @@ static void kld_eval(const float*lg,int pos){
   for(int i=0;i<NVOC;i++){ float pl=sc*bp[i]+mn; if(i==0||pl>pbm){ pbm=pl; ib=i; } if(pl>-16.f){ double pb=exp(pl); sum+=pb*(pl-(lg[i]-lse)); } }
   K_nll+=nll; K_nllb+=nllb; K_kld+=sum; K_n++; K_same+=(im==ib); { int q=(pos-KLD_FIRST)*4/(KLD_LAST-KLD_FIRST+1); K_bk[q]+=sum; K_bn[q]++; K_bs[q]+=(im==ib); } if(sum>K_kldmax){ K_kldmax=sum; K_kldmax_pos=pos; }
   double pd=exp(-nll)-exp(-nllb); K_pd2+=pd*pd; if(fabs(pd)>K_maxpd) K_maxpd=fabs(pd);
+  if(KP_CUR>=0&&K_n<=(1<<16)){ if(!KPV[KP_CUR]){ KPV[KP_CUR]=malloc((size_t)8<<16); KPS[KP_CUR]=malloc((size_t)1<<16); } KPV[KP_CUR][K_n-1]=sum; KPS[KP_CUR][K_n-1]=im==ib; KPN[KP_CUR]=K_n; }
   if(KLD_SAVEBUF){   /* Q4E_KLD_SAVE: our own log-probs in the base-file row format (floor -20, 16-bit steps of 20/65535 at most) */
     uint16_t*o=KLD_SAVEBUF+(size_t)(pos-KLD_FIRST)*KLD_NV; float lmn=-20.f,lmx=(float)(mx-lse),scl=(lmx-lmn)/65535.f; memcpy(o,&scl,4); memcpy(o+2,&lmn,4);
     for(int i=0;i<NVOC;i++){ double l=lg[i]-lse; if(l<lmn) l=lmn; o[4+i]=(uint16_t)lrint((l-lmn)/scl); } } }
+/* Q4E_KLD_PAIR: paired comparison of the NPU prefill pass (0) and the GPU-only prefill pass (3) on the same positions: mean KLD of each with its
+ * standard error, the paired difference with a bootstrap 95 % interval, top-1 flips, and how much of the difference the 10 largest positions carry */
+static int cmpd(const void*a,const void*b);
+static int cmp_dabs(const void*a,const void*b){ double x=fabs(*(const double*)a),y=fabs(*(const double*)b); return x<y?1:x>y?-1:0; }
+static void kld_pair_report(const char*file){
+  long n=KPN[0]<KPN[3]?KPN[0]:KPN[3]; if(n<2) return; double sa=0,sb=0,qa=0,qb=0,sd=0,qd=0; long ta=0,tb=0,oa=0,ob=0; double*d=malloc(n*8);
+  for(long i=0;i<n;i++){ double a=KPV[0][i],b=KPV[3][i]; sa+=a; sb+=b; qa+=a*a; qb+=b*b; d[i]=a-b; sd+=d[i]; qd+=d[i]*d[i]; ta+=KPS[0][i]; tb+=KPS[3][i]; oa+=KPS[0][i]&&!KPS[3][i]; ob+=KPS[3][i]&&!KPS[0][i]; }
+  double ma=sa/n,mb=sb/n,md=sd/n, sea=sqrt((qa/n-ma*ma)/(n-1)), seb=sqrt((qb/n-mb*mb)/(n-1)), sed=sqrt((qd/n-md*md)/(n-1));
+  double*bs=malloc(2000*8); uint64_t r=0x9e3779b97f4a7c15ull; for(int k=0;k<2000;k++){ double t=0; for(long i=0;i<n;i++){ r=r*6364136223846793005ull+1442695040888963407ull; t+=d[(r>>33)%n]; } bs[k]=t/n; }
+  qsort(bs,2000,8,cmpd); qsort(d,n,8,cmp_dabs); double top=0; for(int i=0;i<10&&i<n;i++) top+=d[i];
+  printf("kld pair %s, %ld positions: NPU prefill %.6f +- %.6f, GPU prefill %.6f +- %.6f (mean +- standard error); paired difference NPU - GPU %+.6f +- %.6f, bootstrap 95 %% interval %+.6f .. %+.6f; "
+         "the 10 positions with the largest |difference| sum to %+.6f; top-1 NPU %.3f %% GPU %.3f %% (right only on NPU %ld, only on GPU %ld)\n",
+         file,n,ma,sea,mb,seb,md,sed,bs[50],bs[1949],top/n,100.0*ta/n,100.0*tb/n,oa,ob);
+  const char*pre=getenv("Q4E_KLD_PAIR"); if(pre&&*pre&&strcmp(pre,"1")){ char fn[600]; const char*bn=strrchr(file,'/'); snprintf(fn,sizeof fn,"%s-%s.tsv",pre,bn?bn+1:file); FILE*o=fopen(fn,"w");
+    if(o){ fprintf(o,"i\tkld_npu\tkld_gpu\ttop1_npu\ttop1_gpu\n"); for(long i=0;i<n;i++) fprintf(o,"%ld\t%.6g\t%.6g\t%d\t%d\n",i,KPV[0][i],KPV[3][i],KPS[0][i],KPS[3][i]); fclose(o); printf("kld pair: per-position values in %s\n",fn); } }
+  free(d); free(bs); }
 static int kld_want(int pos){ return KLD_ON&&pos>=KLD_FIRST&&pos<=KLD_LAST; }
 
 static void embed(int tok,float*out){ deq_q8_row(tdata(TEMB)+(size_t)tok*(E/32*34),E,out); }
@@ -795,8 +813,11 @@ int main(int argc,char**argv){
   if((MTP_ON||KLDV2)&&nstream){ fprintf(stderr,"--mtp / --kld-v2 need every expert layer resident (raise --cap-gb or use fewer --layers)\n"); return 2; }
   if(SERVE){ int rc=serve_loop(); CHECK(kuCtxDestroy(ctx)); return rc; }
   if(NKLD){ if(NLAYERS!=NLAY) fprintf(stderr,"WARNING: kld with %d of %d layers is meaningless except as a smoke test\n",NLAYERS,NLAY); int nb0=NOBATCH; int*toks0=malloc(sizeof TOKS); memcpy(toks0,TOKS,sizeof TOKS);
-    for(int f=0;f<NKLD;f++) for(int pass=0;pass<3;pass++){ if(pass==1&&!KLDBOTH) continue; if(pass==2&&!getenv("Q4E_KLD_DENSE")) break; int qd0=QSA_DENSE; if(KLDBOTH) NOBATCH=pass; if(KLDV2) NOBATCH=2;
-      if(pass==2){ NOBATCH=0; QSA_DENSE=1; printf("kld: extra pass with dense QSA attention (Q4E_KLD_DENSE=1), same process\n"); }   /* A/B of the sparse selection */ K_nll=K_nllb=K_kld=K_pd2=K_maxpd=0; K_n=K_same=0; K_kldmax=0; memset(K_bk,0,sizeof K_bk); memset(K_bn,0,sizeof K_bn); memset(K_bs,0,sizeof K_bs); run_kld(KLDFILES[f],KLDCH); QSA_DENSE=qd0; }
+    for(int f=0;f<NKLD;f++){ KPN[0]=KPN[3]=0; for(int pass=0;pass<4;pass++){ if(pass==1&&!KLDBOTH) continue; if(pass==2&&!getenv("Q4E_KLD_DENSE")) continue; if(pass==3&&!(getenv("Q4E_KLD_PAIR")&&NPU_ON)) continue;
+      int qd0=QSA_DENSE,npu0=NPU_ON; if(KLDBOTH) NOBATCH=pass; if(KLDV2) NOBATCH=2; KP_CUR=pass==0||pass==3?pass:-1;
+      if(pass==2){ NOBATCH=0; QSA_DENSE=1; printf("kld: extra pass with dense QSA attention (Q4E_KLD_DENSE=1), same process\n"); }
+      if(pass==3){ NOBATCH=0; NPU_ON=0; printf("kld: extra prefill pass with the NPU off (Q4E_KLD_PAIR), same process\n"); }   /* A/B of the sparse selection */ K_nll=K_nllb=K_kld=K_pd2=K_maxpd=0; K_n=K_same=0; K_kldmax=0; memset(K_bk,0,sizeof K_bk); memset(K_bn,0,sizeof K_bn); memset(K_bs,0,sizeof K_bs); run_kld(KLDFILES[f],KLDCH); QSA_DENSE=qd0; NPU_ON=npu0; KP_CUR=-1; }
+      if(KPN[3]) kld_pair_report(KLDFILES[f]); }
     memcpy(TOKS,toks0,sizeof TOKS); free(toks0);
     NOBATCH=nb0; KLD_ON=0; reset_state(); printf("mem guard: lowest MemAvailable during kld %.2f GiB\n",MEM_MIN_KB/1048576.0); if(!ntok&&!PROMPTS){ CHECK(kuCtxDestroy(ctx)); return 0; } }
   if(PROMPTS){ if(!MTP_ON){ fprintf(stderr,"--prompts needs --mtp\n"); return 2; } run_prompts(PROMPTS,gen); printf("mem guard: lowest MemAvailable during run %.2f GiB\n",MEM_MIN_KB/1048576.0); CHECK(kuCtxDestroy(ctx)); return 0; }

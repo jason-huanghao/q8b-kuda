@@ -1,0 +1,26 @@
+memguard: start, MemAvailable 25.25 GiB, floor 2.0 GiB
+mem guard: MemAvailable 25.25 GiB, need 10.01 + margin 3.00 GiB, floor 1.50 GiB
+npu: on, 4 HVX threads
+loaded layer 7, device 5.15 GiB, 5.3 s
+loaded layer 15, device 9.19 GiB, 9.6 s
+WARNING: kld with 16 of 40 layers is meaningless except as a smoke test
+streamed expert layers: 0 of 16; device bytes 9.19 GiB; load 9.6 s
+kld: /tmp/claude-1000/s/139475362552/scratchpad/l16-dec.bin n_ctx 512 chunks 3 (using 3), scoring positions 256..510, path batched prefill (int8 GEMM)
+kld: chunk 0 done, running mean KLD 0.002125, same top 89.41%, PPL ours 63549.1832 base 63417.7424 (5.7 s)
+kld: chunk 1 done, running mean KLD 0.002595, same top 89.02%, PPL ours 53384.0555 base 53135.3458 (11.4 s)
+kld: chunk 2 done, running mean KLD 0.004464, same top 89.15%, PPL ours 36541.3301 base 36105.2202 (17.0 s)
+KLD RESULT: positions 765 | mean KLD 0.004464 | max KLD 0.0828 (pos 357) | same top-1 89.150% | PPL ours 36541.3301 llama.cpp 36105.2202 (ratio 1.01208) | RMS dp 0.0182% max |dp| 0.0034
+KLD by position quarter (256..510):  [0] mean 0.004094 top1 90.10%  [1] mean 0.005985 top1 86.98%  [2] mean 0.004662 top1 88.02%  [3] mean 0.003092 top1 91.53%
+kld: extra prefill pass with the NPU off (Q4E_KLD_PAIR), same process
+kld: /tmp/claude-1000/s/139475362552/scratchpad/l16-dec.bin n_ctx 512 chunks 3 (using 3), scoring positions 256..510, path batched prefill (int8 GEMM)
+kld: chunk 0 done, running mean KLD 0.002044, same top 90.20%, PPL ours 63618.2929 base 63417.7424 (6.1 s)
+kld: chunk 1 done, running mean KLD 0.002463, same top 88.82%, PPL ours 53475.1755 base 53135.3458 (12.6 s)
+kld: chunk 2 done, running mean KLD 0.004402, same top 88.89%, PPL ours 35502.0308 base 36105.2202 (18.9 s)
+KLD RESULT: positions 765 | mean KLD 0.004402 | max KLD 0.1284 (pos 377) | same top-1 88.889% | PPL ours 35502.0308 llama.cpp 36105.2202 (ratio 0.98329) | RMS dp 0.0283% max |dp| 0.0064
+KLD by position quarter (256..510):  [0] mean 0.004079 top1 89.58%  [1] mean 0.006359 top1 89.06%  [2] mean 0.004163 top1 85.42%  [3] mean 0.002985 top1 91.53%
+kld pair /tmp/claude-1000/s/139475362552/scratchpad/l16-dec.bin, 765 positions: NPU prefill 0.004464 +- 0.000278, GPU prefill 0.004402 +- 0.000304 (mean +- standard error); paired difference NPU - GPU +0.000062 +- 0.000277, bootstrap 95 % interval -0.000543 .. +0.000555; the 10 positions with the largest |difference| sum to -0.000123; top-1 NPU 89.150 % GPU 88.889 % (right only on NPU 25, only on GPU 23)
+kld pair: per-position values in logs/moe/n2/l16-pair-l16-dec.bin.tsv
+mem guard: lowest MemAvailable during kld 15.26 GiB
+npu: 144 matmuls, wall 6.07 s (incl. GPU sync), DSP 0.90 s, 54 maps
+memguard: done rc=0, lowest MemAvailable 15.26 GiB
+gpu-run: rc=0, Unevictable 1.72 -> 1.73 GiB

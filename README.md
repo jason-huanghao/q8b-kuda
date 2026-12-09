@@ -62,5 +62,10 @@ Correctness: ~1e-5 max |dlogit| against the engine's own fp64 reference; greedy 
 - `logs/` — raw logs behind every number in `RESULTS.md` (large logits dumps are omitted and regenerable).
 
 ## Licensing
-Files derived from EwokOS (e.g. `port/gen_gemv_th.py`, `port/patches/*`, shader conversion inputs) follow the upstream license (Apache-2.0).
-No license has been chosen yet for the rest of this repo; add a `LICENSE` file before reuse.
+Apache License 2.0 (`LICENSE`), the license of the upstream EwokOS code that parts of this repo derive from (`port/gen_gemv_th.py`,
+`port/patches/*`, the shader conversion inputs). Third-party code that is fetched, not vendored, keeps its own license: EwokOS (Apache-2.0),
+llama.cpp and the strongtz V68 port (MIT), the Qualcomm Hexagon SDK (Qualcomm's license; not included, install it yourself).
+Models are not included; Qwen4-35B-A3B follows its own license.
+
+`CLAUDE.md`, `.claude/settings.json`, `OPTIMIZATION_LOG.md` and `notes/` are the working notes of the Claude Code sessions that did this work
+(rules, automatic-reboot handoff); they are kept for the record.

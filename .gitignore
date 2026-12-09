@@ -19,8 +19,8 @@ logs/moe/quality/long/*.bin
 DONE
 
 # local / Claude Code session files
-.claude/
-CLAUDE.md
+.claude/settings.local.json
 .resume_test_result
 logs/moe/*.f64
 moe/quality/replies/*.err
+logs/server-engine.log

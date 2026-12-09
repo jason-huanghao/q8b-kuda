@@ -1,0 +1,29 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(~/bin/reboot-and-resume.sh)",
+      "Bash(/home/radxa/bin/reboot-and-resume.sh)",
+      "Bash(bash scripts/*)",
+      "Bash(bash ~/q8b-kuda/scripts/*)",
+      "Bash(python3 *)",
+      "Bash(cmake *)",
+      "Bash(ninja *)",
+      "Bash(make *)",
+      "Bash(git status*)",
+      "Bash(git diff*)",
+      "Bash(git log*)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(ls *)",
+      "Bash(cat *)",
+      "Bash(head *)",
+      "Bash(tail *)",
+      "Bash(grep *)",
+      "Bash(sed -n *)",
+      "Bash(dmesg*)",
+      "Bash(sha256sum *)",
+      "Edit",
+      "Write"
+    ]
+  }
+}

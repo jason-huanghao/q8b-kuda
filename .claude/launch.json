@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "chat-ui-mock",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": ["moe/server/ui_mock.py", "8090"],
+      "port": 8090
+    }
+  ]
+}

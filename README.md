@@ -23,6 +23,11 @@ Quality against exact arithmetic (the same Q4 weights expanded to F16, llama.cpp
 llama.cpp's own CPU Q4 path scores 0.0183 / 95.2 % on the same test. Batched prefill with the NPU: 0.0215 / 95.2 % (accepted exception, see
 PROTOCOL.md). MTP and the two-stage output layer are exact: generated ids are identical with and without them.
 
+**Chat with it:** `bash scripts/serve.sh` (or `--lan` with an API key) starts a web chat page and an OpenAI-compatible API at
+`http://<board>:8080/v1` for any client or agent (Hermes Agent, Pi, opencode, the OpenAI SDKs): see `docs/agents.md`.
+
+![chat page](docs/wechat/webchat.jpg)
+
 Main pieces (details and numbers in RESULTS.md):
 - unit-planar Q8_0 / Q4_K / Q5_K / Q6_K GEMV and int8 GEMM kernels near the board's ~59 GB/s read ceiling; experts grouped per token or per batch;
 - Gated DeltaNet, QSA sparse attention with its lightning indexer, hyper-connections, per-layer embeddings, all on the GPU;

@@ -1,0 +1,12 @@
+local mode: http://127.0.0.1:8080   (bash scripts/serve.sh --lan for other machines)
+owner=gpu since=21:53 until~=21:53 what=chat server (scripts/serve.sh)
+loading the model (engine log: /home/radxa/q8b-kuda/logs/server-engine.log) ...
+ready in 33 s: http://127.0.0.1:8080  (context 16384, MTP on)
+request: prompt 28 tokens (0 cached), prefill 28 in 1.23 s, generated 35 in 2.39 s (14.2 tok/s), drafts 23 accepted 13, eos
+request: prompt 179 tokens (0 cached), prefill 179 in 3.57 s, generated 25 in 1.41 s (17.0 tok/s), drafts 13 accepted 13, eos
+request: prompt 179 tokens (178 cached), prefill 1 in 0.08 s, generated 25 in 1.38 s (17.4 tok/s), drafts 13 accepted 13, eos
+request: prompt 36 tokens (0 cached), prefill 36 in 1.03 s, generated 410 in 26.59 s (15.4 tok/s), drafts 269 accepted 142, eos
+request: prompt 118 tokens (0 cached), prefill 118 in 2.59 s, generated 68 in 4.07 s (16.5 tok/s), drafts 37 accepted 31, eos
+request: prompt 214 tokens (186 cached), prefill 28 in 0.75 s, generated 80 in 5.40 s (14.6 tok/s), drafts 53 accepted 26, stop
+request: prompt 131 tokens (0 cached), prefill 131 in 2.72 s, generated 328 in 19.07 s (17.2 tok/s), drafts 174 accepted 155, eos
+Terminated                 python3 moe/server/q4server.py "${ARGS[@]}" "$@"

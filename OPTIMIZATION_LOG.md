@@ -2,10 +2,19 @@
 Chronology of measurements stays in LOG.md / RESULTS.md; this file only carries "where am I" across a reboot.
 
 ## Current state (overwrite before each reboot)
-- No step in progress. Step C (6-bit dense, off by default: KLD doubles) and prompt-lookup drafts (off by default: no gain on the full model) are
-  recorded in RESULTS.md. Two rounds without an accepted gain: optimization stopped per CLAUDE.md; the user decides what comes next.
-- Public repo github.com/jason-huanghao/q8b-kuda: pushed up to af2951c; newer commits wait for the user's OK.
-- This boot already had its full-model run (Unevictable 6.2 GiB): any further GPU run needs a reboot first.
+- Session to resume: local_4abb8be5-4a27-4e08-b345-4c77c1bfa620; one-shot task `resume-webchat` messages it.
+- Task (user): beautiful web chat + API URL for agents (Hermes Agent, Pi, opencode), then a WeChat article about the whole story.
+- Done, NOT committed yet: new moe/server/index.html (checked against moe/server/ui_mock.py in the browser pane), q4server.py (/v1/models reports
+  context_length, favicon), scripts/serve.sh (--lan: API key in ~/.config/q4server/api-key, mode 600), .claude/launch.json (mock preview).
+- Why the reboot: the lookup full run left Unevictable 6.2 GiB; the real server needs a fresh boot.
+- After the reboot do exactly this:
+  1. Check uptime, Unevictable < 1 GiB, board-lock free.
+  2. Start the real server LOCAL ONLY in the background: bash scripts/serve.sh  (CTX=32768 default; if MTP refuses or memory is short, CTX=24576).
+     Watch logs/server-engine.log; MemAvailable must stay > 2 GiB.
+  3. Test: page in the browser pane (http://127.0.0.1:8080), a chat turn with Fast and Think; API with curl (stream + non-stream), a tool-call request,
+     /v1/models; the OpenAI Python SDK if installed (do not pip install without asking).
+  4. Stop the server (Ctrl-C / kill the python process; the lock is released by the trap), commit, then write the WeChat article (docs/).
+- Clocks not pinned after the reboot (user sudo): speed numbers indicative only. Boot configuration unchanged: nothing to roll back.
 
 ## History
 - 2026-12-09 17:26: auto-resume set up.
@@ -22,3 +31,12 @@ Chronology of measurements stays in LOG.md / RESULTS.md; this file only carries 
 - 2026-12-09 20:45 UTC: step C part 1 committed; reboot #5 for the C full-model run; task `resume-c6-full`.
 - 2026-12-09 21:14 UTC: step C full run recorded (0cdb451); reboot #6 for the lookup tests; task `resume-lookup`.
 - 2026-12-09 22:10 UTC: prompt-lookup full-model A/B recorded (no gain); optimization stopped (two rounds without an accepted gain).
+- 2026-12-09 21:44 UTC: web chat UI + serve.sh written (uncommitted); reboot #8 to test with the real engine; task `resume-webchat`.
+
+## 2026-12-09 22:05 web chat + API tested on the real model (boot 9)
+- Boot 8 hard-reset while the server was a child of a session Bash; boot 9: stale empty run/BOARD_LOCK removed, server started detached
+  (`setsid nohup`), CTX=16384, ready in 33 s, MemAvailable 3.1 GiB while loaded.
+- Tested: page (Fast/Think, stop, API panel), curl stream + non-stream, streamed tool call, prompt reuse (0.08 s prefill), API-key
+  enforcement (stub engine). 14.6-17.2 tok/s. q4server.py now handles SIGTERM/SIGHUP/background SIGINT by QUITting the engine.
+- serve.sh default CTX is now 16384 (32768 not tested). Docs: docs/agents.md; article: docs/wechat/article.md.
+- Server stopped; this boot has had one full-model run (leak): reboot before the next full-model run.

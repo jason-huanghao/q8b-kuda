@@ -6,7 +6,7 @@
 
 One model, one conversation state: requests are answered one at a time.  A request that continues the previous one (or shares its system
 prompt) only runs the new tokens."""
-import argparse, collections, hmac, json, os, random, subprocess, sys, threading, time, uuid
+import argparse, collections, hmac, json, os, random, signal, subprocess, sys, threading, time, uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import chat
 from tokenizer import Tokenizer
@@ -68,6 +68,7 @@ class Engine:
 class App:
     def __init__(self, args, tok, engine):
         self.args, self.tok, self.engine = args, tok, engine
+        self.started = time.time()
         self.lock = threading.Lock()
         self.replies = collections.OrderedDict()   # reply_key -> (reasoning, ids after <think>), to replay a reply exactly
 
@@ -177,17 +178,20 @@ class Handler(BaseHTTPRequestHandler):
         if args.host in ('127.0.0.1', 'localhost', '::1'):   # a web page must not reach a local server through a DNS name of its own
             host = (self.headers.get('Host') or '').rsplit(':', 1)[0].strip('[]')
             if host not in ('127.0.0.1', 'localhost', '::1'): self.error(403, 'unexpected Host header'); return False
-        if args.api_key and self.path != '/' and not hmac.compare_digest((self.headers.get('Authorization') or '').encode(), ('Bearer ' + args.api_key).encode()):
+        if args.api_key and self.path.split('?')[0] != '/' and not hmac.compare_digest((self.headers.get('Authorization') or '').encode(), ('Bearer ' + args.api_key).encode()):
             self.error(401, 'missing or wrong API key'); return False
         return True
 
     def do_GET(self):
         if not self.allowed(): return
-        if self.path == '/':
+        if self.path == '/favicon.ico': self.send_response(204); self.send_header('Content-Length', '0'); self.end_headers(); return
+        if self.path.split('?')[0] == '/':
             with open(os.path.join(HERE, 'index.html'), 'rb') as f: return self.send_body(200, f.read(), 'text/html; charset=utf-8')
         if self.path == '/health': return self.send_json(200, {'status': 'ok', 'context': self.app.engine.ctx, 'mtp': self.app.engine.mtp, 'busy': self.app.lock.locked()})
         if self.path == '/v1/models':
-            return self.send_json(200, {'object': 'list', 'data': [{'id': self.app.args.name, 'object': 'model', 'owned_by': 'local'}]})
+            ctx = self.app.engine.ctx   # the real window, for clients that read it (vLLM / llama.cpp style fields)
+            return self.send_json(200, {'object': 'list', 'data': [{'id': self.app.args.name, 'object': 'model', 'owned_by': 'local', 'created': int(self.app.started),
+                                                                    'context_length': ctx, 'max_model_len': ctx, 'meta': {'n_ctx': ctx}}]})
         self.error(404, 'not found')
 
     def do_POST(self):
@@ -268,6 +272,8 @@ def main():
     try: engine = Engine(args)
     except EngineError as e: sys.exit('engine did not start: %s' % e)
     Handler.app = App(args, tok, engine)
+    def on_signal(*_): raise KeyboardInterrupt   # SIGTERM, and SIGINT also when started in the background (where it is ignored): QUIT the engine cleanly
+    for sig in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP): signal.signal(sig, on_signal)
     print('ready in %.0f s: http://%s:%d  (context %d, MTP %s)' % (time.time() - t0, args.host, args.port, engine.ctx, 'on' if engine.mtp else 'off'), flush=True)
     try: httpd.serve_forever()
     except KeyboardInterrupt: pass

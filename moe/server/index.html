@@ -1,76 +1,584 @@
 <!doctype html>
+<html lang="en">
+<head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Qwen4 on Adreno 690</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Qwen4 · Radxa Q8B</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%236d5efc'/%3E%3Cpath d='M20 22h24v4H20zm0 8h24v4H20zm0 8h16v4H20z' fill='white'/%3E%3C/svg%3E">
 <style>
-  :root { color-scheme: light dark; }
-  body { font: 15px/1.5 system-ui, sans-serif; max-width: 46rem; margin: 0 auto; padding: 1rem 1rem 11rem; }
-  .msg { white-space: pre-wrap; overflow-wrap: anywhere; margin: .8rem 0; }
-  .user { border-left: 3px solid #4a90d9; padding-left: .7rem; }
-  details { opacity: .65; font-size: 13px; white-space: pre-wrap; }
-  .stat { opacity: .5; font-size: 12px; }
-  form { position: fixed; bottom: 0; left: 0; right: 0; background: Canvas; border-top: 1px solid #8884; padding: .7rem; }
-  form > div { max-width: 46rem; margin: 0 auto; }
-  textarea { width: 100%; box-sizing: border-box; font: inherit; }
-  button, label { font: inherit; margin-right: .8rem; }
+/* Self-contained chat page for moe/server/q4server.py: no external fonts, scripts or CDNs (works offline on the LAN). */
+:root {
+  --bg: #f7f7fb; --panel: #ffffff; --side: #f0f0f7; --text: #1c1d29; --muted: #6b6f85; --faint: #a3a6b8; --line: #e3e4ee;
+  --accent: #6d5efc; --accent2: #23b5d3; --accent-soft: #6d5efc14; --user: linear-gradient(135deg, #6d5efc, #8b5cf6);
+  --code: #0f1220; --code-text: #e6e8f2; --inline: #eef0f8; --danger: #e5484d; --ok: #30a46c; --warn: #f5a524;
+  --shadow: 0 1px 2px #1c1d290d, 0 8px 24px #1c1d2912; --radius: 16px;
+  --mono: ui-monospace, "SF Mono", "JetBrains Mono", "Cascadia Code", Menlo, Consolas, monospace;
+  --sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+}
+:root[data-theme="dark"] {
+  --bg: #0e0f17; --panel: #161825; --side: #12131d; --text: #e9eaf3; --muted: #9a9db3; --faint: #5d6078; --line: #262839;
+  --accent: #8b7dff; --accent-soft: #8b7dff1f; --code: #0a0b12; --inline: #23263a; --shadow: 0 1px 2px #0006, 0 12px 32px #0008;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0e0f17; --panel: #161825; --side: #12131d; --text: #e9eaf3; --muted: #9a9db3; --faint: #5d6078; --line: #262839;
+  --accent: #8b7dff; --accent-soft: #8b7dff1f; --code: #0a0b12; --inline: #23263a; --shadow: 0 1px 2px #0006, 0 12px 32px #0008; } }
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { font: 15px/1.65 var(--sans); background: var(--bg); color: var(--text); display: flex; overflow: hidden; -webkit-font-smoothing: antialiased; }
+button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; }
+button:disabled { cursor: default; opacity: .45; }
+input, textarea, select { font: inherit; color: inherit; }
+a { color: var(--accent); }
+svg { width: 18px; height: 18px; flex: none; }
+.icon-btn { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; color: var(--muted); transition: .15s; }
+.icon-btn:hover { background: var(--accent-soft); color: var(--text); }
+
+/* sidebar */
+aside { width: 272px; flex: none; background: var(--side); border-right: 1px solid var(--line); display: flex; flex-direction: column; transition: margin .25s; }
+aside.hidden { margin-left: -272px; }
+.brand { display: flex; align-items: center; gap: 10px; padding: 18px 16px 10px; }
+.logo { width: 34px; height: 34px; border-radius: 10px; background: linear-gradient(135deg, var(--accent), var(--accent2)); display: grid; place-items: center; color: #fff; font-weight: 700; box-shadow: 0 4px 14px #6d5efc55; }
+.brand b { display: block; font-size: 15px; letter-spacing: -.01em; }
+.brand small { color: var(--muted); font-size: 12px; }
+.new-chat { margin: 8px 12px 12px; display: flex; align-items: center; gap: 8px; justify-content: center; padding: 10px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); font-weight: 600; box-shadow: var(--shadow); transition: .15s; }
+.new-chat:hover { border-color: var(--accent); color: var(--accent); }
+.convs { flex: 1; overflow-y: auto; padding: 0 8px; }
+.convs h6 { margin: 14px 10px 6px; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--faint); }
+.conv { display: flex; align-items: center; gap: 6px; padding: 8px 10px; border-radius: 10px; cursor: pointer; color: var(--muted); font-size: 14px; }
+.conv span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.conv:hover, .conv.active { background: var(--accent-soft); color: var(--text); }
+.conv button { opacity: 0; width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; }
+.conv:hover button { opacity: .7; }
+.conv button:hover { opacity: 1; color: var(--danger); }
+.side-foot { padding: 12px; border-top: 1px solid var(--line); display: grid; gap: 6px; }
+.side-foot button { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 10px; color: var(--muted); font-size: 14px; text-align: left; }
+.side-foot button:hover { background: var(--accent-soft); color: var(--text); }
+
+/* main */
+main { flex: 1; display: flex; flex-direction: column; min-width: 0; position: relative; }
+header { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--bg) 85%, transparent); backdrop-filter: blur(10px); z-index: 2; }
+header .title { font-weight: 600; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pill { display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--faint); }
+.dot.ok { background: var(--ok); box-shadow: 0 0 0 3px #30a46c33; } .dot.busy { background: var(--warn); box-shadow: 0 0 0 3px #f5a52433; animation: pulse 1.2s infinite; } .dot.bad { background: var(--danger); }
+@keyframes pulse { 50% { opacity: .4; } }
+#scroll { flex: 1; overflow-y: auto; scroll-behavior: smooth; }
+.thread { max-width: 820px; margin: 0 auto; padding: 24px 20px 40px; }
+
+/* welcome */
+.welcome { max-width: 680px; margin: 9vh auto 0; text-align: center; padding: 0 20px; }
+.welcome .logo { width: 64px; height: 64px; border-radius: 20px; margin: 0 auto 18px; font-size: 26px; }
+.welcome h1 { font-size: 30px; letter-spacing: -.02em; margin: 0 0 8px; background: linear-gradient(90deg, var(--accent), var(--accent2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.welcome p { color: var(--muted); margin: 0 0 26px; }
+.chips { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; text-align: left; }
+.chip { padding: 14px 16px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow); transition: .15s; font-size: 14px; }
+.chip b { display: block; margin-bottom: 2px; font-size: 13.5px; }
+.chip span { color: var(--muted); font-size: 13px; }
+.chip:hover { border-color: var(--accent); transform: translateY(-1px); }
+.specs { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 26px; }
+
+/* messages */
+.msg { display: flex; gap: 14px; margin: 22px 0; animation: rise .25s ease-out; }
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } }
+.msg.user { justify-content: flex-end; }
+.bubble { background: var(--user); color: #fff; padding: 11px 16px; border-radius: 18px 18px 4px 18px; max-width: 78%; white-space: pre-wrap; overflow-wrap: anywhere; box-shadow: 0 6px 18px #6d5efc33; }
+.avatar { width: 32px; height: 32px; border-radius: 10px; flex: none; display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 13px; background: linear-gradient(135deg, var(--accent), var(--accent2)); margin-top: 2px; }
+.body { flex: 1; min-width: 0; }
+.think { margin: 0 0 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); overflow: hidden; }
+.think summary { list-style: none; cursor: pointer; padding: 8px 12px; font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 8px; user-select: none; }
+.think summary::-webkit-details-marker { display: none; }
+.think summary::before { content: ""; width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-45deg); transition: .2s; }
+.think[open] summary::before { transform: rotate(45deg); }
+.think .live { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--accent); border-top-color: transparent; animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.think .text { padding: 0 14px 12px; font-size: 13.5px; color: var(--muted); white-space: pre-wrap; max-height: 320px; overflow-y: auto; border-top: 1px dashed var(--line); padding-top: 10px; }
+.md { overflow-wrap: anywhere; }
+.md > :first-child { margin-top: 0; } .md > :last-child { margin-bottom: 0; }
+.md p, .md ul, .md ol, .md blockquote, .md table, .md pre { margin: 0 0 12px; }
+.md h1, .md h2, .md h3, .md h4 { margin: 18px 0 8px; line-height: 1.3; letter-spacing: -.01em; }
+.md h1 { font-size: 1.45em; } .md h2 { font-size: 1.25em; } .md h3 { font-size: 1.1em; } .md h4 { font-size: 1em; }
+.md ul, .md ol { padding-left: 1.4em; } .md li { margin: 3px 0; } .md li > ul, .md li > ol { margin: 4px 0; }
+.md blockquote { border-left: 3px solid var(--accent); padding: 4px 14px; color: var(--muted); background: var(--accent-soft); border-radius: 0 10px 10px 0; }
+.md hr { border: 0; border-top: 1px solid var(--line); margin: 18px 0; }
+.md code { font-family: var(--mono); font-size: .88em; background: var(--inline); padding: .15em .4em; border-radius: 6px; }
+.md table { border-collapse: collapse; display: block; overflow-x: auto; font-size: 14px; }
+.md th, .md td { border: 1px solid var(--line); padding: 6px 12px; text-align: left; }
+.md th { background: var(--accent-soft); font-weight: 600; }
+.codeblock { border-radius: 12px; overflow: hidden; background: var(--code); margin: 0 0 14px; border: 1px solid #ffffff10; }
+.codeblock .bar { display: flex; justify-content: space-between; align-items: center; padding: 6px 8px 6px 14px; font: 12px var(--mono); color: #8a8fa8; background: #ffffff08; }
+.codeblock .bar button { color: #b8bcd4; font-size: 12px; padding: 3px 9px; border-radius: 7px; }
+.codeblock .bar button:hover { background: #ffffff14; }
+.codeblock pre { margin: 0; padding: 14px 16px; overflow-x: auto; color: var(--code-text); font: 13px/1.6 var(--mono); }
+.codeblock pre code { background: none; padding: 0; font-size: inherit; }
+.tk-k { color: #c792ea; } .tk-s { color: #c3e88d; } .tk-c { color: #697098; font-style: italic; } .tk-n { color: #f78c6c; } .tk-f { color: #82aaff; }
+.tool { font: 13px var(--mono); background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; margin: 6px 0; color: var(--muted); white-space: pre-wrap; }
+.meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 10px; font-size: 12.5px; color: var(--faint); }
+.meta .acts { display: flex; gap: 2px; margin-left: -6px; }
+.meta .acts button { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; color: var(--faint); }
+.meta .acts button:hover { background: var(--accent-soft); color: var(--text); }
+.meta svg { width: 15px; height: 15px; }
+.err { color: var(--danger); background: #e5484d14; border: 1px solid #e5484d40; padding: 8px 12px; border-radius: 10px; font-size: 14px; }
+.cursor::after { content: ""; display: inline-block; width: 8px; height: 1.05em; vertical-align: -2px; margin-left: 2px; background: var(--accent); border-radius: 2px; animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+.progress { height: 6px; border-radius: 99px; background: var(--line); overflow: hidden; width: 220px; margin-top: 6px; }
+.progress div { height: 100%; width: 0; background: linear-gradient(90deg, var(--accent), var(--accent2)); transition: width .3s; }
+.waiting { color: var(--muted); font-size: 14px; display: flex; align-items: center; gap: 10px; }
+
+/* composer */
+.composer { padding: 10px 20px max(18px, env(safe-area-inset-bottom)); background: linear-gradient(transparent, var(--bg) 30%); }
+.box { max-width: 820px; margin: 0 auto; background: var(--panel); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow); padding: 10px 10px 8px 16px; transition: border-color .15s, box-shadow .15s; }
+.box:focus-within { border-color: color-mix(in srgb, var(--accent) 60%, var(--line)); box-shadow: var(--shadow), 0 0 0 4px var(--accent-soft); }
+.box textarea { width: 100%; border: 0; outline: 0; resize: none; background: none; max-height: 240px; min-height: 26px; padding: 4px 0; line-height: 1.55; }
+.box .row { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+.seg { display: inline-flex; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 2px; }
+.seg button { padding: 3px 10px; border-radius: 8px; font-size: 12.5px; color: var(--muted); }
+.seg button.on { background: var(--panel); color: var(--text); box-shadow: 0 1px 3px #0002; font-weight: 600; }
+.row .hint { font-size: 12px; color: var(--faint); margin-left: auto; }
+.send { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; background: var(--accent); color: #fff; box-shadow: 0 4px 14px #6d5efc55; transition: .15s; }
+.send:hover:not(:disabled) { transform: translateY(-1px); }
+.send.stop { background: var(--text); color: var(--bg); box-shadow: none; }
+.foot-note { text-align: center; font-size: 11.5px; color: var(--faint); margin-top: 8px; }
+
+/* modal */
+.overlay { position: fixed; inset: 0; background: #0b0c1480; backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; z-index: 20; padding: 20px; }
+.overlay.open { display: flex; animation: fade .15s; }
+@keyframes fade { from { opacity: 0; } }
+.modal { background: var(--panel); border: 1px solid var(--line); border-radius: 20px; box-shadow: 0 24px 80px #0006; width: min(760px, 100%); max-height: 88vh; display: flex; flex-direction: column; }
+.modal-head { display: flex; align-items: center; padding: 18px 20px 6px; } .modal-head h2 { margin: 0; font-size: 18px; flex: 1; }
+.modal-body { padding: 6px 20px 20px; overflow-y: auto; }
+.modal-body p.lead { color: var(--muted); margin: 0 0 14px; font-size: 14px; }
+.kv { display: grid; grid-template-columns: 110px 1fr auto; gap: 8px 12px; align-items: center; background: var(--bg); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin-bottom: 16px; font-size: 14px; }
+.kv .k { color: var(--muted); } .kv code { font: 13px var(--mono); overflow-wrap: anywhere; }
+.kv button, .copy-sm { font-size: 12px; padding: 4px 10px; border-radius: 8px; border: 1px solid var(--line); color: var(--muted); }
+.kv button:hover, .copy-sm:hover { color: var(--accent); border-color: var(--accent); }
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 12px; overflow-x: auto; scrollbar-width: none; }
+.tabs button { padding: 8px 12px; font-size: 13.5px; color: var(--muted); border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; }
+.tabs button.on { color: var(--text); border-color: var(--accent); font-weight: 600; }
+.tabnote { font-size: 13.5px; color: var(--muted); margin: 10px 0 0; }
+.tabnote code { font: 12.5px var(--mono); background: var(--inline); padding: 1px 5px; border-radius: 5px; }
+.field { display: grid; gap: 6px; margin-bottom: 16px; }
+.field label { font-size: 13px; font-weight: 600; }
+.field small { color: var(--muted); font-size: 12px; }
+.field input, .field textarea, .field select { width: 100%; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); outline: 0; }
+.field input:focus, .field textarea:focus { border-color: var(--accent); }
+.field input[type=range] { padding: 0; accent-color: var(--accent); }
+.toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px); background: var(--text); color: var(--bg); padding: 8px 16px; border-radius: 10px; font-size: 13.5px; opacity: 0; transition: .2s; pointer-events: none; z-index: 30; }
+.toast.show { opacity: 1; transform: translateX(-50%); }
+@media (max-width: 860px) {
+  aside { position: fixed; z-index: 10; height: 100%; box-shadow: var(--shadow); }
+  .bubble { max-width: 88%; } .row .hint { display: none; } header .pill.wide { display: none; }
+}
 </style>
-<h3>Qwen4-35B-A3B on a Radxa Q8B</h3>
-<div id="log"></div>
-<form id="form"><div>
-  <textarea id="input" rows="3" placeholder="Message (Enter to send, Shift+Enter for a new line)"></textarea>
-  <button id="send">Send</button><button type="button" id="stop" disabled>Stop</button><button type="button" id="clear">New chat</button>
-  <label><input type="checkbox" id="think" checked> think</label>
-  <input type="password" id="key" placeholder="API key, if set" size="14">
-</div></form>
+</head>
+<body>
+<aside id="side">
+  <div class="brand"><div class="logo">Q</div><div><b>Qwen4 Local</b><small>35B-A3B · Radxa Dragon Q8B</small></div></div>
+  <button class="new-chat" id="newChat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>New chat</button>
+  <div class="convs" id="convs"></div>
+  <div class="side-foot">
+    <button id="openApi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 9l-4 3 4 3M16 9l4 3-4 3M14 5l-4 14"/></svg>API &amp; agents</button>
+    <button id="openSettings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button>
+    <button id="theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span id="themeLabel">Theme: auto</span></button>
+  </div>
+</aside>
+
+<main>
+  <header>
+    <button class="icon-btn" id="toggleSide" title="Sidebar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg></button>
+    <div class="title" id="title">New chat</div>
+    <span class="pill wide" id="ctxPill" hidden></span>
+    <span class="pill" id="status"><span class="dot" id="dot"></span><span id="statusText">connecting</span></span>
+  </header>
+  <div id="scroll"><div class="thread" id="thread"></div></div>
+  <div class="composer">
+    <div class="box">
+      <textarea id="input" rows="1" placeholder="Message Qwen4…  (Enter to send · Shift+Enter for a new line)"></textarea>
+      <div class="row">
+        <div class="seg" id="effort" title="Reasoning effort">
+          <button data-v="off">Fast</button><button data-v="low">Think</button><button data-v="high">Deep</button>
+        </div>
+        <span class="hint" id="hint">runs entirely on the board · Adreno 690 GPU + Hexagon NPU</span>
+        <button class="send" id="send" title="Send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+      </div>
+    </div>
+    <div class="foot-note">Qwen4-35B-A3B Q4_K_M · local inference, nothing leaves this network · answers can be wrong</div>
+  </div>
+</main>
+
+<div class="overlay" id="apiModal"><div class="modal">
+  <div class="modal-head"><h2>Use this model from any app or agent</h2><button class="icon-btn" data-close><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="modal-body">
+    <p class="lead">The server speaks the OpenAI Chat Completions API (streaming, tool calls, <code>reasoning_content</code>). Point any OpenAI-compatible client at the base URL below.</p>
+    <div class="kv">
+      <span class="k">Base URL</span><code id="apiBase"></code><button data-copy="apiBase">Copy</button>
+      <span class="k">Model</span><code id="apiModel">qwen4-35b-a3b</code><button data-copy="apiModel">Copy</button>
+      <span class="k">API key</span><code id="apiKeyInfo"></code><span></span>
+      <span class="k">Context</span><code id="apiCtx">–</code><span></span>
+    </div>
+    <div class="tabs" id="apiTabs"></div>
+    <div class="codeblock"><div class="bar"><span id="snipFile"></span><button id="snipCopy">Copy</button></div><pre><code id="snip"></code></pre></div>
+    <p class="tabnote" id="snipNote"></p>
+  </div>
+</div></div>
+
+<div class="overlay" id="setModal"><div class="modal" style="width:min(560px,100%)">
+  <div class="modal-head"><h2>Settings</h2><button class="icon-btn" data-close><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="modal-body">
+    <div class="field"><label for="sSystem">System prompt</label><textarea id="sSystem" rows="5" placeholder="Empty = no system prompt"></textarea><button class="copy-sm" id="sReset" style="justify-self:start">Restore the default</button><small>Sent as the first message of every new request. The server keeps it cached, so it costs nothing after the first time.</small></div>
+    <div class="field"><label for="sTemp">Temperature <span id="sTempV"></span></label><input type="range" id="sTemp" min="0" max="1.5" step="0.05"><small>0 = greedy (deterministic). The model card recommends 0.6–1.0.</small></div>
+    <div class="field"><label for="sMax">Max reply tokens</label><input type="number" id="sMax" min="0" step="256" placeholder="0 = up to the context limit"></div>
+    <div class="field"><label for="sKey">API key</label><input type="password" id="sKey" autocomplete="off" placeholder="only if the server was started with --api-key"><small>Stored only in this browser (localStorage).</small></div>
+    <div class="field"><label>Chat history</label><button class="copy-sm" id="clearAll" style="justify-self:start">Delete all conversations</button><small>Conversations live in this browser only; the board keeps no chat logs.</small></div>
+  </div>
+</div></div>
+<div class="toast" id="toast"></div>
+
 <script>
+'use strict';
 const $ = id => document.getElementById(id);
-let messages = [], abort = null;
-function add(cls) { const d = document.createElement('div'); d.className = 'msg ' + cls; $('log').appendChild(d); return d; }
-$('clear').onclick = () => { if (abort) abort.abort(); messages = []; $('log').textContent = ''; };
-$('stop').onclick = () => abort && abort.abort();
-$('input').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('form').requestSubmit(); } };
-$('form').onsubmit = async e => {
-  e.preventDefault();
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const ICON = {
+  copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>',
+  redo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>',
+  trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>',
+  send: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>',
+  stop: '<svg viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor"/></svg>',
+};
+
+/* ---------- state (browser only) ---------- */
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('q4.' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem('q4.' + k, JSON.stringify(v)); } catch {} },
+};
+const DEFAULT_SYSTEM = 'You are Qwen4-35B-A3B, running locally on a Radxa Dragon Q8B board (Qualcomm SC8280XP: the Adreno 690 GPU decodes, the Hexagon V68 NPU helps read long prompts) through the q4e engine; nothing leaves the local network. Answer in the language of the user.';
+const S = Object.assign({effort: 'low', temperature: 0.7, system: DEFAULT_SYSTEM, maxTokens: 0, apiKey: '', theme: 'auto'}, store.get('settings', {}));
+let convs = store.get('convs', []), cur = store.get('current', null), busy = null, model = {id: 'qwen4-35b-a3b', ctx: 0, mtp: false};
+const saveConvs = () => { store.set('convs', convs); store.set('current', cur); };
+const saveSettings = () => store.set('settings', S);
+const conv = () => convs.find(c => c.id === cur);
+const headers = () => Object.assign({'Content-Type': 'application/json'}, S.apiKey ? {Authorization: 'Bearer ' + S.apiKey} : {});
+function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('show'), 1600); }
+async function copy(text) {
+  try { await navigator.clipboard.writeText(text); }
+  catch { const t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); }
+  toast('Copied');
+}
+
+/* ---------- markdown (escaped first: model output can never become HTML) ---------- */
+const KW = new Set(('if else elif for while do return function def class import from as with try except finally catch throw raise new delete in of is not and or ' +
+  'let const var async await yield lambda pass break continue switch case default struct enum impl fn pub use mod match loop where trait type interface ' +
+  'extends implements package public private protected static void int float double char bool boolean string true false null None True False nil self this ' +
+  'echo export local then fi done esac SELECT FROM WHERE INSERT UPDATE CREATE TABLE JOIN ON GROUP BY ORDER LIMIT').split(' '));
+function highlight(code, lang) {
+  const re = /(\/\/[^\n]*|#(?!include|define|!)[^\n]*|--[^\n]*|\/\*[\s\S]*?\*\/|"""[\s\S]*?"""|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`(?:\\.|[^`\\])*`|\b\d+(?:\.\d+)?(?:e[+-]?\d+)?\b|\b[A-Za-z_]\w*(?=\s*\()|\b[A-Za-z_]\w*\b)/g;
+  const noHash = /^(js|javascript|ts|typescript|c|cpp|c\+\+|java|go|rust|rs|json|css|html|swift|kotlin)$/i.test(lang || '');
+  const noDash = !/^(sql|lua|haskell|hs)$/i.test(lang || '');
+  let out = '', last = 0, m;
+  while ((m = re.exec(code))) {
+    let t = m[0], cls = '';
+    if (t.startsWith('//') || t.startsWith('/*')) cls = noHash || !/^(py|python|sh|bash|shell|zsh|yaml|yml|toml|r|ruby|rb|perl)$/i.test(lang || '') ? 'c' : '';
+    else if (t[0] === '#') cls = noHash ? '' : 'c';
+    else if (t.startsWith('--')) cls = noDash ? '' : 'c';
+    else if (/^["'`]/.test(t)) cls = 's';
+    else if (/^\d/.test(t)) cls = 'n';
+    else if (KW.has(t)) cls = 'k';
+    else if (/\w/.test(t) && /\s*\(/.test(code.slice(m.index + t.length, m.index + t.length + 2))) cls = 'f';
+    if (!cls && (t[0] === '#' || t.startsWith('--') || t.startsWith('//'))) { re.lastIndex = m.index + 1; out += esc(code.slice(last, m.index + 1)); last = m.index + 1; continue; }
+    out += esc(code.slice(last, m.index)) + (cls ? `<span class="tk-${cls}">${esc(t)}</span>` : esc(t));
+    last = m.index + t.length;
+  }
+  return out + esc(code.slice(last));
+}
+function inline(s) {
+  const codes = [];
+  s = s.replace(/`([^`\n]+)`/g, (_, c) => '\u0000' + (codes.push(c) - 1) + '\u0000');
+  s = esc(s)
+    .replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g, (_, t, u) => `<a href="${u}" target="_blank" rel="noopener noreferrer">${t}</a>`)
+    .replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>').replace(/__([^_\n]+)__/g, '<strong>$1</strong>')
+    .replace(/(^|[^*\w])\*([^*\n]+)\*(?!\w)/g, '$1<em>$2</em>').replace(/~~([^~\n]+)~~/g, '<del>$1</del>');
+  return s.replace(/\u0000(\d+)\u0000/g, (_, i) => `<code>${esc(codes[+i])}</code>`);
+}
+function blocks(text) {
+  const L = text.split('\n'); let html = '', i = 0;
+  const isTableSep = l => /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/.test(l);
+  const cells = l => l.trim().replace(/^\||\|$/g, '').split('|').map(c => inline(c.trim()));
+  while (i < L.length) {
+    const l = L[i];
+    if (!l.trim()) { i++; continue; }
+    let m;
+    if ((m = l.match(/^(#{1,6})\s+(.*)$/))) { const n = Math.min(m[1].length + 1, 4); html += `<h${n}>${inline(m[2])}</h${n}>`; i++; continue; }
+    if (/^\s*([-*_])(\s*\1){2,}\s*$/.test(l)) { html += '<hr>'; i++; continue; }
+    if (l.includes('|') && i + 1 < L.length && isTableSep(L[i + 1])) {
+      const head = cells(l); i += 2; let body = '';
+      while (i < L.length && L[i].includes('|') && L[i].trim()) { body += '<tr>' + cells(L[i]).map(c => `<td>${c}</td>`).join('') + '</tr>'; i++; }
+      html += '<table><thead><tr>' + head.map(c => `<th>${c}</th>`).join('') + `</tr></thead><tbody>${body}</tbody></table>`; continue;
+    }
+    if (/^\s*>/.test(l)) { const q = []; while (i < L.length && /^\s*>/.test(L[i])) q.push(L[i++].replace(/^\s*>\s?/, '')); html += `<blockquote>${blocks(q.join('\n'))}</blockquote>`; continue; }
+    if (/^\s*([-*+]|\d+[.)])\s+/.test(l)) {
+      const base = l.match(/^\s*/)[0].length, ordered = /^\s*\d+[.)]/.test(l), items = [];
+      while (i < L.length) {
+        const x = L[i], ind = x.match(/^\s*/)[0].length;
+        if (!x.trim()) { if (i + 1 < L.length && /^\s*([-*+]|\d+[.)])\s+/.test(L[i + 1]) && L[i + 1].match(/^\s*/)[0].length >= base) { i++; continue; } break; }
+        const mm = x.match(/^\s*([-*+]|\d+[.)])\s+(.*)$/);
+        if (mm && ind <= base + 1) { items.push([mm[2]]); i++; continue; }
+        if (ind > base && items.length) { items[items.length - 1].push(x.slice(Math.min(ind, base + 2))); i++; continue; }
+        break;
+      }
+      const start = ordered ? parseInt(l.trim()) : 1;
+      html += (ordered ? `<ol${start !== 1 ? ` start="${start}"` : ''}>` : '<ul>') + items.map(it => {
+        const [first, ...rest] = it; return '<li>' + inline(first) + (rest.length ? blocks(rest.join('\n')) : '') + '</li>';
+      }).join('') + (ordered ? '</ol>' : '</ul>');
+      continue;
+    }
+    const p = [];
+    while (i < L.length && L[i].trim() && !/^(#{1,6})\s|^\s*>|^\s*([-*+]|\d+[.)])\s+/.test(L[i]) && !(L[i].includes('|') && i + 1 < L.length && isTableSep(L[i + 1]))) p.push(L[i++]);
+    if (!p.length) { html += `<p>${inline(L[i++])}</p>`; continue; }
+    html += `<p>${p.map(inline).join('<br>')}</p>`;
+  }
+  return html;
+}
+function markdown(src) {
+  let html = '', last = 0, m; const re = /^```([^\n`]*)\n([\s\S]*?)(?:^```[ \t]*$|$(?![\s\S]))/gm;
+  while ((m = re.exec(src))) {
+    html += blocks(src.slice(last, m.index));
+    const lang = m[1].trim(), code = m[2].replace(/\n$/, '');
+    html += `<div class="codeblock"><div class="bar"><span>${esc(lang || 'text')}</span><button data-code>Copy</button></div><pre><code>${highlight(code, lang)}</code></pre></div>`;
+    last = re.lastIndex; if (m[0].length === 0) re.lastIndex++;
+  }
+  return html + blocks(src.slice(last));
+}
+
+/* ---------- rendering ---------- */
+function fmtStats(st) {
+  if (!st) return '';
+  const parts = [];
+  if (st.prompt != null) parts.push(`${st.prompt.toLocaleString()} prompt tokens${st.cached ? ` (${st.cached.toLocaleString()} cached)` : ''}`);
+  if (st.prefill != null && st.prompt - (st.cached || 0) > 1) parts.push(`prefill ${st.prefill.toFixed(1)} s`);
+  if (st.tps) parts.push(`<b style="color:var(--muted)">${st.tps.toFixed(1)} tok/s</b>`);
+  if (st.drafts) parts.push(`MTP ${Math.round(100 * st.accepted / st.drafts)} % accepted`);
+  if (st.finish === 'length') parts.push('cut at the token limit');
+  if (st.finish === 'stopped') parts.push('stopped');
+  return parts.join(' · ');
+}
+function renderMsg(m, idx) {
+  const el = document.createElement('div'); el.className = 'msg ' + m.role; el.dataset.idx = idx;
+  if (m.role === 'user') { el.innerHTML = `<div class="bubble">${esc(m.content)}</div>`; return el; }
+  el.innerHTML = `<div class="avatar">Q</div><div class="body">
+    <details class="think" hidden><summary><span class="live" hidden></span><span class="tl">Thought</span></summary><div class="text"></div></details>
+    <div class="md"></div><div class="tools"></div><div class="extra"></div>
+    <div class="meta"><span class="acts"><button title="Copy" data-act="copy">${ICON.copy}</button><button title="Regenerate" data-act="redo">${ICON.redo}</button></span><span class="stats"></span></div></div>`;
+  fillAssistant(el, m, false);
+  return el;
+}
+function fillAssistant(el, m, live) {
+  const think = el.querySelector('.think');
+  if (m.reasoning_content) {
+    think.hidden = false; think.querySelector('.text').textContent = m.reasoning_content;
+    think.querySelector('.live').hidden = !(live && !m.content);
+    think.querySelector('.tl').textContent = live && !m.content ? 'Thinking…' : `Thought${m.thinkSeconds ? ' for ' + m.thinkSeconds.toFixed(0) + ' s' : ''}`;
+  }
+  const md = el.querySelector('.md'); md.innerHTML = markdown(m.content || ''); md.classList.toggle('cursor', !!live && !!m.content);
+  el.querySelector('.tools').innerHTML = (m.tool_calls || []).map(c => `<div class="tool">⚙ ${esc(c.function.name)}(${esc(c.function.arguments)})</div>`).join('');
+  el.querySelector('.extra').innerHTML = m.error ? `<div class="err">${esc(m.error)}</div>` : '';
+  el.querySelector('.stats').innerHTML = fmtStats(m.stats);
+  el.querySelector('.meta').style.visibility = live ? 'hidden' : 'visible';
+}
+function renderAll() {
+  const c = conv(), th = $('thread');
+  $('title').textContent = c ? c.title : 'New chat';
+  th.innerHTML = '';
+  if (!c || !c.messages.length) { th.appendChild(welcome()); }
+  else c.messages.forEach((m, i) => th.appendChild(renderMsg(m, i)));
+  renderConvs(); scrollDown(true);
+}
+function welcome() {
+  const d = document.createElement('div'); d.className = 'welcome';
+  const ideas = [
+    ['用中文聊聊', '用三句话介绍你自己，以及你现在运行在什么硬件上。', '介绍一下你自己'],
+    ['Write code', 'Write a Python function that merges overlapping intervals, with type hints and tests.', 'Python · intervals'],
+    ['Explain', 'Explain mixture-of-experts models to a curious 15-year-old, with an analogy.', 'Mixture of experts'],
+    ['Plan', 'Plan a 3-day trip to Kyoto in autumn for someone who loves food and quiet temples.', '3 days in Kyoto'],
+  ];
+  d.innerHTML = `<div class="logo">Q</div><h1>What can I help with?</h1>
+    <p>Qwen4-35B-A3B, running entirely on a Radxa Dragon Q8B: Adreno 690 GPU for decoding, Hexagon NPU for prefill.</p>
+    <div class="chips">${ideas.map(([t, p, s]) => `<button class="chip" data-prompt="${esc(p)}"><b>${esc(t)}</b><span>${esc(s)}</span></button>`).join('')}</div>
+    <div class="specs"><span class="pill">35B params · 3B active</span><span class="pill">~14 tok/s plain · ~17 with MTP</span><span class="pill">OpenAI-compatible API</span></div>`;
+  d.querySelectorAll('.chip').forEach(b => b.onclick = () => { $('input').value = b.dataset.prompt; autosize(); send(); });
+  return d;
+}
+function renderConvs() {
+  const box = $('convs'); box.innerHTML = '';
+  const groups = [['Today', 864e5], ['This week', 7 * 864e5], ['Earlier', Infinity]], now = Date.now();
+  let gi = -1;
+  [...convs].sort((a, b) => b.updated - a.updated).forEach(c => {
+    const g = groups.findIndex(([, ms]) => now - c.updated < ms);
+    if (g !== gi) { gi = g; const h = document.createElement('h6'); h.textContent = groups[g][0]; box.appendChild(h); }
+    const e = document.createElement('div'); e.className = 'conv' + (c.id === cur ? ' active' : '');
+    e.innerHTML = `<span>${esc(c.title)}</span><button title="Delete">${ICON.trash}</button>`;
+    e.onclick = ev => {
+      if (ev.target.closest('button')) { if (busy) return; convs = convs.filter(x => x.id !== c.id); if (cur === c.id) cur = null; saveConvs(); renderAll(); return; }
+      if (busy) return; cur = c.id; saveConvs(); renderAll(); if (innerWidth < 860) $('side').classList.add('hidden');
+    };
+    box.appendChild(e);
+  });
+}
+let stick = true;
+$('scroll').addEventListener('scroll', () => { const s = $('scroll'); stick = s.scrollHeight - s.scrollTop - s.clientHeight < 80; });
+function scrollDown(force) { if (force || stick) { const s = $('scroll'); s.style.scrollBehavior = 'auto'; s.scrollTop = s.scrollHeight; s.style.scrollBehavior = ''; } }
+
+/* ---------- talking to the server ---------- */
+function setBusy(on) {
+  busy = on; const b = $('send'); b.classList.toggle('stop', !!on); b.innerHTML = on ? ICON.stop : ICON.send; b.title = on ? 'Stop (Esc)' : 'Send';
+}
+async function send(regenerate) {
+  if (busy) return;
+  let c = conv();
   const text = $('input').value.trim();
-  if (!text || abort) return;
-  $('input').value = ''; add('user').textContent = text;
-  messages.push({role: 'user', content: text});
-  const box = add('assistant'), think = document.createElement('details'), sum = document.createElement('summary'),
-        thought = document.createElement('div'), answer = document.createElement('div'), stat = document.createElement('div');
-  sum.textContent = 'thinking'; think.append(sum, thought); think.hidden = true; stat.className = 'stat'; stat.textContent = 'reading the prompt ...';
-  box.append(think, answer, stat);
+  if (!regenerate) {
+    if (!text) return;
+    if (!c) { c = {id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), title: text.slice(0, 48), messages: [], updated: Date.now()}; convs.push(c); cur = c.id; }
+    c.messages.push({role: 'user', content: text}); $('input').value = ''; autosize();
+  }
+  c.updated = Date.now(); saveConvs(); renderAll();
   const reply = {role: 'assistant', content: '', reasoning_content: ''};
-  abort = new AbortController(); $('stop').disabled = false;
+  const el = renderMsg(reply, c.messages.length); $('thread').appendChild(el);
+  const body = el.querySelector('.body'), wait = document.createElement('div');
+  wait.className = 'waiting'; wait.innerHTML = '<span class="live" style="width:14px;height:14px;border-radius:50%;border:2px solid var(--accent);border-top-color:transparent;animation:spin .8s linear infinite"></span><span>Waiting for the model…</span>';
+  body.prepend(wait); scrollDown(true);
+  const ctl = new AbortController(); setBusy(ctl);
+  const history = c.messages.map(m => {
+    const o = {role: m.role, content: m.content};
+    if (m.role === 'assistant' && m.reasoning_content) o.reasoning_content = m.reasoning_content;
+    if (m.tool_calls) o.tool_calls = m.tool_calls;
+    return o;
+  });
+  const req = {model: model.id, messages: (S.system.trim() ? [{role: 'system', content: S.system.trim()}] : []).concat(history), stream: true,
+    stream_options: {include_usage: true}, reasoning_effort: S.effort, temperature: +S.temperature};
+  if (+S.maxTokens > 0) req.max_tokens = +S.maxTokens;
+  let t0 = 0, tThink0 = 0, raf = 0, n = 0;
+  const paint = () => { raf = 0; fillAssistant(el, reply, true); scrollDown(); };
   try {
-    const headers = {'Content-Type': 'application/json'};
-    if ($('key').value) headers.Authorization = 'Bearer ' + $('key').value;
-    const res = await fetch('/v1/chat/completions', {method: 'POST', headers, signal: abort.signal,
-      body: JSON.stringify({messages, stream: true, reasoning_effort: $('think').checked ? 'high' : 'off'})});
-    if (!res.ok) throw new Error((await res.json()).error.message);
-    const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
-    let buf = '', t0 = 0, n = 0;
+    const res = await fetch('/v1/chat/completions', {method: 'POST', headers: headers(), body: JSON.stringify(req), signal: ctl.signal});
+    if (!res.ok) { let msg = res.status + ' ' + res.statusText; try { msg = (await res.json()).error.message; } catch {} throw new Error(msg); }
+    const reader = res.body.pipeThrough(new TextDecoderStream()).getReader(); let buf = '';
     for (;;) {
-      const {value, done} = await reader.read();
-      if (done) break;
-      buf += value;
-      const parts = buf.split('\n\n'); buf = parts.pop();
+      const {value, done} = await reader.read(); if (done) break;
+      buf += value; const parts = buf.split('\n\n'); buf = parts.pop();
       for (const p of parts) {
-        if (p.startsWith(': prefill ')) { stat.textContent = 'reading the prompt ' + p.slice(10); continue; }
+        const pm = p.match(/^: prefill (\d+)\/(\d+)/);
+        if (pm) { wait.innerHTML = `<div><div>Reading the prompt · ${(+pm[1]).toLocaleString()} / ${(+pm[2]).toLocaleString()} tokens</div><div class="progress"><div style="width:${100 * pm[1] / pm[2]}%"></div></div></div>`; continue; }
         if (!p.startsWith('data: ') || p === 'data: [DONE]') continue;
-        const data = JSON.parse(p.slice(6)), choice = data.choices[0];
-        if (!choice) continue;
-        const d = choice.delta;
-        if (d.reasoning_content) { think.hidden = false; reply.reasoning_content += d.reasoning_content; thought.textContent = reply.reasoning_content; }
-        if (d.content) { reply.content += d.content; answer.textContent = reply.content; }
-        if (d.content || d.reasoning_content) { t0 = t0 || performance.now(); n++; stat.textContent = (n / Math.max(1, (performance.now() - t0) / 1000)).toFixed(1) + ' chunks/s'; }
-        if (data.timings) { const t = data.timings; stat.textContent = `prompt ${t.prefill_seconds.toFixed(1)} s, reply ${t.generate_seconds.toFixed(1)} s, drafts accepted ${t.drafts_accepted}/${t.drafts}`; }
-        window.scrollTo(0, document.body.scrollHeight);
+        const data = JSON.parse(p.slice(6));
+        if (data.usage) reply.stats = Object.assign(reply.stats || {}, {prompt: data.usage.prompt_tokens, cached: (data.usage.prompt_tokens_details || {}).cached_tokens || 0, completion: data.usage.completion_tokens});
+        const ch = data.choices && data.choices[0]; if (!ch) continue;
+        const d = ch.delta || {};
+        if (d.reasoning_content || d.content || d.tool_calls) { if (wait.isConnected) wait.remove(); t0 = t0 || performance.now(); n++; }
+        if (d.reasoning_content) { tThink0 = tThink0 || performance.now(); reply.reasoning_content += d.reasoning_content; }
+        if (d.content) { if (tThink0 && !reply.thinkSeconds) reply.thinkSeconds = (performance.now() - tThink0) / 1000; reply.content += d.content; }
+        if (d.tool_calls) reply.tool_calls = (reply.tool_calls || []).concat(d.tool_calls.map(t => ({id: t.id, type: 'function', function: t.function})));
+        if (ch.finish_reason) reply.stats = Object.assign(reply.stats || {}, {finish: ch.finish_reason});
+        if (data.timings) { const t = data.timings; reply.stats = Object.assign(reply.stats || {}, {prefill: t.prefill_seconds, gen: t.generate_seconds, drafts: t.drafts, accepted: t.drafts_accepted}); }
+        if (!raf) raf = requestAnimationFrame(paint);
       }
     }
+    const st = reply.stats || {};
+    if (st.gen && st.completion > 1) st.tps = (st.completion - 1) / st.gen;
   } catch (err) {
-    if (err.name !== 'AbortError') stat.textContent = 'error: ' + err.message; else stat.textContent = 'stopped';
+    if (wait.isConnected) wait.remove();
+    if (err.name === 'AbortError') { reply.stats = Object.assign(reply.stats || {}, {finish: 'stopped'}); if (!reply.content && !reply.reasoning_content) reply.error = 'Stopped.'; }
+    else reply.error = 'Error: ' + err.message;
   }
-  if (reply.content || reply.reasoning_content) messages.push(reply); else messages.pop();
-  abort = null; $('stop').disabled = true;
+  if (raf) cancelAnimationFrame(raf);
+  if (tThink0 && !reply.thinkSeconds) reply.thinkSeconds = (performance.now() - tThink0) / 1000;
+  if (reply.reasoning_content === '') delete reply.reasoning_content;
+  c.messages.push(reply); c.updated = Date.now(); saveConvs();
+  fillAssistant(el, reply, false); setBusy(null); renderConvs(); pollHealth();
+}
+function stop() { if (busy) busy.abort(); }
+
+/* ---------- health ---------- */
+async function pollHealth() {
+  try {
+    const r = await fetch('/health', {headers: headers()});
+    if (r.status === 401) { $('dot').className = 'dot bad'; $('statusText').textContent = 'API key needed'; if (!pollHealth.asked) { pollHealth.asked = true; $('openSettings').click(); $('sKey').focus(); toast('This server needs an API key'); } return; }
+    const h = await r.json(); model.ctx = h.context; model.mtp = h.mtp;
+    $('dot').className = 'dot ' + (h.busy ? 'busy' : 'ok'); $('statusText').textContent = h.busy ? (busy ? 'generating' : 'busy (another client)') : 'ready';
+    $('ctxPill').hidden = false; $('ctxPill').textContent = `${(h.context / 1024).toFixed(0)}k context · MTP ${h.mtp ? 'on' : 'off'}`;
+  } catch { $('dot').className = 'dot bad'; $('statusText').textContent = 'offline'; }
+}
+async function loadModel() {
+  try { const r = await fetch('/v1/models', {headers: headers()}); if (r.ok) { const j = await r.json(); if (j.data && j.data[0]) model.id = j.data[0].id; } } catch {}
+}
+
+/* ---------- API & agents panel ---------- */
+const SNIPS = {
+  curl: () => ({file: 'shell', note: 'Streaming: add <code>"stream": true</code>. Reasoning: <code>"reasoning_effort": "off" | "low" | "high"</code>.',
+    code: `curl ${base()}/chat/completions \\\n  -H "Content-Type: application/json" \\\n${keyHdr()}  -d '{\n    "model": "${model.id}",\n    "messages": [{"role": "user", "content": "Hello!"}],\n    "reasoning_effort": "off"\n  }'`}),
+  python: () => ({file: 'python · pip install openai', note: 'Any OpenAI SDK works the same way (JavaScript, Go, Rust …): only <code>base_url</code> and the model change.',
+    code: `from openai import OpenAI\n\nclient = OpenAI(base_url="${base()}", api_key=${S.apiKey ? 'os.environ["Q4_API_KEY"]' : '"none"'})\nstream = client.chat.completions.create(\n    model="${model.id}",\n    messages=[{"role": "user", "content": "Write a haiku about a tiny GPU."}],\n    stream=True,\n    extra_body={"reasoning_effort": "off"},\n)\nfor chunk in stream:\n    print(chunk.choices[0].delta.content or "", end="", flush=True)`.replace(/^/, S.apiKey ? 'import os\n' : '')}),
+  hermes: () => ({file: '~/.hermes/config.yaml', note: `Or run <code>hermes model</code> → "Custom endpoint". Hermes refuses windows below 64k tokens, and this engine serves ${ctxK()}: the pinned <code>context_length</code> passes that check, and <code>threshold_tokens</code> makes Hermes compress the conversation before it outgrows the real window.${S.apiKey ? ' Put <code>Q4_API_KEY=…</code> in <code>~/.hermes/.env</code>.' : ''}`,
+    code: `model:\n  provider: custom\n  base_url: ${base()}\n  default: ${model.id}\n${S.apiKey ? '  key_env: Q4_API_KEY\n' : ''}  context_length: 65536        # Hermes' minimum; the server holds ${model.ctx || 32768} tokens\n\ncompression:\n  enabled: true\n  threshold_tokens: ${Math.max(8192, Math.floor((model.ctx || 32768) * 0.7))}       # compress well before the server's real limit`}),
+  pi: () => ({file: '~/.pi/agent/models.json', note: 'Then <code>pi --model q8b/' + model.id + '</code>, or pick it with <code>/model</code> inside pi.',
+    code: JSON.stringify({providers: {q8b: {baseUrl: base(), api: 'openai-completions', apiKey: S.apiKey ? '$Q4_API_KEY' : 'none',
+      models: [{id: model.id, name: 'Qwen4-35B-A3B (Radxa Q8B)', reasoning: true, input: ['text'], contextWindow: model.ctx || 32768, maxTokens: 8192,
+        cost: {input: 0, output: 0, cacheRead: 0, cacheWrite: 0}, compat: {supportsDeveloperRole: true, supportsReasoningEffort: true, maxTokensField: 'max_tokens'}}]}}}, null, 2)}),
+  opencode: () => ({file: 'opencode.json  (project)  or  ~/.config/opencode/opencode.json', note: 'Then choose it with <code>/models</code>. This is the <code>provider</code> / <code>npm</code> / <code>options</code> form, which every opencode version reads (newer versions also accept <code>providers</code> with <code>package</code> / <code>settings</code>).',
+    code: JSON.stringify({$schema: 'https://opencode.ai/config.json', model: 'q8b/' + model.id, provider: {q8b: {npm: '@ai-sdk/openai-compatible', name: 'Radxa Q8B',
+      options: Object.assign({baseURL: base()}, S.apiKey ? {apiKey: '{env:Q4_API_KEY}'} : {}),
+      models: {[model.id]: {name: 'Qwen4-35B-A3B', reasoning: true, tool_call: true, limit: {context: model.ctx || 32768, output: 8192}}}}}}, null, 2)}),
 };
+const base = () => location.origin + '/v1';
+const ctxK = () => model.ctx ? Math.round(model.ctx / 1024) + 'k' : '32k';
+const keyHdr = () => S.apiKey ? '  -H "Authorization: Bearer $Q4_API_KEY" \\\n' : '';
+let tab = 'curl';
+function renderApi() {
+  $('apiBase').textContent = base(); $('apiModel').textContent = model.id;
+  $('apiKeyInfo').textContent = S.apiKey ? 'required · export Q4_API_KEY=<your key>' : 'none (local server) · for the LAN run: bash scripts/serve.sh --lan';
+  $('apiCtx').textContent = model.ctx ? `${model.ctx.toLocaleString()} tokens · MTP ${model.mtp ? 'on' : 'off'}` : '–';
+  $('apiTabs').innerHTML = [['curl', 'curl'], ['python', 'Python'], ['hermes', 'Hermes Agent'], ['pi', 'Pi'], ['opencode', 'opencode']]
+    .map(([k, t]) => `<button data-tab="${k}" class="${k === tab ? 'on' : ''}">${t}</button>`).join('');
+  const s = SNIPS[tab](); $('snipFile').textContent = s.file; $('snip').textContent = s.code; $('snipNote').innerHTML = s.note;
+}
+$('apiTabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (b) { tab = b.dataset.tab; renderApi(); } };
+$('snipCopy').onclick = () => copy($('snip').textContent);
+
+/* ---------- UI wiring ---------- */
+function autosize() { const t = $('input'); t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight, 240) + 'px'; }
+$('input').addEventListener('input', autosize);
+$('input').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (busy) stop(); document.querySelectorAll('.overlay.open').forEach(o => o.classList.remove('open')); } });
+$('send').onclick = () => busy ? stop() : send();
+$('newChat').onclick = () => { if (busy) return; cur = null; saveConvs(); renderAll(); $('input').focus(); };
+$('toggleSide').onclick = () => $('side').classList.toggle('hidden');
+$('effort').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.effort = b.dataset.v; saveSettings(); paintEffort(); };
+function paintEffort() { $('effort').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === S.effort)); }
+$('thread').addEventListener('click', e => {
+  const cb = e.target.closest('[data-code]'); if (cb) { copy(cb.closest('.codeblock').querySelector('code').textContent); return; }
+  const a = e.target.closest('[data-act]'); if (!a) return;
+  const idx = +a.closest('.msg').dataset.idx, c = conv(); if (!c) return;
+  if (a.dataset.act === 'copy') copy(c.messages[idx].content || '');
+  if (a.dataset.act === 'redo' && !busy) { c.messages.splice(idx); if (c.messages.length && c.messages[c.messages.length - 1].role === 'user') send(true); else { saveConvs(); renderAll(); } }
+});
+document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('.overlay').classList.remove('open'));
+document.querySelectorAll('.overlay').forEach(o => o.addEventListener('mousedown', e => { if (e.target === o) o.classList.remove('open'); }));
+document.querySelectorAll('[data-copy]').forEach(b => b.onclick = () => copy($(b.dataset.copy).textContent));
+$('openApi').onclick = async () => { await loadModel(); await pollHealth(); renderApi(); $('apiModal').classList.add('open'); };
+$('openSettings').onclick = () => {
+  $('sSystem').value = S.system; $('sTemp').value = S.temperature; $('sTempV').textContent = (+S.temperature).toFixed(2); $('sMax').value = S.maxTokens || ''; $('sKey').value = S.apiKey;
+  $('setModal').classList.add('open');
+};
+$('sSystem').oninput = e => { S.system = e.target.value; saveSettings(); };
+$('sReset').onclick = () => { S.system = DEFAULT_SYSTEM; $('sSystem').value = S.system; saveSettings(); };
+$('sTemp').oninput = e => { S.temperature = +e.target.value; $('sTempV').textContent = S.temperature.toFixed(2); saveSettings(); };
+$('sMax').oninput = e => { S.maxTokens = +e.target.value || 0; saveSettings(); };
+$('sKey').onchange = e => { S.apiKey = e.target.value.trim(); saveSettings(); loadModel(); pollHealth(); };
+$('clearAll').onclick = () => { if (busy || !confirm('Delete all conversations stored in this browser?')) return; convs = []; cur = null; saveConvs(); renderAll(); toast('Deleted'); };
+function applyTheme() { if (S.theme === 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = S.theme; $('themeLabel').textContent = 'Theme: ' + S.theme; }
+$('theme').onclick = () => { S.theme = {auto: 'light', light: 'dark', dark: 'auto'}[S.theme] || 'auto'; saveSettings(); applyTheme(); };
+
+applyTheme(); paintEffort(); renderAll(); autosize(); loadModel(); pollHealth(); setInterval(() => { if (!document.hidden) pollHealth(); }, 5000);
+if (innerWidth < 860) $('side').classList.add('hidden');
+$('input').focus();
 </script>
+</body>
+</html>

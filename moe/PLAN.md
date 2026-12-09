@@ -196,3 +196,5 @@ the prefill-vs-exact gap itself points at the int8 expert activations (C / N3 ta
 interval includes 0. No systematic quality loss; the formal gate is still failed because one flipped position moves its mean by up to 0.0024. Decision for
 the user: make Q4E_NPU default (prefill +13 %) on this evidence, or change the gate (more positions / paired test). Next technical steps unchanged: N3 (experts
 on the NPU), N4 (overlap), K = 4096 double dequantization.
+
+### Progress (2026-12-09 19:35): NPU prefill on by default (user decision, PROTOCOL.md exception). Q4E_NPU=0 = GPU only.

@@ -9,7 +9,7 @@ bash scripts/board-lock.sh take gpu 45 "full-model KLD + speed, steps 34-35"
 trap 'bash scripts/board-lock.sh release gpu' EXIT
 if pgrep -f "test-backend-ops|ninja|llama-perplexity|llama-cli|llama-server" >/dev/null; then echo "another heavy job is running; not starting" >&2; pgrep -af "test-backend-ops|ninja|llama-" >&2; exit 1; fi
 M=models/Qwen4-35B-A3B-Uncensored-AD-Q4_K_M.gguf; LOG=logs/moe/quality/q4e-vs-exact-s35.log
-Q4E_GPU_HEAP_GB=24 LD_PRELOAD=$PWD/build-llm-vk/heapshim.so Q4E_MARGIN_GB=2 bash scripts/gpu-run.sh build-llm-vk/q4e $M build-vk-turnip/ops_vkk.q8b \
+Q4E_NPU=0 Q4E_GPU_HEAP_GB=24 LD_PRELOAD=$PWD/build-llm-vk/heapshim.so Q4E_MARGIN_GB=2 bash scripts/gpu-run.sh build-llm-vk/q4e $M build-vk-turnip/ops_vkk.q8b \
   --mtp --draft-vocab moe/engine/draft-vocab.bin --ctx 12288 --cap-gb 24 \
   --kld logs/moe/quality/kld-exact-512.bin --kld logs/moe/quality/long/q4-sparse-4096.bin --kld-both \
   --prompts logs/moe/attn/prompts-s32.ids --gen 128 > $LOG 2>&1 || echo "run failed, see $LOG"

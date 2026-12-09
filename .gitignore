@@ -12,3 +12,8 @@ logs/moe/ref-*/
 logs/moe/w-*/
 logs/moe/quality/*.bin
 logs/moe/quality/long/*.bin
+
+# auto-resume state
+.reboot_count
+.resume_after_boot
+DONE

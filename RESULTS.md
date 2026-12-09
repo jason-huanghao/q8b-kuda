@@ -802,3 +802,9 @@ the separate runs bit for bit (NPU 0.021471, GPU 0.016750 at 512; 0.054418 / 0.0
   per-position KLD a single flipped position moves the mean by up to 0.0024, i.e. the gate's resolution is coarser than the N2 effect. Q4E_NPU stays opt-in
   until the user decides (accept on the paired evidence, or a gate with more positions / a paired test).
 - Leak: Unevictable 0.59 -> 3.95 GiB after this run (no further full run this boot).
+
+### NPU path on by default (2026-12-09, user decision; logs/moe/n2/l16-default.log, l16-npu0.log)
+build-llm-vk/q4e is now built with the NPU path whenever build-npu/dsp exists (scripts/build-q4e.sh; NPU=0 = GPU-only build) and uses it unless Q4E_NPU=0;
+ADSP_LIBRARY_PATH defaults to <exe dir>/../build-npu/dsp, Q4E_DMABUF is set automatically, any NPU failure falls back to the GPU. The chat server
+(moe/server/q4server.py, q4e --serve) gets it too (stdout goes to the log before the NPU starts). 16 layers, 3000-token prompt, clocks not pinned:
+default 184.03 tok/s prefill ("npu: on", 612 matmuls) vs Q4E_NPU=0 169.59 tok/s; MTP ids identical in both. Exception recorded in PROTOCOL.md.

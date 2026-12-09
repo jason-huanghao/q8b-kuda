@@ -49,3 +49,12 @@ Replaces the absolute gate above. The llama.cpp-based limits were tighter than l
 - Relative gate per optimization commit: unchanged formula, baseline = step 18 (decode 0.0073 / 98.04 %, prefill 0.0180 / 95.29 %). Both gates apply.
 - MTP: the verifier keeps the decode path's fp32 activations; generated ids with MTP must equal the decode-path greedy ids (replaces "the verifier runs the batched path").
 
+### Exception 2026-12-09: NPU prefill (step N2) accepted by the user despite the absolute prefill gate (written after the measurement)
+- Measured (RESULTS.md "NPU step N2: paired full-model check"): batched prefill with the NPU 0.021471 / 95.163 % vs GPU-only 0.016750 / 95.817 % on the
+  765 gate positions -> fails the absolute KLD limit 0.0183 and the relative gate. Paired per-position comparison in one process: median difference 0,
+  sign test even (377 / 388), 89 % of the mean gap from 10 positions (half from one flipped position, KLD 1.805 vs 0.0002); 4k: difference inside the
+  bootstrap interval. Every NPU matmul is more accurate than the GPU int8 path (fp64 check, all 40 layers).
+- The user decided ("改为默认开启", 2026-12-09) to make the NPU path the default for its +13 % prefill. Decode is not affected (decode KLD 0.0080 unchanged).
+- Lesson for future gates: with 765 heavy-tailed positions one flipped position moves the mean by up to 0.0024; report the paired median / sign test and
+  bootstrap interval next to the mean (Q4E_KLD_PAIR) before calling a change a regression. Q4E_NPU=0 gives the gate-passing GPU-only path.
+

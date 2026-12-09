@@ -1,0 +1,82 @@
+memguard: start, MemAvailable 26.64 GiB, floor 2.0 GiB
+mem guard: MemAvailable 26.63 GiB, need 11.15 + margin 3.00 GiB, floor 1.50 GiB
+npu: on, 4 HVX threads
+loaded layer 7, device 5.15 GiB, 5.6 s
+loaded layer 15, device 9.19 GiB, 10.0 s
+draft vocabulary moe/engine/draft-vocab.bin: 86240 of 248320 tokens, draft lm_head 179 MiB
+loaded MTP block (blk.40), device 10.23 GiB
+streamed expert layers: 0 of 16; device bytes 10.23 GiB; load 11.0 s
+gen 0: id 27545
+gen 1: id 5000
+gen 2: id 220
+gen 3: id 16
+gen 4: id 45
+gen 5: id 248044
+gen 6: id 77
+gen 7: id 6176
+gen 8: id 2492
+gen 9: id 92679
+gen 10: id 92679
+gen 11: id 98020
+gen 12: id 98020
+gen 13: id 2107
+gen 14: id 2107
+gen 15: id 2107
+gen 16: id 2126
+gen 17: id 9649
+gen 18: id 12381
+gen 19: id 62
+gen 20: id 17
+gen 21: id 16
+gen 22: id 42
+gen 23: id 17
+gen 24: id 42
+gen 25: id 42
+gen 26: id 220
+gen 27: id 16487
+gen 28: id 887
+gen 29: id 901
+gen 30: id 220
+gen 31: id 110248
+PROMPT 0 plain: 3000 prompt tokens, prefill 184.03 tok/s, decode 25.64 tok/s (32 tokens)
+mtp catch-up over the prompt: 2.733 s
+gen 0: id 27545
+gen 1: id 5000
+gen 2: id 220
+gen 3: id 16
+gen 4: id 45
+gen 5: id 248044
+gen 6: id 77
+gen 7: id 6176
+gen 8: id 2492
+gen 9: id 92679
+gen 10: id 92679
+gen 11: id 98020
+gen 12: id 98020
+gen 13: id 2107
+gen 14: id 2107
+gen 15: id 2107
+gen 16: id 2126
+gen 17: id 9649
+gen 18: id 12381
+gen 19: id 62
+gen 20: id 17
+gen 21: id 16
+gen 22: id 42
+gen 23: id 17
+gen 24: id 42
+gen 25: id 42
+gen 26: id 220
+gen 27: id 16487
+gen 28: id 887
+gen 29: id 901
+gen 30: id 220
+gen 31: id 110248
+mtp (pmin 0.50): 32 drafts, 4 verified, 0 accepted (0.0 % of verified), 28 gated to a plain step; draft 6.5 ms, verify 60.8 ms, gated step 36.7 ms
+mtp draft confidence bins (drafts / draft == target token): [0.1) 10/1 [0.2) 9/1 [0.3) 5/1 [0.4) 1/0 [0.5) 3/0 [0.6) 2/0 [0.7) 2/0 [0.8) 0/0 [0.9) 0/0 [1.0) 0/0
+PROMPT 0 MTP pmin 0.50: decode 21.65 tok/s (x0.844 vs plain), drafts 32, verified 4, accepted 0 (0.0 % of drafts), ids IDENTICAL
+PROMPTS TOTAL (1 prompts x 32 tokens): plain 25.64 tok/s | MTP pmin 0.50: 21.65 tok/s (x0.844), accepted 0.0 % of drafts
+mem guard: lowest MemAvailable during run 15.98 GiB
+npu: 612 matmuls, wall 26.40 s (incl. GPU sync), DSP 3.58 s, 57 maps
+memguard: done rc=0, lowest MemAvailable 15.98 GiB
+gpu-run: rc=0, Unevictable 0.58 -> 0.56 GiB

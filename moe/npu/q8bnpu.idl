@@ -1,0 +1,26 @@
+// q8b-kuda NPU interface (Hexagon V68 CDSP, unsigned PD).  Host side: moe/npu/npu.c; DSP side: moe/npu/dsp/q8bnpu.c.
+// Step N1 (moe/PLAN.md): map GPU memory exported as dma-bufs into the DSP and measure the cost and the read bandwidth.
+#include "AEEStdDef.idl"
+#include "remote.idl"
+
+interface q8bnpu : remote_handle64 {
+    // power: 1 = all corners pinned to max (DCVS off), 0 = balanced; also powers up HVX
+    AEEResult power(in uint32 burst);
+    // map the dma-buf fd (already registered with fastrpc_mmap on the host) into the DSP; -> DSP virtual address
+    AEEResult map(in uint32 fd, in uint32 size, rout uint32 va, rout uint64 us);
+    AEEResult unmap(in uint32 va, in uint32 size, rout uint64 us);
+    // read [va, va+size) with HVX loads on nthreads threads, iters times; sum = checksum (see moe/npu/npu.c npu_ref_sum)
+    AEEResult readbw(in uint32 va, in uint32 size, in uint32 nthreads, in uint32 iters, rout uint64 sum, rout uint64 us);
+    // DSP data-cache maintenance on [va, va+size): op 1 = flush (after DSP writes), 2 = invalidate (before reading GPU/CPU writes), 3 = both
+    AEEResult cache(in uint32 va, in uint32 size, in uint32 op, rout uint64 us);
+    // write the 32-bit pattern value + word index over [va, va+size) with HVX stores on nthreads threads (no cache op)
+    AEEResult fill(in uint32 va, in uint32 size, in uint32 nthreads, in uint32 value, rout uint64 us);
+    // step N1q: y[m][n] = x[m][k] . W^T on HVX + HMX, W = q8_0p rows (n x k/256 units of 272 bytes) at w_va, x / y fp32 with row strides in floats.
+    // flags: 1 = invalidate x in the DSP cache first, 4 = invalidate W (once after upload), 2 = flush y afterwards.  Times in us: total,
+    // activations to tiles, pipelined steps (dequant | HMX | outputs), HMX busy, HVX worker 0 busy.  The first call acquires VTCM + HMX
+    // and starts nthreads HVX workers and one HMX thread (kept until close).  Debug bits (moe/npu/dsp/q8bnpu_mm.c): 0x100 return the geometry
+    // (G, m-block, groups, HMX page, aux size) instead of times, 0x1000 / 0x2000 skip the transpose / the dequantization, 0x10000 no L2 prefetch,
+    // 0x20000 weight tiles in the first VTCM page.
+    AEEResult mm_q8p(in uint32 w_va, in uint32 n, in uint32 k, in uint32 x_va, in uint32 xstride, in uint32 m, in uint32 y_va, in uint32 ystride,
+                     in uint32 nthreads, in uint32 flags, rout uint64 us_tot, rout uint64 us_act, rout uint64 us_dq, rout uint64 us_hmx, rout uint64 us_out);
+};

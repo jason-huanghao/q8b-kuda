@@ -627,3 +627,45 @@ Per token per layer: dense 146 us (GPU) -> ~18 us (NPU); experts 153 us (GPU) ->
 Blocker found: the NPU kernels only read their own 32x32-tile weight layout (GGML_HEXAGON_RT_REPACK=0: every shape "not supported"), and RAM has no room for a second copy of the 21 GB of weights. One shared copy needs either new DSP dequantization from the GPU layouts (q8_0p, K-quant repacks) or GPU kernels for the tile layout.
 Estimate (not measured end to end), prefill at 3k tokens (now 66.1 tok/s = 15.1 ms/token: matmuls ~12.0, rest ~3.1) / 10k (54.2 tok/s):
 dense only on the NPU ~99 / ~75 tok/s; dense + experts with 2048-token passes ~195 / ~118 tok/s; with GPU/NPU overlap ~250-300 / ~140-150 tok/s. Decode unchanged.
+
+### NPU steps N1 + N1q: GPU memory mapped into the DSP, dense matmul straight from the GPU's q8_0p weights (2026-12-09, no engine change)
+Code: moe/npu/ (own DSP library q8bnpu: IDL, DSP side dsp/q8bnpu.c + dsp/q8bnpu_mm.c, host npu.c, probe npu_probe.c), scripts/build-npu.sh (hexagon-clang under qemu-user as in the
+feasibility test; HVX/HMX helpers and the HMX dot-product kernel from the fork, MIT). port/backend_vk.c: Q4E_DMABUF=1 makes every allocation exportable as a dma-buf
+(VK_KHR_external_memory_fd + VK_EXT_external_memory_dma_buf) and adds q8b_vk_export(); without the variable nothing changes (same extensions, no pNext chains).
+
+N1, plumbing (logs/npu/n1-probe.log, n1-maptotal.log): Vulkan memory -> dma-buf fd -> fastrpc_mmap -> HAP_mmap works, no copy.
+| item | measured |
+|---|---|
+| npu_open (unsigned PD, power vote) | 27-37 ms |
+| map 16 / 128 / 256 / 384 / 448 MiB | 1.43 / 2.28 / 2.00 / 2.59 / 2.43 ms (host fastrpc_mmap is nearly all of it); unmap 0.4-2.1 ms |
+| largest single map | 448 MiB works, 512 MiB fails in fastrpc_mmap (0x1) |
+| mapped at once | 13 x 256 MiB = 3.25 GiB (DSP addresses 0x20000000-0xEFFFFFFF); the 14th fails in HAP_mmap (0x80000600) |
+| HVX read of GPU memory, 1 / 2 / 4 threads | 5.2 / 10.8-12.5 / 21.7-24.8 GB/s, checksums ok |
+| HVX write (fill), 4 threads | 37-41 GB/s; the host reads the DSP's data correctly (after a DSP cache flush) |
+| coherency GPU/CPU -> DSP | a host rewrite was read correctly even without a DSP cache invalidate |
+| DSP cache invalidate / flush | 48 ms per GiB (both) |
+D1 passes: the weights (~20 GB) cannot all be mapped at once, but mapping costs ~5-8 ms per GiB, so remapping every layer once per prefill pass costs ~0.1-0.16 s per pass (2-3 % of a
+512-token pass, < 1 % of a 2048-token pass). The NPU maps layer windows of <= 3 GiB in pieces of <= 448 MiB.
+
+N1q, dense matmul from q8_0p (logs/npu/n1q-mm-512.log, n1q-mm-2048.log, n1q-mm-512-3thr.log): blk.0.attn_qkv_gate (12288 x 2048, real Q8_0 weights repacked to q8_0p as on the
+GPU), activations N(0,1) with 1 % outlier channels x10 (as after an RMS norm), fp32 in, fp32 out, every 8th output column checked against fp64 with the exact weights.
+| version | M = 512: DSP time | notes |
+|---|---|---|
+| 1, phases in sequence | 39.6 ms (dequant 31.4) | first working run; the DSP read W without prefetch |
+| 1 + L2 prefetch per 32-row tile | 14.4 ms (dequant 2.6 + scatter 3.8, HMX 4.6) | |
+| 2, pipelined (below) | 9.0-9.3 ms with cache maintenance, 7.8 ms without | M = 2048: 36.3-36.9 / 31.2 ms; 3 HVX threads as fast as 4 (8.8 ms) |
+| GPU now (step 29 kernels), same shape | 34.3 ms | x3.8 (x4.4 without cache maintenance) |
+| fork, its own tile layout | 4.95 ms | the gap is our dequantization: HVX busy 6.7 ms vs HMX 4.5 ms |
+Version 2: an HMX thread of its own multiplies group g-1 while 4 HVX threads dequantize group g (whole 32-row tiles, next tile L2-prefetched) and widen the outputs of group
+g-2; each 32 x 64 block is transposed in registers (5 vshuff stages, two passes so nothing spills) straight into the HMX weight layout instead of the fork's vscatter;
+weight tiles sit in the second VTCM page (HMX reads them there correctly), 12 column tiles per group, double-buffered.
+| error vs fp64 (786,432 outputs, rms 1.653) | NMSE | max error / rms |
+|---|---|---|
+| NPU, fp16 activations and weights on HMX | 1.29e-7 | 6.9e-3 |
+| GPU path emulated (int8 activations per 32, q8_quant.comp rounding) | 9.25e-5 | 9.6e-2 |
+D2 = yes: with fp16 activations the matmul error is ~720x smaller than the GPU int8 path's, so moving the dense prefill matmuls to the NPU should lower the prefill KLD
+(to be measured in the full run of N2); step Q is not needed for these matmuls.
+Pitfalls found (for later steps): (1) HAP_compute_res in cache mode only reserves: the VTCM and HMX are granted by HAP_compute_res_acquire_cached(); before that, VTCM stores fail
+with AEE_EBADPERMS (0x4e) and hmx_lock returns 1. (2) V68 HMX needs its own power vote (HAP_power_set_HMX). (3) int8 -> fp16 via the 0x6600 magic number is NOT exact through
+a qf16 subtraction (qf16 keeps one significant bit less than fp16: NMSE 1.2e-4); exact: (1536 + q)*d - 1536*d in qf32, rounded once. (4) A 32-vector transpose in one pass
+spills to the DDR stack (4 KB frame): 3x slower than two passes of <= 8 live vectors.

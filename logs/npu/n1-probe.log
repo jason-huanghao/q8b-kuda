@@ -1,0 +1,36 @@
+npu: fastrpc_mmap fd 13 size 536870912 failed: 0x1
+FAIL /home/radxa/q8b-kuda/moe/npu/npu_probe.c:49 npu_map(fd, host, asz, &va, &hm, &dm) -> 1 (0x1)
+npu_open: 27.3 ms
+== 16 MiB: fd 13 alloc 16777216 off 0 host 0xffff7f510000
+map: host fastrpc_mmap 0.91 ms, DSP HAP_mmap 0.01 ms, total 1.43 ms (91.39 ms/GiB) va 0x21000000
+cache invalidate: 0.750 ms (48.00 ms/GiB)
+readbw 1 thr x1: 5.12 GB/s sum ok
+readbw 2 thr x1: 12.25 GB/s sum ok
+readbw 4 thr x1: 23.53 GB/s sum ok
+readbw 1 thr x3: 6.31 GB/s sum ok
+readbw 2 thr x3: 12.46 GB/s sum ok
+readbw 4 thr x3: 24.83 GB/s sum ok
+after host rewrite, no invalidate: sum ok (coherent or not cached)
+after host rewrite + invalidate: sum ok
+fill 1 thr: 38.13 GB/s
+fill 4 thr: 36.87 GB/s
+cache flush: 0.749 ms (47.94 ms/GiB)
+DSP fill seen by host (kuMemcpyDtoH): 0 of 4194304 words wrong
+unmap: 0.41 ms
+== 128 MiB: fd 13 alloc 134217728 off 0 host 0xffff5c000000
+map: host fastrpc_mmap 1.86 ms, DSP HAP_mmap 0.01 ms, total 2.28 ms (18.21 ms/GiB) va 0x21000000
+cache invalidate: 5.991 ms (47.93 ms/GiB)
+readbw 1 thr x1: 5.19 GB/s sum ok
+readbw 2 thr x1: 10.78 GB/s sum ok
+readbw 4 thr x1: 21.74 GB/s sum ok
+readbw 1 thr x3: 5.36 GB/s sum ok
+readbw 2 thr x3: 10.88 GB/s sum ok
+readbw 4 thr x3: 21.79 GB/s sum ok
+after host rewrite, no invalidate: sum ok (coherent or not cached)
+after host rewrite + invalidate: sum ok
+fill 1 thr: 28.53 GB/s
+fill 4 thr: 40.96 GB/s
+cache flush: 5.989 ms (47.91 ms/GiB)
+DSP fill seen by host (kuMemcpyDtoH): 0 of 33554432 words wrong
+unmap: 1.45 ms
+== 512 MiB: fd 13 alloc 536870912 off 0 host 0xffff44000000

@@ -1,0 +1,8 @@
+npu_open: 30.9 ms
+== mm blk.0.attn_qkv_gate.weight: N 12288 x K 2048, M 512, 4 HVX threads
+mm run 0 (cache flags 7): DSP 10.32 ms (act 0.41, pipelined steps 7.40; HMX busy 4.47, HVX worker 0 busy 6.79), host wall 11.01 ms, 2.50 TFLOPS (DSP time)
+mm run 1 (cache flags 3): DSP 9.00 ms (act 0.42, pipelined steps 7.26; HMX busy 4.45, HVX worker 0 busy 6.66), host wall 10.30 ms, 2.86 TFLOPS (DSP time)
+mm run 2 (cache flags 3): DSP 9.33 ms (act 0.41, pipelined steps 7.59; HMX busy 4.46, HVX worker 0 busy 6.73), host wall 10.62 ms, 2.76 TFLOPS (DSP time)
+mm run 3 (cache flags 0): DSP 7.76 ms (act 0.42, pipelined steps 7.34; HMX busy 4.46, HVX worker 0 busy 6.65), host wall 8.32 ms, 3.32 TFLOPS (DSP time)
+error vs fp64 (786432 outputs, rms 1.653): NPU fp16 NMSE 1.288e-07 max 6.852e-03 rms | GPU int8 path NMSE 9.249e-05 max 9.598e-02 rms | non-finite 0
+RESULT: PASS

@@ -152,3 +152,10 @@ prefill +4-6 % short / +15 % at 10k. Two open items, both checked on 16 layers /
 - A1: decode regressed 4-9 % (MTP up to 14 %) against step 32. Attribute it with a 16-layer KUDA_VK_PROF run toggling Q4E_QSA_DENSE=1 / Q4E_PLE_HOST=1, then fix.
 - A2: the 4k KLD against llama.cpp (0.055) equals llama.cpp's dense-vs-sparse distance. Q4E_KLD_DENSE=1 (new) adds a dense pass in the same process to the next full run;
   if sparse == dense, the mask has no effect or a wrong selection; then compare the engine's indexer scores with llama.cpp's (dump_tensors, one QSA layer, 3k tokens).
+
+### Progress (2026-12-09): N1 and N1q done (RESULTS.md "NPU steps N1 + N1q")
+- D1 = go: GPU memory maps into the DSP without a copy (~5-8 ms per GiB, <= 448 MiB per map, <= 3.25 GiB mapped at once -> per-layer windows).
+- N1q: 12288 x 2048 x 512 from q8_0p in 9.0 ms incl. cache maintenance (GPU 34.3 ms, x3.8; the fork with its own layout 4.95 ms). Not x6-7 yet: the HVX dequantization
+  (6.7 ms busy) is the bottleneck, HMX 4.5 ms. Ideas before N2 freezes the dequantizer: fewer HVX ops per weight, skip the 25 MB y flush (fp16 outputs, or a buffer the
+  DSP maps uncached), let the HMX thread take HVX work while it waits.
+- D2 = yes: NPU fp16 matmul error NMSE 1.3e-7 vs 9.2e-5 for the GPU int8 path (720x smaller): the prefill KLD should get margin from N2; Q not needed.

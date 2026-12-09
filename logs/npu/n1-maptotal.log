@@ -1,0 +1,20 @@
+npu: DSP map fd 31 size 268435456 failed: 0x80000600
+npu_open: 31.4 ms
+maptotal: piece 0 mapped at DSP va 0x20000000 (1.67 ms)
+maptotal: piece 1 mapped at DSP va 0x30000000 (1.19 ms)
+maptotal: piece 2 mapped at DSP va 0x40000000 (1.61 ms)
+maptotal: piece 3 mapped at DSP va 0x50000000 (1.16 ms)
+maptotal: piece 4 mapped at DSP va 0x60000000 (0.80 ms)
+maptotal: piece 5 mapped at DSP va 0x70000000 (1.20 ms)
+maptotal: piece 6 mapped at DSP va 0x80000000 (1.35 ms)
+maptotal: piece 7 mapped at DSP va 0x90000000 (1.25 ms)
+maptotal: piece 8 mapped at DSP va 0xa0000000 (0.84 ms)
+maptotal: piece 9 mapped at DSP va 0xb0000000 (1.25 ms)
+maptotal: piece 10 mapped at DSP va 0xc0000000 (1.54 ms)
+maptotal: piece 11 mapped at DSP va 0xd0000000 (1.03 ms)
+maptotal: piece 12 mapped at DSP va 0xe0000000 (1.36 ms)
+maptotal: 13 pieces of 256 MiB = 3328 MiB mapped at once
+RESULT: PASS
+== 448 MiB: fd 13 alloc 469762048 off 0 host 0xffff54000000
+map: host fastrpc_mmap 2.29 ms, DSP HAP_mmap 0.03 ms, total 2.43 ms (5.54 ms/GiB) va 0x20000000
+unmap: 2.13 ms

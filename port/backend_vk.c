@@ -18,6 +18,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
+#include <unistd.h>
 
 static double now_s(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return t.tv_sec + t.tv_nsec * 1e-9; }
 
@@ -30,6 +31,7 @@ struct vk_alloc {
     VkBuffer buf;
     VkDeviceMemory mem;
     uint8_t *map;
+    int fd;   /* dma-buf fd once exported (Q4E_DMABUF=1), else -1 */
 };
 
 struct vk_global {
@@ -45,6 +47,9 @@ struct vk_global {
     int nocheck, sync_each, validate, prof;
     double ts_period_ns;
     PFN_vkGetBufferDeviceAddress get_addr;
+    int dmabuf;   /* Q4E_DMABUF=1: every allocation exportable as a dma-buf (the Hexagon NPU maps them, moe/npu) */
+    PFN_vkGetMemoryFdKHR get_fd;
+    struct vk_ctx *ctx0;   /* first context, for q8b_vk_export */
 } G;
 
 struct vk_ctx {
@@ -131,12 +136,16 @@ static int vk_probe(void)
         for (uint32_t i = 0; i < ne; i++) if (!strcmp(ep[i].extensionName, "VK_KHR_shader_integer_dot_product")) has_dot = 1; free(ep); }
     VkPhysicalDeviceShaderIntegerDotProductFeatures dotf = { VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_INTEGER_DOT_PRODUCT_FEATURES, 0, VK_TRUE };
     VkPhysicalDeviceBufferDeviceAddressFeatures bda = { VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_BUFFER_DEVICE_ADDRESS_FEATURES, has_dot ? (void *)&dotf : 0, VK_TRUE };
-    const char *dev_ext[1] = { "VK_KHR_shader_integer_dot_product" };
-    VkDeviceCreateInfo di = { VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO, &bda, 0, 1, &qi, 0, 0, has_dot ? 1u : 0u, has_dot ? dev_ext : 0 };
+    const char *dev_ext[3]; uint32_t n_ext = 0;
+    if (has_dot) dev_ext[n_ext++] = "VK_KHR_shader_integer_dot_product";
+    G.dmabuf = getenv("Q4E_DMABUF") && atoi(getenv("Q4E_DMABUF")) != 0;
+    if (G.dmabuf) { dev_ext[n_ext++] = "VK_KHR_external_memory_fd"; dev_ext[n_ext++] = "VK_EXT_external_memory_dma_buf"; }
+    VkDeviceCreateInfo di = { VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO, &bda, 0, 1, &qi, 0, 0, n_ext, n_ext ? dev_ext : 0 };
     if (vkCreateDevice(G.pd, &di, 0, &G.dev) != VK_SUCCESS)
         return 0;
     vkGetDeviceQueue(G.dev, G.qf, 0, &G.q);
     G.get_addr = (PFN_vkGetBufferDeviceAddress)vkGetDeviceProcAddr(G.dev, "vkGetBufferDeviceAddress");
+    if (G.dmabuf) G.get_fd = (PFN_vkGetMemoryFdKHR)vkGetDeviceProcAddr(G.dev, "vkGetMemoryFdKHR");
     if (!G.get_addr)
         return 0;
     G.ndev = 1;
@@ -209,14 +218,17 @@ static uint32_t pick_memtype(uint32_t bits)
 static CUresult raw_alloc(struct vk_alloc *a, size_t bytes)
 {
     size_t sz = (bytes + ALLOC_ALIGN - 1) & ~(size_t)(ALLOC_ALIGN - 1);
-    VkBufferCreateInfo bi = { VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO, 0, 0, sz,
+    a->fd = -1;
+    VkExternalMemoryBufferCreateInfo xb = { VK_STRUCTURE_TYPE_EXTERNAL_MEMORY_BUFFER_CREATE_INFO, 0, VK_EXTERNAL_MEMORY_HANDLE_TYPE_DMA_BUF_BIT_EXT };
+    VkBufferCreateInfo bi = { VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO, G.dmabuf ? &xb : 0, 0, sz,
         VK_BUFFER_USAGE_STORAGE_BUFFER_BIT | VK_BUFFER_USAGE_SHADER_DEVICE_ADDRESS_BIT, VK_SHARING_MODE_EXCLUSIVE };
     if (vkCreateBuffer(G.dev, &bi, 0, &a->buf) != VK_SUCCESS)
         return KUDA_ERROR_OUT_OF_MEMORY;
     VkMemoryRequirements mr;
     vkGetBufferMemoryRequirements(G.dev, a->buf, &mr);
     uint32_t mt = pick_memtype(mr.memoryTypeBits);
-    VkMemoryAllocateFlagsInfo fl = { VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_FLAGS_INFO, 0, VK_MEMORY_ALLOCATE_DEVICE_ADDRESS_BIT };
+    VkExportMemoryAllocateInfo xm = { VK_STRUCTURE_TYPE_EXPORT_MEMORY_ALLOCATE_INFO, 0, VK_EXTERNAL_MEMORY_HANDLE_TYPE_DMA_BUF_BIT_EXT };
+    VkMemoryAllocateFlagsInfo fl = { VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_FLAGS_INFO, G.dmabuf ? &xm : 0, VK_MEMORY_ALLOCATE_DEVICE_ADDRESS_BIT };
     VkMemoryAllocateInfo mi = { VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO, &fl, mr.size, mt };
     if (mt == UINT32_MAX || vkAllocateMemory(G.dev, &mi, 0, &a->mem) != VK_SUCCESS) {
         vkDestroyBuffer(G.dev, a->buf, 0);
@@ -236,6 +248,7 @@ static CUresult raw_alloc(struct vk_alloc *a, size_t bytes)
 }
 static void raw_free(struct vk_alloc *a)
 {
+    if (a->fd >= 0) { close(a->fd); a->fd = -1; }
     vkUnmapMemory(G.dev, a->mem);
     vkFreeMemory(G.dev, a->mem, 0);
     vkDestroyBuffer(G.dev, a->buf, 0);
@@ -306,6 +319,7 @@ static CUresult vk_ctx_create(CUcontext ctx)
 {
     struct vk_ctx *c = calloc(1, sizeof *c);
     if (!c) return KUDA_ERROR_OUT_OF_MEMORY;
+    if (!G.ctx0) G.ctx0 = c;
     VkCommandPoolCreateInfo pi = { VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO, 0, VK_COMMAND_POOL_CREATE_RESET_COMMAND_BUFFER_BIT, G.qf };
     VkFenceCreateInfo fi = { VK_STRUCTURE_TYPE_FENCE_CREATE_INFO };
     if (vkCreateCommandPool(G.dev, &pi, 0, &c->pool) != VK_SUCCESS) { free(c); return KUDA_ERROR_UNKNOWN; }
@@ -430,6 +444,24 @@ static CUresult vk_module_unload(CUmodule mod)
 }
 
 /* -------------------------------------------------------- memory API */
+/* q8b_vk_export: the dma-buf behind a device pointer (Q4E_DMABUF=1 only), for mapping into the Hexagon DSP (moe/npu).
+   -> 0 and *fd (owned by the backend, closed when the memory is freed), *host = host mapping of the whole allocation, *off = p - start, *size = allocation size; -1 if unavailable. */
+int q8b_vk_export(CUdeviceptr p, int *fd, void **host, size_t *off, size_t *size)
+{
+    struct vk_ctx *c = G.ctx0;
+    if (!G.dmabuf || !G.get_fd || !c) return -1;
+    long i = find_idx(c, (uint64_t)p, 1);
+    if (i < 0) return -1;
+    struct vk_alloc *a = &c->allocs[i];
+    if (a->fd < 0) {
+        VkMemoryGetFdInfoKHR gi = { VK_STRUCTURE_TYPE_MEMORY_GET_FD_INFO_KHR, 0, a->mem, VK_EXTERNAL_MEMORY_HANDLE_TYPE_DMA_BUF_BIT_EXT };
+        int f = -1;
+        if (G.get_fd(G.dev, &gi, &f) != VK_SUCCESS || f < 0) return -1;
+        a->fd = f;
+    }
+    *fd = a->fd; *host = a->map; *off = (size_t)((uint64_t)p - a->addr); *size = a->size;
+    return 0;
+}
 static CUresult vk_mem_alloc(CUcontext ctx, CUdeviceptr *dptr, size_t bytes)
 {
     struct vk_ctx *c = ctx->be_priv;

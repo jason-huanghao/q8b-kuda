@@ -1,0 +1,25 @@
+loaded layer 7, device 4.85 GiB, 62.0 s
+loaded layer 15, device 8.87 GiB, 112.2 s
+loaded layer 23, device 12.88 GiB, 155.4 s
+loaded layer 31, device 16.90 GiB, 205.3 s
+loaded layer 39, device 21.59 GiB, 261.2 s
+streamed expert layers: 0 of 40; device bytes 21.59 GiB; load 261.2 s
+prefill 12 tokens 1.045 s = 11.48 tok/s (expert streaming 0.000 s)
+prompt done, next token 271
+gen 0: id 16
+gen 1: id 11
+gen 2: id 220
+gen 3: id 17
+gen 4: id 11
+gen 5: id 220
+gen 6: id 18
+gen 7: id 11
+gen 8: id 220
+gen 9: id 19
+gen 10: id 11
+gen 11: id 220
+gen 12: id 20
+gen 13: id 11
+gen 14: id 220
+gen 15: id 21
+decode 10.74 tok/s (16 tokens, 1.489 s; expert streaming 0.000 s)

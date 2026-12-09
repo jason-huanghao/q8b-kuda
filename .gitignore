@@ -17,3 +17,10 @@ logs/moe/quality/long/*.bin
 .reboot_count
 .resume_after_boot
 DONE
+
+# local / Claude Code session files
+.claude/
+CLAUDE.md
+.resume_test_result
+logs/moe/*.f64
+moe/quality/replies/*.err

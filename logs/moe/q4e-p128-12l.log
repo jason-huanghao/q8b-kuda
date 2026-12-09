@@ -1,0 +1,36 @@
+loaded layer 7, device 4.86 GiB, 63.8 s
+loaded layer 11, device 6.86 GiB, 89.4 s
+kuda-vk PROF: flushes=144 launches=24452 | sum(kernel)=1526.6 ms  gpu_span=1542.0 ms  submit+wait=1799.3 ms  host_gap=54.0 ms
+kuda-vk PROF kernel q4k_moe_gemv                   g=256    s=9437184 n=1152   total=   307.26 ms  avg=  266.72 us   20.1%
+kuda-vk PROF kernel q5k_moe_gemv                   g=512    s=0      n=1152   total=   217.69 ms  avg=  188.97 us   14.3%
+kuda-vk PROF kernel hc_gate_mix                    g=512    s=1048576000 n=3073   total=   193.86 ms  avg=   63.09 us   12.7%
+kuda-vk PROF kernel q5k_moe_gemv                   g=256    s=11534336 n=384    total=   115.18 ms  avg=  299.94 us    7.5%
+kuda-vk PROF kernel q8_0p_gemm_i8                  g=772    s=0      n=72     total=    94.02 ms  avg= 1305.87 us    6.2%
+kuda-vk PROF kernel gdn_delta                      g=512    s=897988541 n=1152   total=    88.79 ms  avg=   77.08 us    5.8%
+kuda-vk PROF kernel q8_0p_gemm_i8                  g=17     s=0      n=192    total=    85.94 ms  avg=  447.62 us    5.6%
+kuda-vk PROF kernel q6k_moe_gemv                   g=256    s=0      n=384    total=    68.83 ms  avg=  179.25 us    4.5%
+kuda-vk PROF kernel q8_0p_gemm_i8                  g=128    s=0      n=192    total=    65.50 ms  avg=  341.13 us    4.3%
+kuda-vk PROF kernel gemv                           g=257    s=2048   n=1536   total=    52.50 ms  avg=   34.18 us    3.4%
+kuda-vk PROF kernel q8_0p_gemv                     g=171    s=2048   n=128    total=    48.81 ms  avg=  381.30 us    3.2%
+kuda-vk PROF kernel router_topk                    g=1      s=1065353216 n=1536   total=    27.56 ms  avg=   17.94 us    1.8%
+kuda-vk PROF kernel hc_norm                        g=4      s=897988541 n=3073   total=    26.52 ms  avg=    8.63 us    1.7%
+kuda-vk PROF kernel q8_0p_gemm_i8                  g=576    s=0      n=24     total=    23.47 ms  avg=  977.99 us    1.5%
+kuda-vk PROF kernel attention_decode_gqa           g=16     s=1031798784 n=384    total=    23.28 ms  avg=   60.64 us    1.5%
+kuda-vk PROF kernel q8_0p_gemm_i8                  g=64     s=0      n=96     total=    15.71 ms  avg=  163.65 us    1.0%
+kuda-vk PROF kernel q8_0p_gemv                     g=43     s=2048   n=128    total=    14.80 ms  avg=  115.59 us    1.0%
+kuda-vk PROF kernel hc_combine                     g=32     s=1048576000 n=3072   total=    12.03 ms  avg=    3.92 us    0.8%
+kuda-vk PROF kernel q8_0p_gemv                     g=5174   s=2048   n=1      total=    10.03 ms  avg=10030.52 us    0.7%
+kuda-vk PROF kernel gdn_pre                        g=65     s=897988541 n=1152   total=     9.36 ms  avg=    8.13 us    0.6%
+kuda-vk PROF kernel moe_act                        g=72     s=1065353216 n=1536   total=     6.47 ms  avg=    4.21 us    0.4%
+kuda-vk PROF kernel moe_combine                    g=32     s=1065353216 n=1536   total=     5.84 ms  avg=    3.80 us    0.4%
+kuda-vk PROF kernel gdn_post                       g=32     s=897988541 n=1152   total=     4.92 ms  avg=    4.27 us    0.3%
+kuda-vk PROF kernel q8_quant                       g=64     s=0      n=192    total=     2.53 ms  avg=   13.20 us    0.2%
+kuda-vk PROF kernel qsa_prep                       g=20     s=897988541 n=384    total=     1.52 ms  avg=    3.96 us    0.1%
+kuda-vk PROF kernel q8_quant                       g=16     s=0      n=192    total=     1.31 ms  avg=    6.82 us    0.1%
+kuda-vk PROF kernel qsa_gate                       g=64     s=897988541 n=384    total=     1.27 ms  avg=    3.30 us    0.1%
+kuda-vk PROF kernel q8_quant                       g=32     s=0      n=96     total=     0.91 ms  avg=    9.44 us    0.1%
+kuda-vk PROF kernel q8_quant                       g=4      s=0      n=96     total=     0.61 ms  avg=    6.34 us    0.0%
+kuda-vk PROF kernel q8_0p_gemv_tk                  g=64     s=8192   n=1      total=     0.06 ms  avg=   59.27 us    0.0%
+streamed expert layers: 0 of 12; device bytes 6.86 GiB; load 89.4 s
+prefill 128 tokens 1.856 s = 68.98 tok/s (expert streaming 0.000 s)
+prompt done, next token 220

@@ -201,3 +201,17 @@ on the NPU), N4 (overlap), K = 4096 double dequantization.
 
 ### Progress (2026-12-09 20:35): step 38 = L done (RESULTS.md "MoE step 38"): ids identical, plain decode +3.9 %, MTP +1.6 % (unpinned), 0 fallbacks on the full model.
 Next: full-model serve check of the sampled path (next boot), then P (decode polish from a fresh profile), then N3 / N4.
+
+### Status of every plan item (2026-12-09 20:50, after step 38)
+- Done: A, N1, N1q, N2 (NPU prefill, default on), S (QSA sparse selection, step 35), L (step 38), steps 33-37.
+- C0 / C (dense Q8_0 -> 6-bit): not done. Expected decode +9-13 %, but decode KLD ~0.008 -> ~0.010 fails the relative gate (<= 1.10 x 0.0080 + 0.0005 = 0.0093);
+  passes the user's absolute bar (0.0183). Needs the user's decision before any work.
+- N3 (routed experts on the NPU): dropped on measured numbers. HVX dequantization runs at ~3.75 G weights/s (N1q, q8_0p; K-quants are more work), the GPU's
+  expert GEMMs at ~89 G weights/s. With 512-token passes each of 256 experts sees ~16 tokens, so every expert weight is dequantized per pass:
+  805 M weights per layer -> ~215 ms per layer per pass = ~420 us per token-layer on the NPU vs ~153 us on the GPU (16-layer 3k profile). The NPU only adds
+  throughput if it runs next to the GPU (N4), for an estimated +15-25 % prefill after weeks of work (DSP K-quant dequantizers, token lists, concurrent
+  GPU/NPU passes). Not worth it now.
+- N4 (GPU/NPU overlap) without N3: the NPU is busy ~11 % of a 16-layer prefill (DSP 3.6 s of 32.6 s), so overlap can recover at most ~10 %.
+- P (decode polish): fresh 16-layer profile (logs/moe/lm4/l16-decode-prof.log): dense GEMVs at 54-58 GB/s, out-projection 42 GB/s, HC down-inject 39 GB/s,
+  expert down 39 GB/s; these shapes were swept before (RESULTS.md GEMV tables); remaining items are worth 1-3 % each.
+- Q: not needed (NPU fp16 dense matmuls).

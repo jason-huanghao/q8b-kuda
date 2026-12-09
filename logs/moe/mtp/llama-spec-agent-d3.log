@@ -1,0 +1,3 @@
+memguard: start, MemAvailable 2.54 GiB, floor 2.5 GiB
+memguard: MemAvailable 2.33 GiB < 2.5, killing 34805
+scripts/memguard-run.sh: line 17: 34805 Killed                     setsid choom -n 1000 -- "$@"

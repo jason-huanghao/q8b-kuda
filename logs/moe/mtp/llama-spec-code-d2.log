@@ -1,0 +1,31 @@
+memguard: start, MemAvailable 20.36 GiB, floor 2.5 GiB
+0.00.680.575 W common_fit_params: failed to fit params to free device memory: was unable to fit model into system memory by reducing context, abort
+0.01.036.295 I cmn          init: llama threadpool init, n_threads = 8
+0.02.740.337 I common_speculative_init_result: creating MTP draft context against the target model 'models/Qwen4-35B-A3B-Uncensored-AD-Q4_K_M.gguf'
+
+
+<|im_start|>user
+Write a Python function that parses a CSV file of transactions (columns: date, amount, category) and returns the total spending per category per month. Use type hints and a short docstring.<|im_end|>
+<|im_start|>assistant
+<think>
+
+</think>
+0.02.904.119 W h_nextn_dev_alloc: the device has no events, extracting the h_nextn rows to host memory
+```python
+import csv
+from collections import defaultdict
+from datetime import datetime
+from pathlib import Path
+from typing import Dict, Tuple
+
+
+def spending_by_category_month(
+    path: str | Path,
+    date_format: str = "%Y-%m-%d",
+) -> Dict[Tuple[int, int], Dict[str, float]]:
+    """Parse a transactions CSV (date, amount, category) and total the
+    spending per category for each month.
+
+    Args:
+        path: Path to the CSVmemguard: MemAvailable 2.40 GiB < 2.5, killing 32497
+scripts/memguard-run.sh: line 17: 32497 Killed                     setsid choom -n 1000 -- "$@"

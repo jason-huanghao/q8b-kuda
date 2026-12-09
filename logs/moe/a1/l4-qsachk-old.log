@@ -1,0 +1,121 @@
+memguard: start, MemAvailable 26.60 GiB, floor 2.0 GiB
+mem guard: MemAvailable 26.60 GiB, need 4.90 + margin 3.00 GiB, floor 1.50 GiB
+loaded layer 3, device 3.13 GiB, 3.3 s
+draft vocabulary moe/engine/draft-vocab.bin: 86240 of 248320 tokens, draft lm_head 179 MiB
+loaded MTP block (blk.40), device 4.17 GiB
+streamed expert layers: 0 of 4; device bytes 4.17 GiB; load 4.0 s
+qsachk layer 3 pos 0..511 sparse 0: tokens checked 0, selected pools 0, mask bits differing 0, worst relative distance of a differing pool from the cut 0.00e+00
+qsachk layer 3 pos 512..1023 sparse 0: tokens checked 0, selected pools 0, mask bits differing 0, worst relative distance of a differing pool from the cut 0.00e+00
+qsachk layer 3 pos 1024..1535 sparse 0: tokens checked 0, selected pools 0, mask bits differing 0, worst relative distance of a differing pool from the cut 0.00e+00
+qsachk layer 3 pos 1536..2047 sparse 0: tokens checked 0, selected pools 0, mask bits differing 0, worst relative distance of a differing pool from the cut 0.00e+00
+qsachk layer 3 pos 2048..2559 sparse 1: tokens checked 512, selected pools 262528, mask bits differing 38, worst relative distance of a differing pool from the cut 1.38e-03
+qsachk layer 3 pos 2560..2999 sparse 1: tokens checked 952, selected pools 488138, mask bits differing 112, worst relative distance of a differing pool from the cut 1.38e-03
+qsachk layer 3 pos 3000..3000 sparse 1: tokens checked 953, selected pools 488651, mask bits differing 112, worst relative distance of a differing pool from the cut 1.38e-03
+gen 0: id 173804
+qsachk layer 3 pos 3001..3001 sparse 1: tokens checked 954, selected pools 489164, mask bits differing 112, worst relative distance of a differing pool from the cut 1.38e-03
+gen 1: id 4393
+qsachk layer 3 pos 3002..3002 sparse 1: tokens checked 955, selected pools 489677, mask bits differing 112, worst relative distance of a differing pool from the cut 1.38e-03
+gen 2: id 9612
+qsachk layer 3 pos 3003..3003 sparse 1: tokens checked 956, selected pools 490189, mask bits differing 112, worst relative distance of a differing pool from the cut 1.38e-03
+gen 3: id 92559
+qsachk layer 3 pos 3004..3004 sparse 1: tokens checked 957, selected pools 490702, mask bits differing 112, worst relative distance of a differing pool from the cut 1.38e-03
+gen 4: id 66246
+qsachk layer 3 pos 3005..3005 sparse 1: tokens checked 958, selected pools 491215, mask bits differing 112, worst relative distance of a differing pool from the cut 1.38e-03
+gen 5: id 228540
+qsachk layer 3 pos 3006..3006 sparse 1: tokens checked 959, selected pools 491728, mask bits differing 114, worst relative distance of a differing pool from the cut 1.38e-03
+gen 6: id 73813
+qsachk layer 3 pos 3007..3007 sparse 1: tokens checked 960, selected pools 492240, mask bits differing 114, worst relative distance of a differing pool from the cut 1.38e-03
+gen 7: id 1845
+qsachk layer 3 pos 3008..3008 sparse 1: tokens checked 961, selected pools 492753, mask bits differing 114, worst relative distance of a differing pool from the cut 1.38e-03
+gen 8: id 1845
+qsachk layer 3 pos 3009..3009 sparse 1: tokens checked 962, selected pools 493266, mask bits differing 116, worst relative distance of a differing pool from the cut 1.38e-03
+gen 9: id 1845
+qsachk layer 3 pos 3010..3010 sparse 1: tokens checked 963, selected pools 493779, mask bits differing 116, worst relative distance of a differing pool from the cut 1.38e-03
+gen 10: id 15104
+qsachk layer 3 pos 3011..3011 sparse 1: tokens checked 964, selected pools 494291, mask bits differing 116, worst relative distance of a differing pool from the cut 1.38e-03
+gen 11: id 161090
+qsachk layer 3 pos 3012..3012 sparse 1: tokens checked 965, selected pools 494804, mask bits differing 116, worst relative distance of a differing pool from the cut 1.38e-03
+gen 12: id 4751
+qsachk layer 3 pos 3013..3013 sparse 1: tokens checked 966, selected pools 495317, mask bits differing 116, worst relative distance of a differing pool from the cut 1.38e-03
+gen 13: id 28481
+qsachk layer 3 pos 3014..3014 sparse 1: tokens checked 967, selected pools 495830, mask bits differing 116, worst relative distance of a differing pool from the cut 1.38e-03
+gen 14: id 111628
+qsachk layer 3 pos 3015..3015 sparse 1: tokens checked 968, selected pools 496342, mask bits differing 116, worst relative distance of a differing pool from the cut 1.38e-03
+gen 15: id 3243
+PROMPT 0 plain: 3000 prompt tokens, prefill 434.52 tok/s, decode 47.89 tok/s (16 tokens)
+qsachk layer 3 pos 0..511 sparse 0: tokens checked 968, selected pools 496342, mask bits differing 116, worst relative distance of a differing pool from the cut 1.38e-03
+qsachk layer 3 pos 512..1023 sparse 0: tokens checked 968, selected pools 496342, mask bits differing 116, worst relative distance of a differing pool from the cut 1.38e-03
+qsachk layer 3 pos 1024..1535 sparse 0: tokens checked 968, selected pools 496342, mask bits differing 116, worst relative distance of a differing pool from the cut 1.38e-03
+qsachk layer 3 pos 1536..2047 sparse 0: tokens checked 968, selected pools 496342, mask bits differing 116, worst relative distance of a differing pool from the cut 1.38e-03
+qsachk layer 3 pos 2048..2559 sparse 1: tokens checked 1480, selected pools 758870, mask bits differing 154, worst relative distance of a differing pool from the cut 1.38e-03
+qsachk layer 3 pos 2560..2999 sparse 1: tokens checked 1920, selected pools 984480, mask bits differing 228, worst relative distance of a differing pool from the cut 1.38e-03
+qsachk layer 40 pos 0..255 sparse 0: tokens checked 1920, selected pools 984480, mask bits differing 228, worst relative distance of a differing pool from the cut 1.38e-03
+qsachk layer 40 pos 256..511 sparse 0: tokens checked 1920, selected pools 984480, mask bits differing 228, worst relative distance of a differing pool from the cut 1.38e-03
+qsachk layer 40 pos 512..767 sparse 0: tokens checked 1920, selected pools 984480, mask bits differing 228, worst relative distance of a differing pool from the cut 1.38e-03
+qsachk layer 40 pos 768..1023 sparse 0: tokens checked 1920, selected pools 984480, mask bits differing 228, worst relative distance of a differing pool from the cut 1.38e-03
+qsachk layer 40 pos 1024..1279 sparse 0: tokens checked 1920, selected pools 984480, mask bits differing 228, worst relative distance of a differing pool from the cut 1.38e-03
+qsachk layer 40 pos 1280..1535 sparse 0: tokens checked 1920, selected pools 984480, mask bits differing 228, worst relative distance of a differing pool from the cut 1.38e-03
+qsachk layer 40 pos 1536..1791 sparse 0: tokens checked 1920, selected pools 984480, mask bits differing 228, worst relative distance of a differing pool from the cut 1.38e-03
+qsachk layer 40 pos 1792..2047 sparse 0: tokens checked 1920, selected pools 984480, mask bits differing 228, worst relative distance of a differing pool from the cut 1.38e-03
+qsachk layer 40 pos 2048..2303 sparse 1: tokens checked 2176, selected pools 1115744, mask bits differing 232, worst relative distance of a differing pool from the cut 1.38e-03
+qsachk layer 40 pos 2304..2559 sparse 1: tokens checked 2432, selected pools 1247008, mask bits differing 252, worst relative distance of a differing pool from the cut 1.38e-03
+qsachk layer 40 pos 2560..2815 sparse 1: tokens checked 2688, selected pools 1378272, mask bits differing 294, worst relative distance of a differing pool from the cut 1.38e-03
+qsachk layer 40 pos 2816..2999 sparse 1: tokens checked 2872, selected pools 1472618, mask bits differing 314, worst relative distance of a differing pool from the cut 1.38e-03
+mtp catch-up over the prompt: 4.531 s
+qsachk layer 40 pos 3000..3000 sparse 1: tokens checked 2873, selected pools 1473131, mask bits differing 316, worst relative distance of a differing pool from the cut 1.38e-03
+qsachk layer 3 pos 3000..3000 sparse 1: tokens checked 2874, selected pools 1473644, mask bits differing 316, worst relative distance of a differing pool from the cut 1.38e-03
+gen 0: id 173804
+qsachk layer 40 pos 3001..3001 sparse 1: tokens checked 2875, selected pools 1474157, mask bits differing 316, worst relative distance of a differing pool from the cut 1.38e-03
+qsachk layer 3 pos 3001..3001 sparse 1: tokens checked 2876, selected pools 1474670, mask bits differing 316, worst relative distance of a differing pool from the cut 1.38e-03
+qsachk layer 3 pos 3002..3002 sparse 1: tokens checked 2877, selected pools 1475183, mask bits differing 316, worst relative distance of a differing pool from the cut 1.38e-03
+gen 1: id 4393
+qsachk layer 40 pos 3002..3002 sparse 1: tokens checked 2878, selected pools 1475696, mask bits differing 318, worst relative distance of a differing pool from the cut 1.38e-03
+qsachk layer 3 pos 3002..3002 sparse 1: tokens checked 2879, selected pools 1476209, mask bits differing 318, worst relative distance of a differing pool from the cut 1.38e-03
+gen 2: id 9612
+qsachk layer 40 pos 3003..3003 sparse 1: tokens checked 2880, selected pools 1476721, mask bits differing 320, worst relative distance of a differing pool from the cut 1.38e-03
+qsachk layer 3 pos 3003..3003 sparse 1: tokens checked 2881, selected pools 1477233, mask bits differing 320, worst relative distance of a differing pool from the cut 1.38e-03
+gen 3: id 92559
+qsachk layer 40 pos 3004..3004 sparse 1: tokens checked 2882, selected pools 1477746, mask bits differing 320, worst relative distance of a differing pool from the cut 1.38e-03
+qsachk layer 3 pos 3004..3004 sparse 1: tokens checked 2883, selected pools 1478259, mask bits differing 320, worst relative distance of a differing pool from the cut 1.38e-03
+gen 4: id 66246
+qsachk layer 40 pos 3005..3005 sparse 1: tokens checked 2884, selected pools 1478772, mask bits differing 320, worst relative distance of a differing pool from the cut 1.38e-03
+qsachk layer 3 pos 3005..3005 sparse 1: tokens checked 2885, selected pools 1479285, mask bits differing 320, worst relative distance of a differing pool from the cut 1.38e-03
+qsachk layer 3 pos 3006..3006 sparse 1: tokens checked 2886, selected pools 1479798, mask bits differing 320, worst relative distance of a differing pool from the cut 1.38e-03
+gen 5: id 228540
+qsachk layer 40 pos 3006..3006 sparse 1: tokens checked 2887, selected pools 1480311, mask bits differing 322, worst relative distance of a differing pool from the cut 1.38e-03
+qsachk layer 3 pos 3006..3006 sparse 1: tokens checked 2888, selected pools 1480824, mask bits differing 324, worst relative distance of a differing pool from the cut 1.38e-03
+gen 6: id 73813
+qsachk layer 40 pos 3007..3007 sparse 1: tokens checked 2889, selected pools 1481336, mask bits differing 324, worst relative distance of a differing pool from the cut 1.38e-03
+qsachk layer 3 pos 3007..3007 sparse 1: tokens checked 2890, selected pools 1481848, mask bits differing 324, worst relative distance of a differing pool from the cut 1.38e-03
+gen 7: id 1845
+qsachk layer 40 pos 3008..3008 sparse 1: tokens checked 2891, selected pools 1482361, mask bits differing 324, worst relative distance of a differing pool from the cut 1.38e-03
+qsachk layer 3 pos 3008..3008 sparse 1: tokens checked 2892, selected pools 1482874, mask bits differing 324, worst relative distance of a differing pool from the cut 1.38e-03
+gen 8: id 1845
+qsachk layer 40 pos 3009..3009 sparse 1: tokens checked 2893, selected pools 1483387, mask bits differing 326, worst relative distance of a differing pool from the cut 1.38e-03
+qsachk layer 3 pos 3009..3009 sparse 1: tokens checked 2894, selected pools 1483900, mask bits differing 328, worst relative distance of a differing pool from the cut 1.38e-03
+gen 9: id 1845
+qsachk layer 40 pos 3010..3010 sparse 1: tokens checked 2895, selected pools 1484413, mask bits differing 328, worst relative distance of a differing pool from the cut 1.38e-03
+qsachk layer 3 pos 3010..3010 sparse 1: tokens checked 2896, selected pools 1484926, mask bits differing 328, worst relative distance of a differing pool from the cut 1.38e-03
+gen 10: id 15104
+qsachk layer 40 pos 3011..3011 sparse 1: tokens checked 2897, selected pools 1485438, mask bits differing 328, worst relative distance of a differing pool from the cut 1.38e-03
+qsachk layer 3 pos 3011..3011 sparse 1: tokens checked 2898, selected pools 1485950, mask bits differing 328, worst relative distance of a differing pool from the cut 1.38e-03
+gen 11: id 161090
+qsachk layer 40 pos 3012..3012 sparse 1: tokens checked 2899, selected pools 1486463, mask bits differing 328, worst relative distance of a differing pool from the cut 1.38e-03
+qsachk layer 3 pos 3012..3012 sparse 1: tokens checked 2900, selected pools 1486976, mask bits differing 328, worst relative distance of a differing pool from the cut 1.38e-03
+gen 12: id 4751
+qsachk layer 40 pos 3013..3013 sparse 1: tokens checked 2901, selected pools 1487489, mask bits differing 328, worst relative distance of a differing pool from the cut 1.38e-03
+qsachk layer 3 pos 3013..3013 sparse 1: tokens checked 2902, selected pools 1488002, mask bits differing 328, worst relative distance of a differing pool from the cut 1.38e-03
+gen 13: id 28481
+qsachk layer 40 pos 3014..3014 sparse 1: tokens checked 2903, selected pools 1488515, mask bits differing 328, worst relative distance of a differing pool from the cut 1.38e-03
+qsachk layer 3 pos 3014..3014 sparse 1: tokens checked 2904, selected pools 1489028, mask bits differing 328, worst relative distance of a differing pool from the cut 1.38e-03
+gen 14: id 111628
+qsachk layer 40 pos 3015..3015 sparse 1: tokens checked 2905, selected pools 1489540, mask bits differing 328, worst relative distance of a differing pool from the cut 1.38e-03
+qsachk layer 3 pos 3015..3015 sparse 1: tokens checked 2906, selected pools 1490052, mask bits differing 328, worst relative distance of a differing pool from the cut 1.38e-03
+gen 15: id 3243
+mtp (pmin 0.50): 16 drafts, 2 verified, 0 accepted (0.0 % of verified), 14 gated to a plain step; draft 8.3 ms, verify 26.8 ms, gated step 18.9 ms
+mtp draft confidence bins (drafts / draft == target token): [0.1) 5/0 [0.2) 4/0 [0.3) 3/0 [0.4) 1/0 [0.5) 1/0 [0.6) 1/0 [0.7) 0/0 [0.8) 0/0 [0.9) 1/0 [1.0) 0/0
+PROMPT 0 MTP pmin 0.50: decode 35.48 tok/s (x0.741 vs plain), drafts 16, verified 2, accepted 0 (0.0 % of drafts), ids IDENTICAL
+PROMPTS TOTAL (1 prompts x 16 tokens): plain 47.89 tok/s | MTP pmin 0.50: 35.48 tok/s (x0.741), accepted 0.0 % of drafts
+mem guard: lowest MemAvailable during run 22.17 GiB
+memguard: done rc=0, lowest MemAvailable 22.17 GiB
+gpu-run: rc=0, Unevictable 0.60 -> 0.60 GiB

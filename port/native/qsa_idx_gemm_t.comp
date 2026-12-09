@@ -1,0 +1,45 @@
+#version 450
+// QSA indexer projections for prefill passes (step 37): the same y[b][r] = sum_k W[r][k] x[b][k] as qsa_idx_gemm (BF16 W, fp32 x / accumulation),
+// tiled: one workgroup of 128 threads = 64 rows x 64 tokens, K in chunks of 16 through shared memory, each thread 4 rows x 8 tokens.
+// (qsa_idx_gemm: 4 x 4 per thread straight from memory, ~22 GFLOPS: 59.6 ms per 512-token pass for 640 rows.)
+//   Same parameters: P0 = BF16 W[rows][K], P1 = float x[B][p6], P2 = float y[B][p7], P3 unused; p4 = rows (multiple of 64), p5 = K (multiple of 16),
+//   p8 = B.  Launch: grid (p4 / 64, ceil(B / 64)) of 128 threads.
+#extension GL_EXT_buffer_reference : require
+#extension GL_EXT_buffer_reference2 : require
+layout(buffer_reference, std430, buffer_reference_align = 8) readonly buffer KB0 { uvec2 w[]; };   // 4 bf16
+layout(buffer_reference, std430, buffer_reference_align = 16) readonly buffer KB1 { vec4 x[]; };
+layout(buffer_reference, std430, buffer_reference_align = 4) writeonly buffer KB2 { float y[]; };
+layout(buffer_reference, std430, buffer_reference_align = 16) buffer KB3 { vec4 u[]; };
+layout(push_constant) uniform PC { KB0 P0; KB1 P1; KB2 P2; KB3 P3; int p4; int p5; int p6; int p7; int p8; float p9; } pc;
+layout(local_size_x = 128) in;
+// q8b_shared 8192
+shared vec4 Ws[16][16];   // [k][row / 4]: 4 consecutive rows
+shared vec4 Xs[16][16];   // [k][token / 4]: 4 consecutive tokens
+vec4 bf(uvec2 u) { return uintBitsToFloat(uvec4(u.x << 16, u.x & 0xffff0000u, u.y << 16, u.y & 0xffff0000u)); }
+void main() {
+    uint lid = gl_LocalInvocationID.x, rb = gl_WorkGroupID.x * 64u, tb = gl_WorkGroupID.y * 64u;
+    uint K4 = uint(pc.p5) >> 2, B = uint(pc.p8), xs4 = uint(pc.p6) >> 2;
+    uint tr = lid & 15u, tc = lid >> 4;                              // rows 4tr .. 4tr+3, tokens 8tc .. 8tc+7 of the tile
+    vec4 acc[8];
+    for (uint j = 0u; j < 8u; j++) acc[j] = vec4(0.0);
+    for (uint k0 = 0u; k0 < K4; k0 += 4u) {                          // 16 k = 4 vec4 per chunk
+        for (uint h = 0u; h < 2u; h++) {                             // 256 items each of W (64 rows x 4) and x (64 tokens x 4)
+            uint i = lid + 128u * h, r = i >> 2, q = i & 3u;
+            vec4 w = bf(pc.P0.w[(rb + r) * K4 + k0 + q]);
+            vec4 v = pc.P1.x[min(tb + r, B - 1u) * xs4 + k0 + q];   // padding tokens repeat the last one (not written)
+            for (uint c = 0u; c < 4u; c++) { Ws[4u * q + c][r >> 2][r & 3u] = w[c]; Xs[4u * q + c][r >> 2][r & 3u] = v[c]; }
+        }
+        barrier();
+        for (uint kk = 0u; kk < 16u; kk++) {
+            vec4 wv = Ws[kk][tr], x0 = Xs[kk][2u * tc], x1 = Xs[kk][2u * tc + 1u];
+            acc[0] += wv * x0.x; acc[1] += wv * x0.y; acc[2] += wv * x0.z; acc[3] += wv * x0.w;
+            acc[4] += wv * x1.x; acc[5] += wv * x1.y; acc[6] += wv * x1.z; acc[7] += wv * x1.w;
+        }
+        barrier();
+    }
+    uint ys = uint(pc.p7);
+    for (uint j = 0u; j < 8u; j++) {
+        uint b = tb + 8u * tc + j;
+        if (b < B) { uint o = b * ys + rb + 4u * tr; pc.P2.y[o] = acc[j].x; pc.P2.y[o + 1u] = acc[j].y; pc.P2.y[o + 2u] = acc[j].z; pc.P2.y[o + 3u] = acc[j].w; }
+    }
+}

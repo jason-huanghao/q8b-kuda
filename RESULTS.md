@@ -689,3 +689,16 @@ Decode is back to the dense speed on short prompts (+5-7 % vs step 35) and at 30
 identical to the old kernel's (l16-idxgv vs l16-idxgold, l16-sel vs l16-idxgv). Step-35 backend vs this one (port/backend_vk.c with the opt-in dma-buf export): ids identical.
 Found on the way (prefill, step 37): the batched qsa_idx_gemm takes 59.6 ms per 512-token pass beyond 2048 positions (640 x 2048 x 512, ~22 GFLOPS): ~8 s of a ~65 s
 10k-token prefill on 16 layers (KUDA_VK_PROF, l16-10k-prof).
+
+### MoE step 37: tiled indexer GEMM for prefill passes (2026-12-09, 16 layers)
+port/native/qsa_idx_gemm_t.comp: one workgroup of 128 threads = 64 rows x 64 tokens, K in chunks of 16 through shared memory, 4 rows x 8 tokens per thread (same
+BF16 weights, fp32 accumulation); Q4E_IDXG_OLD=1 restores both old indexer kernels. KUDA_VK_PROF (l16-10k-s37-prof vs l16-10k-prof): 640 x 2048 x 512 pass
+59.6 ms -> 2.68 ms (x22); indexer GEMM total in a 10k-token prompt 8.2 s -> 0.47 s.
+fp64 check of the selection (Q4E_QSACHK=1, 4 layers = one QSA layer, 3000-token prompt, logs/moe/a1/l4-qsachk-*.log): mask bits differing from the fp64 selection
+324 (tiled) vs 328 (old) of 1.49 M selected, every differing pool within 1.4e-3 (relative) of the cut: rounding ties, same accuracy.
+| 16 layers | prefill 3000 tok | prefill 10,000 tok | decode 60 / 37 / 51 / 3000 / 10,000 |
+|---|---|---|---|
+| step 36 (l16-sel, l16-10k-sel) | 163.2 tok/s | 148.1 tok/s | 28.71 / 28.40 / 28.22 / 26.92 / 25.69 |
+| step 37 (l16-s37, l16-10k-s37) | 167.0 (+2.3 %) | 162.3 (+9.6 %) | 28.42 / 28.19 / 28.16 / 26.44 / 25.53 |
+Generated ids identical on the three short prompts; the 3000-token prompt diverges at token 8 (selection ties in the prefill, 16-layer output is degenerate anyway):
+checked by the full-model KLD (scripts/test-full-s37.sh, with A2's dense pass).

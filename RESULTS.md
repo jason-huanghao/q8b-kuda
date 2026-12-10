@@ -331,7 +331,7 @@ Reference: the same Q4 weights expanded to F16 (llama-quantize --allow-requantiz
 (logs/moe/quality/llama-q4-vs-exact.log.) The gate's limits (KLD <= 0.005, top-1 >= 98 %) are tighter than llama.cpp's own distance from exact arithmetic, so "differs from llama.cpp by 0.017-0.021" (step 16) does not show an engine fault. PPL of our paths: decode 2.2869, prefill 2.2938. Our engine's KLD against the exact reference is NOT measured yet (needs a reboot: leaked GPU memory).
 
 ### MoE step 18: engine vs the exact-arithmetic reference
-Full 40 layers after a reboot, same corpus and positions as steps 16-17 (765 positions), engine at commit aa615ba (logs/moe/quality/q4e-vs-exact.log).
+Full 40 layers after a reboot, same corpus and positions as steps 16-17 (765 positions), engine at commit aaca1d7 (logs/moe/quality/q4e-vs-exact.log).
 | model / path | vs exact: mean KLD | same top-1 | PPL / PPL exact | max KLD |
 |---|---|---|---|---|
 | KUDA decode (fp32-activation GEMV) | 0.0073 | 98.04 % | 1.0092 | 0.20 |

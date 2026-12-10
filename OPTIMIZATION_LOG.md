@@ -29,7 +29,7 @@ Chronology of measurements stays in LOG.md / RESULTS.md; this file only carries 
 - 2026-12-09 19:35 UTC: NPU-default 16-layer test passed (default 184.03 tok/s with npu on, Q4E_NPU=0 169.59); committed.
 - 2026-12-09 20:35 UTC: step 38 full run: ids identical to N2, KLD identical, decode 13.72 / MTP 15.96 tok/s; committed.
 - 2026-12-09 20:45 UTC: step C part 1 committed; reboot #5 for the C full-model run; task `resume-c6-full`.
-- 2026-12-09 21:14 UTC: step C full run recorded (0cdb451); reboot #6 for the lookup tests; task `resume-lookup`.
+- 2026-12-09 21:14 UTC: step C full run recorded (f3b8b7d); reboot #6 for the lookup tests; task `resume-lookup`.
 - 2026-12-09 22:10 UTC: prompt-lookup full-model A/B recorded (no gain); optimization stopped (two rounds without an accepted gain).
 - 2026-12-09 21:44 UTC: web chat UI + serve.sh written (uncommitted); reboot #8 to test with the real engine; task `resume-webchat`.
 
@@ -40,3 +40,19 @@ Chronology of measurements stays in LOG.md / RESULTS.md; this file only carries 
   enforcement (stub engine). 14.6-17.2 tok/s. q4server.py now handles SIGTERM/SIGHUP/background SIGINT by QUITting the engine.
 - serve.sh default CTX is now 16384 (32768 not tested). Docs: docs/agents.md; article: docs/wechat/article.md.
 - Server stopped; this boot has had one full-model run (leak): reboot before the next full-model run.
+
+## 2026-12-09 22:15 reboot #10 to run the web chat for the user
+- Reason: Unevictable 3.64 GiB > gpu-run LEAK_MAX 2.5 (this boot already ran the full model). Nothing else changed; no boot config touched.
+- After the reboot: delete the one-shot resume task; check MemAvailable / Unevictable (~0.65 GiB), no q4e running, run/BOARD_LOCK absent or empty
+  (remove only if empty and nothing runs). Then start the server DETACHED (not as a session child; boot 8 crashed that way):
+  `CTX=16384 setsid nohup bash scripts/serve.sh > logs/server-run.log 2>&1 < /dev/null &` (MTP is on by default), wait for "ready in",
+  open http://127.0.0.1:8080 in the browser pane, send one Fast message, leave the server RUNNING for the user.
+
+## 2026-12-09 22:46 reboot to restart the web chat (user asked "restart the web chat")
+- Server died 22:41: memguard killed q4e, MemAvailable 1.96 < 2.0 GiB, after Firefox (~1.3 GiB) and gnome-system-monitor were opened
+  next to the loaded server (~2.9 GiB free). Not enough free memory to restart (24.65 GiB, need 25.55) -> reboot. No boot config touched.
+- After the reboot: delete the one-shot resume task (q8b-resume-webchat-2); check no q4e runs and run/BOARD_LOCK is absent or empty
+  (remove only if empty); start DETACHED: `CTX=8192 setsid nohup bash scripts/serve.sh > logs/server-run.log 2>&1 < /dev/null &`
+  (8k instead of 16k for more headroom; MTP on by default), wait for "ready in", check one reply with curl, leave it RUNNING.
+- Tell the user (Chinese): a browser on the board costs ~1 GiB of the ~3 GiB headroom; better open the chat from another device
+  (`scripts/serve.sh --lan`) or in this app's browser pane, and keep other big programs closed.

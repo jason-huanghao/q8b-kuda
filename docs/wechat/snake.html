@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>贪吃蛇</title>
+<style>
+  /* ===== 全局样式：深色主题 ===== */
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at 50% 20%, #1e2a38, #0d1117 70%);
+    font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+    color: #e6edf3;
+    user-select: none;
+  }
+
+  h1 {
+    font-size: 28px;
+    letter-spacing: 8px;
+    margin-bottom: 12px;
+    color: #7ee787;
+    text-shadow: 0 0 12px rgba(126, 231, 135, 0.5);
+  }
+
+  /* ===== 顶部计分栏 ===== */
+  .scores {
+    display: flex;
+    gap: 40px;
+    margin-bottom: 14px;
+    font-size: 16px;
+  }
+
+  .scores span {
+    color: #8b949e;
+  }
+
+  .scores b {
+    color: #ffd866;
+    font-size: 20px;
+    margin-left: 6px;
+  }
+
+  /* ===== 游戏容器（用于放置覆盖层） ===== */
+  .game-wrap {
+    position: relative;
+  }
+
+  canvas {
+    display: block;
+    background: #161b22;
+    border: 2px solid #30363d;
+    border-radius: 8px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6);
+  }
+
+  /* ===== 游戏结束覆盖层 ===== */
+  .overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    background: rgba(13, 17, 23, 0.85);
+    border-radius: 8px;
+    opacity: 0;
+    pointer-events: none;   /* 隐藏时不挡点击 */
+    transition: opacity 0.3s;
+  }
+
+  .overlay.show {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .overlay h2 {
+    font-size: 32px;
+    color: #ff7b72;
+    text-shadow: 0 0 12px rgba(255, 123, 114, 0.5);
+  }
+
+  .overlay p {
+    color: #8b949e;
+  }
+
+  .overlay button {
+    padding: 10px 32px;
+    font-size: 16px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    background: #238636;
+    color: #fff;
+    transition: background 0.2s, transform 0.1s;
+  }
+
+  .overlay button:hover {
+    background: #2ea043;
+  }
+
+  .overlay button:active {
+    transform: scale(0.95);
+  }
+
+  /* ===== 底部提示 ===== */
+  .tip {
+    margin-top: 14px;
+    font-size: 13px;
+    color: #565e68;
+  }
+</style>
+</head>
+<body>
+
+  <h1>贪吃蛇</h1>
+
+  <!-- 计分栏 -->
+  <div class="scores">
+    <div><span>分数</span><b id="score">0</b></div>
+    <div><span>最高分</span><b id="highScore">0</b></div>
+  </div>
+
+  <!-- 游戏区域 -->
+  <div class="game-wrap">
+    <canvas id="game" width="400" height="400"></canvas>
+
+    <!-- 游戏结束覆盖层 -->
+    <div class="overlay" id="overlay">
+      <h2>游戏结束</h2>
+      <p id="finalScore">本局得分：0</p>
+      <button id="restartBtn">重新开始</button>
+    </div>
+  </div>
+
+  <p class="tip">使用 ↑ ↓ ← → 方向键控制移动</p>
+
+<script>
+  // ================= 基本常量 =================
+  const canvas = document.getElementById('game');
+  const ctx = canvas.getContext('2d');
+
+  const GRID = 20;                    // 每格 20 像素
+  const COLS = canvas.width / GRID;   // 横向 20 格
+  const ROWS = canvas.height / GRID;  // 纵向 20 格
+
+  const scoreEl = document.getElementById('score');
+  const highEl = document.getElementById('highScore');
+  const overlay = document.getElementById('overlay');
+  const finalEl = document.getElementById('finalScore');
+  const restartBtn = document.getElementById('restartBtn');
+
+  // ================= 游戏状态 =================
+  let snake;        // 蛇身数组，元素为 {x, y}（格坐标），头部在第 0 位
+  let dir;          // 当前移动方向 {x, y}
+  let nextDir;      // 缓冲方向（防止一帧内连按两次导致自撞）
+  let food;         // 食物位置 {x, y}
+  let score;        // 当前分数
+  let highScore;    // 最高分（localStorage 保存）
+  let timer;        // 定时器句柄
+  let alive;        // 游戏是否进行中
+  const SPEED = 150; // 移动间隔（毫秒），越小越快
+
+  // ================= 初始化 / 重开 =================
+  function init() {
+    // 初始蛇：长度 3，位于中间，向右移动
+    snake = [
+      { x: 10, y: 10 },
+      { x: 9,  y: 10 },
+      { x: 8,  y: 10 },
+    ];
+    dir = { x: 1, y: 0 };
+    nextDir = { x: 1, y: 0 };
+    score = 0;
+    alive = true;
+    highScore = Number(localStorage.getItem('snakeHighScore')) || 0;
+    highEl.textContent = highScore;
+    scoreEl.textContent = score;
+    spawnFood();
+    overlay.classList.remove('show');
+
+    // 清除旧定时器后重新开始
+    clearInterval(timer);
+    timer = setInterval(step, SPEED);
+    draw();
+  }
+
+  // ================= 随机生成食物 =================
+  function spawnFood() {
+    // 在空格子中随机选取，避免生成在蛇身上
+    let pos;
+    do {
+      pos = {
+        x: Math.floor(Math.random() * COLS),
+        y: Math.floor(Math.random() * ROWS),
+      };
+    } while (snake.some(s => s.x === pos.x && s.y === pos.y));
+    food = pos;
+  }
+
+  // ================= 键盘控制 =================
+  document.addEventListener('keydown', (e) => {
+    const map = {
+      ArrowUp:    { x: 0, y: -1 },
+      ArrowDown:  { x: 0, y: 1 },
+      ArrowLeft:  { x: -1, y: 0 },
+      ArrowRight: { x: 1, y: 0 },
+    };
+    const d = map[e.key];
+    if (!d) return;
+    e.preventDefault(); // 防止方向键滚动页面
+
+    // 不能直接反向（例如向右时按左），用缓冲方向下一帧生效
+    if (d.x !== -dir.x || d.y !== -dir.y) {
+      nextDir = d;
+    }
+  });
+
+  // ================= 游戏主循环 =================
+  function step() {
+    if (!alive) return;
+
+    dir = nextDir;
+
+    // 计算新蛇头位置
+    const head = {
+      x: snake[0].x + dir.x,
+      y: snake[0].y + dir.y,
+    };
+
+    // 撞墙判定
+    if (head.x < 0 || head.x >= COLS || head.y < 0 || head.y >= ROWS) {
+      return gameOver();
+    }
+
+    // 撞自己判定（尾巴本帧会移走，所以排除最后一节）
+    const body = snake.slice(0, -1);
+    if (body.some(s => s.x === head.x && s.y === head.y)) {
+      return gameOver();
+    }
+
+    // 移动：头插入，尾弹出（未吃到食物时）
+    snake.unshift(head);
+
+    if (head.x === food.x && head.y === food.y) {
+      // 吃到食物：不弹尾（蛇变长），加分并刷新食物
+      score += 10;
+      scoreEl.textContent = score;
+      spawnFood();
+    } else {
+      snake.pop();
+    }
+
+    draw();
+  }
+
+  // ================= 绘制 =================
+  function draw() {
+    // 背景
+    ctx.fillStyle = '#161b22';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // 淡网格线
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.03)';
+    for (let i = 1; i < COLS; i++) {
+      ctx.beginPath();
+      ctx.moveTo(i * GRID, 0);
+      ctx.lineTo(i * GRID, canvas.height);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(0, i * GRID);
+      ctx.lineTo(canvas.width, i * GRID);
+      ctx.stroke();
+    }
+
+    // 食物（红色圆形）
+    ctx.fillStyle = '#ff7b72';
+    ctx.beginPath();
+    ctx.arc(food.x * GRID + GRID / 2, food.y * GRID + GRID / 2, GRID / 2 - 3, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 蛇身：头部亮绿，身体渐变绿
+    snake.forEach((seg, i) => {
+      ctx.fillStyle = i === 0 ? '#7ee787' : '#2ea043';
+      // 圆角矩形，稍微留边距更好看
+      const pad = 1;
+      roundRect(seg.x * GRID + pad, seg.y * GRID + pad, GRID - pad * 2, GRID - pad * 2, 5);
+    });
+  }
+
+  // 辅助函数：画圆角矩形
+  function roundRect(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  // ================= 游戏结束 =================
+  function gameOver() {
+    alive = false;
+    clearInterval(timer);
+
+    // 更新最高分并保存
+    if (score > highScore) {
+      highScore = score;
+      localStorage.setItem('snakeHighScore', highScore);
+      highEl.textContent = highScore;
+    }
+
+    finalEl.textContent = '本局得分：' + score;
+    overlay.classList.add('show');
+  }
+
+  // ================= 重新开始按钮 =================
+  restartBtn.addEventListener('click', init);
+
+  // ================= 启动游戏 =================
+  init();
+</script>
+</body>
+</html>

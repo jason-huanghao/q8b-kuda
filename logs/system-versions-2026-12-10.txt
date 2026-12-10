@@ -1,0 +1,23 @@
+os: Ubuntu 26.04.1 LTS
+kernel: 7.0.11-10-qcom
+board: Radxa Dragon Q8B
+ram_kB: 32180568
+pkg: linux-image-7.0.11-10-qcom 7.0.11-10
+pkg: mesa-vulkan-drivers 26.2.7~kisak1~r
+pkg: libvulkan1 1.4.341.0-1
+pkg: libdrm2 2.4.134-3~kisak~r
+pkg: fastrpc 1.0.9-1
+pkg: libcdsprpc1 1.0.9-1
+pkg: linux-firmware 20260319.git217ca6e4.1ubuntu
+pkg: edk2-radxa-dragon-q8b 0.1.0-9
+pkg: glslc 2026.1-1
+pkg: glslang-tools 16.2.0-2
+pkg: gcc 4:15.2.0-5ubuntu1
+pkg: cmake 4.2.3-2ubuntu2
+pkg: ninja-build 1.13.2-1
+pkg: python3 3.14.3-0ubuntu2
+pkg: qemu-user 1:10.2.1+ds-1ubuntu3.4
+pkg: qemu-user-binfmt 1:10.2.1+ds-1ubuntu3.4
+pkg: zstd 1.5.7+dfsg-3
+firmware: 0ce2d97f27aaf6ad /lib/firmware/qcom/sc8280xp/qccdsp8280.mbn
+turnip heap limit: 3/4 of RAM unless LD_PRELOAD=build-llm-vk/heapshim.so (port/heapshim.c)

@@ -7,8 +7,9 @@ Measure-first work in two parts:
 2. A port of the EwokOS **KUDA** library (CUDA-driver-style API + GLSL kernels, upstream <https://github.com/MisaZhu/ewokos>, pinned commit
    `c409974`) to Linux/Vulkan, tuned for Qwen3-4B (headline below). The MoE engine runs on this port.
 
-This repo holds **only my work**; EwokOS, llama.cpp and the Hexagon SDK are fetched / installed separately (`scripts/fetch-sources.sh`,
-`scripts/build-npu.sh`) and are not vendored. Models are not included.
+This repo holds **only my work**; EwokOS, llama.cpp, the Hexagon SDK and the models are fetched at pinned versions with SHA-256 checks
+(`scripts/fetch-sources.sh --npu`, `scripts/fetch-models.sh`, `scripts/fetch-refdata.sh`) and are not vendored. **`REPRODUCE.md`** lists every
+input, the system versions the numbers were measured on, and the command and log behind each headline result.
 
 Start with `RESULTS.md` (every measurement, with its log under `logs/`), `PROTOCOL.md` (pre-registered quality gates), `moe/PLAN.md` (plan and
 status) and `LOG.md` (chronology).
@@ -38,7 +39,8 @@ Main pieces (details and numbers in RESULTS.md):
 
 Build and run (paths assume the checkout at `~/q8b-kuda`; see `notes/q8b-handoff.md`):
 ```
-bash scripts/fetch-sources.sh            # EwokOS (KUDA) and llama.cpp at the pinned commits
+bash scripts/fetch-sources.sh --npu      # EwokOS (KUDA), llama.cpp, NPU fork, Hexagon SDK at pinned versions
+bash scripts/fetch-models.sh             # model files from Hugging Face at pinned revisions (41 GB, SHA-256 checked)
 bash scripts/build-vk-ops-turnip.sh      # kernel image build-vk-turnip/ops_vkk.q8b
 bash scripts/build-npu.sh                # optional: DSP library (Hexagon SDK 6.7 under src/hexagon-sdk, and the MIT HVX/HMX helpers of
                                          # https://github.com/strongtz/llama.cpp (sc8280xp-v68 port) under src/llama.cpp-npu)

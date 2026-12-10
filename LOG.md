@@ -69,3 +69,12 @@ Fetched bytes 6,442,450,944-6,710,886,399 (268,435,456 B, HTTP 206) of the same 
 - llama-speculative-simple (CPU, --no-repack, MTP) for "code d2" drove MemAvailable to 2.40 GiB; memguard-run.sh killed it (floor 2.5). My loop then started the next runs with no start-up RAM check (only -f given), each was killed at once, RAM stayed low and at 22:25:49 the kernel OOM-killed the Claude app. Fix: loops must stop at the first guard kill, and every memguard call passes -n (needed RAM).
 - Swap on this board is zram (/dev/zram0, lz4, 30.7 GB = RAM size), NOT disk. The 8 GiB of leaked GPU memory was later moved from Shmem into zram, but weights barely compress (7.9 GB data -> 7.5 GB RAM), so the leak still occupies RAM: MemAvailable 20.7 GiB at idle, ~8.4 GB unaccounted outside LRU/slab. "30 GB swap" gives ~no headroom for incompressible data. Only a reboot recovers it; no full-model run is possible until then (needs 21.8 + 3 GiB).
 - MTP acceptance with llama.cpp CPU (greedy, 128 tokens, code prompt, chat format, thinking off): draft 1 -> 63/66 = 95.5 %, draft 3 -> 82/146 = 56.2 % (logs/moe/mtp/). Other prompts not measured (killed by the guard).
+
+## 2026-12-10 official-weights GGUF for the public articles (not downloaded; user: "not now")
+- Qwen publishes only safetensors (Qwen/Qwen4-35B-A3B, BF16 + FP8, Apache-2.0); GGUFs are third-party.
+- AtomicChat/Qwen4-35B-A3B-GGUF @ ff74f23a (2026-12-06) had Qwen4-35B-A3B-AD-Q4_K_M.gguf, 38,576,714,016 B (same size and
+  tensor ladder as our Uncensored file), sha256 9afff24a...; its blob now answers 403 AccessDenied from the LFS CDN.
+- Current main: AD-Q4_K_M in 2 shards, 23,813,742,880 B (sha256 2bc1bb62...) + 14,080,315,584 B (PLE table only, sha256
+  4efe6316..., identical to the Uncensored repo's shard 2). Header (first 32 MiB) vs our file: 893 tensors same type; 18 differ,
+  all Q8_0 -> Q4_K: output.weight and the 17 quantized blk.40 (MTP) weights (their "MTP-v2" update of 2026-12-08).
+- To use it: split-GGUF loading + load-time Q4_K -> Q8_0 for those 18 tensors; then re-measure speed, MTP acceptance and KLD.

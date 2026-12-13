@@ -9,12 +9,14 @@
 # Files already present with the right SHA-256 are left alone.
 set -euo pipefail
 D=$(cd "$(dirname "$0")/.." && pwd); cd "$D"
-B=https://github.com/jason-huanghao/q8b-kuda/releases/download/reference-data-2026-12-10
+REPO=jason-huanghao/q8b-kuda; TAG=reference-data-2026-12-10; B=https://github.com/$REPO/releases/download/$TAG
 TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
 while read -r zsha sha path; do
   if [ -f "$path" ] && echo "$sha  $path" | sha256sum -c --status -; then echo "$path: present, SHA-256 OK"; continue; fi
   z="$TMP/$(basename "$path").zst"
-  curl -L --fail --retry 5 -s -S -o "$z" "$B/$(basename "$path").zst"
+  # anonymous download works once the repository is public; while it is private, gh (logged in with access) fetches the asset
+  curl -L --fail --retry 5 -s -o "$z" "$B/$(basename "$path").zst" ||
+    gh release download "$TAG" --repo "$REPO" --pattern "$(basename "$path").zst" --output "$z" --clobber
   echo "$zsha  $z" | sha256sum -c --status - || { echo "$(basename "$z"): SHA-256 mismatch"; exit 1; }
   mkdir -p "$(dirname "$path")"; zstd -q -d -f "$z" -o "$path"
   echo "$sha  $path" | sha256sum -c -

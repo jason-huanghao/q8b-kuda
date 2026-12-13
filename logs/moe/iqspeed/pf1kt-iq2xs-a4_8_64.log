@@ -1,0 +1,18 @@
+memguard: start, MemAvailable 25.88 GiB, floor 2.0 GiB
+split GGUF: 2 shards, 912 tensors
+experts on the device: 2.14 GiB (Q4_K_M 2.39)
+mem guard: MemAvailable 25.88 GiB, need 4.19 + margin 3.00 GiB, floor 1.50 GiB
+npu: on, 4 HVX threads
+dense6: GDN in-projection, QSA qkv and out-projections requantized to 6 bits (q6_0p) at load
+dense6: Q8_0 copies for the NPU prefill
+lm4: two-stage output layer on (error bound 1.50, greedy D 3.50 capacity 1024, sampling D 3.00 + 10.0 T capacity 4096), 4-bit head built in 6.87 s
+loaded layer 4, device 3.60 GiB, 13.2 s
+kuda-vk: submit/wait failed rc=-4 (batch of 14 launches; last kernels: moe_combine hc_combine hc_norm q8_quant q8_0p_gemm_i8 q8_quant q8_0p_gemm_k1 hc_mix_out)
+/home/radxa/q8b-kuda/moe/engine/q4e.c:500 unspecified launch failure (719)
+dense weights converted to Q8_0 at load: 0.3 s
+IQ experts transcoded to q4x at load: 2.9 s
+streamed expert layers: 0 of 5; device bytes 3.60 GiB; load 13.2 s
+dense6: requantization 1.3 s, relative error energy vs the Q8_0 weights 3.416e-04
+npu: 24 matmuls, wall 10.97 s (incl. GPU sync), DSP 0.16 s, 21 maps
+memguard: done rc=1, lowest MemAvailable 21.98 GiB
+gpu-run: rc=1, Unevictable 0.64 -> 0.64 GiB

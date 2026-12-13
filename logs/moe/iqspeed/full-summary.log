@@ -1,0 +1,20 @@
+== iq2xs start 22:24:17 Unevictable:      644304 kB
+== iq2xs rc=0 end 22:35:39 Unevictable:     2933696 kB
+kld: chunk 1 done, running mean KLD 0.152846, same top 89.61%, PPL ours 2.2670 base 1.9536 (68.1 s)
+kld: chunk 2 done, running mean KLD 0.173135, same top 88.63%, PPL ours 2.6102 base 2.2660 (102.9 s)
+KLD RESULT: positions 765 | mean KLD 0.173135 | max KLD 4.0878 (pos 289) | same top-1 88.627% | PPL ours 2.6102 llama.cpp 2.2660 (ratio 1.15188) | RMS dp 13.4413% max |dp| 0.8270
+KLD by position quarter (256..510):  [0] mean 0.144332 top1 94.27%  [1] mean 0.087357 top1 92.19%  [2] mean 0.250157 top1 83.85%  [3] mean 0.211292 top1 84.13%
+mem guard: lowest MemAvailable during kld 3.84 GiB
+PROMPT 0 plain: 60 prompt tokens, prefill 49.08 tok/s, decode 15.36 tok/s (128 tokens)
+PROMPT 0 MTP pmin 0.50: decode 17.28 tok/s (x1.125 vs plain), drafts 76, verified 61, accepted 53 (69.7 % of drafts), ids IDENTICAL
+PROMPT 1 plain: 37 prompt tokens, prefill 45.06 tok/s, decode 15.23 tok/s (128 tokens)
+PROMPT 1 MTP pmin 0.50: decode 17.61 tok/s (x1.156 vs plain), drafts 75, verified 59, accepted 53 (70.7 % of drafts), ids IDENTICAL
+PROMPT 2 plain: 51 prompt tokens, prefill 48.67 tok/s, decode 15.39 tok/s (128 tokens)
+PROMPT 2 MTP pmin 0.50: decode 17.65 tok/s (x1.147 vs plain), drafts 73, verified 64, accepted 55 (75.3 % of drafts), ids IDENTICAL
+PROMPT 3 plain: 3000 prompt tokens, prefill 68.12 tok/s, decode 14.66 tok/s (128 tokens)
+PROMPT 3 MTP pmin 0.50: decode 17.06 tok/s (x1.164 vs plain), drafts 66, verified 65, accepted 63 (95.5 % of drafts), ids IDENTICAL
+PROMPT 4 plain: 10000 prompt tokens, prefill 64.92 tok/s, decode 13.65 tok/s (128 tokens)
+PROMPT 4 MTP pmin 0.50: decode 14.61 tok/s (x1.070 vs plain), drafts 80, verified 54, accepted 48 (60.0 % of drafts), ids IDENTICAL
+PROMPTS TOTAL (5 prompts x 128 tokens): plain 14.83 tok/s | MTP pmin 0.50: 16.76 tok/s (x1.130), accepted 73.5 % of drafts
+== iq3s start 22:35:39 Unevictable:     2933696 kB
+== iq3s rc=5 end 22:35:39 Unevictable:     2933696 kB

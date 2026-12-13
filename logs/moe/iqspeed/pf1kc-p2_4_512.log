@@ -1,0 +1,7 @@
+memguard: start, MemAvailable 25.96 GiB, floor 2.0 GiB
+/home/radxa/q8b-kuda/moe/engine/q4e.c:1029 invalid cubin image (200)
+split GGUF: 2 shards, 912 tensors
+experts on the device: 2.13 GiB (Q4_K_M 2.39)
+mem guard: MemAvailable 25.96 GiB, need 4.07 + margin 3.00 GiB, floor 1.50 GiB
+memguard: done rc=1, lowest MemAvailable 25.96 GiB
+gpu-run: rc=1, Unevictable 0.64 -> 0.64 GiB

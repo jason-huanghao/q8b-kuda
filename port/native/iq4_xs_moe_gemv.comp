@@ -28,6 +28,7 @@ shared uint TB[256];
 KBW W;
 uint ld16(uint a) { return (W.u[a >> 2] >> ((a & 2u) << 3)) & 65535u; }
 int sd(uint x, uint w) { return dotPacked4x8EXT(int(x), int(w)); }
+int sa(uint x, uint w, int acc) { return dotPacked4x8AccSatEXT(int(x), int(w), acc); }   // accumulate form (iq3_s raw codes unsigned: SU dot), as the other int8 kernels
 uint sgn(uint m, uint s) { uint k = s * 255u; return (m ^ k) + s; }   // bytes m > 0; s = 0/1 per byte
 const uvec4 KVR = uvec4(0xbfad9881u, 0xf6eaddcfu, 0x26190d01u, 0x71594535u);   // kvalues_iq4nl as bytes
 uint kvb(uint u) { uvec2 h = (u & 8u) != 0u ? KVR.zw : KVR.xy; return (((u & 4u) != 0u ? h.y : h.x) >> ((u & 3u) << 3)) & 255u; }
@@ -39,10 +40,10 @@ float subdot(uint ub, uint b, uint j, uvec4 xa, uvec4 xb, int s0, int s1) {
     uint mm = ld16(ub + 16u + 16u * b + 2u * j);
     float d = unpackHalf2x16(ld16(ub + 2u * b)).x;
     int lo = 0, hi = 0;
-    lo += sd(xa.x, kv4(q.x & 0x0F0F0F0Fu)); hi += sd(xb.x, kv4((q.x >> 4) & 0x0F0F0F0Fu));
-    lo += sd(xa.y, kv4(q.y & 0x0F0F0F0Fu)); hi += sd(xb.y, kv4((q.y >> 4) & 0x0F0F0F0Fu));
-    lo += sd(xa.z, kv4(q.z & 0x0F0F0F0Fu)); hi += sd(xb.z, kv4((q.z >> 4) & 0x0F0F0F0Fu));
-    lo += sd(xa.w, kv4(q.w & 0x0F0F0F0Fu)); hi += sd(xb.w, kv4((q.w >> 4) & 0x0F0F0F0Fu));
+    lo = sa(xa.x, kv4(q.x & 0x0F0F0F0Fu), lo); hi = sa(xb.x, kv4((q.x >> 4) & 0x0F0F0F0Fu), hi);
+    lo = sa(xa.y, kv4(q.y & 0x0F0F0F0Fu), lo); hi = sa(xb.y, kv4((q.y >> 4) & 0x0F0F0F0Fu), hi);
+    lo = sa(xa.z, kv4(q.z & 0x0F0F0F0Fu), lo); hi = sa(xb.z, kv4((q.z >> 4) & 0x0F0F0F0Fu), hi);
+    lo = sa(xa.w, kv4(q.w & 0x0F0F0F0Fu), lo); hi = sa(xb.w, kv4((q.w >> 4) & 0x0F0F0F0Fu), hi);
     return d * 1.0 * (float(int(mm << 24) >> 24) * float(lo) + float(int(mm << 16) >> 24) * float(hi));
 }
 void main() {

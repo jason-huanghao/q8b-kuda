@@ -20,7 +20,7 @@ int main(int argc,char**argv){
   int type=atoi(argv[2]); unsigned rpe=atoi(argv[3]),K=atoi(argv[4]),NE=atoi(argv[5]),ns=atoi(argv[6]); int xshared=atoi(argv[7]),fuse=atoi(argv[8]); int iters=argc>9?atoi(argv[9]):200; unsigned WG=argc>10?atoi(argv[10]):96;
   int R=getenv("IQ_R")?atoi(getenv("IQ_R")):4, TH=getenv("IQ_TH")?atoi(getenv("IQ_TH")):128, SUB=getenv("IQ_SUB")?atoi(getenv("IQ_SUB")):1;
   if(!iq_is(type)||!kn(type)){ fprintf(stderr,"type %d?\n",type); return 2; } int BS=iq_bs(type);
-  unsigned lpr=K/32/SUB, rpg=R*TH/lpr; if(K%256||lpr<1||TH%lpr||rpe%rpg||((size_t)rpe*K/256)%8){ fprintf(stderr,"invalid shape for R %d TH %d\n",R,TH); return 2; }
+  unsigned lpr=K/32/SUB, rpg=getenv("IQ_V1")?R*TH/lpr:R*(TH/(K/32<32?K/32:32));   /* v2: groups of min(32, K/32) lanes own R rows */ if(K%256||lpr<1||TH%lpr||rpe%rpg||((size_t)rpe*K/256)%8){ fprintf(stderr,"invalid shape for R %d TH %d\n",R,TH); return 2; }
   size_t bpr=K/256, rowb=bpr*BS, ebytes=(size_t)rpe*rowb, mbytes=ebytes*NE, nmat=fuse?2:1, wbytes=mbytes*nmat;
   uint8_t*w=malloc(wbytes); for(size_t i=0;i<wbytes;i++) w[i]=(uint8_t)rnd();
   for(size_t b=0;b<wbytes/BS;b++){ uint8_t*p=w+b*BS; ggml_fp16_t d=ggml_fp32_to_fp16((type==23?0.002f:0.01f)*(0.5f+(rnd()%1000)/1000.0f)); memcpy(p,&d,2); }

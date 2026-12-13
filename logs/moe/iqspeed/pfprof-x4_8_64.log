@@ -1,0 +1,13 @@
+memguard: start, MemAvailable 26.07 GiB, floor 2.0 GiB
+split GGUF: 2 shards, 912 tensors
+experts on the device: 1.71 GiB (Q4_K_M 1.91)
+mem guard: MemAvailable 26.07 GiB, need 3.59 + margin 3.00 GiB, floor 1.50 GiB
+npu: on, 4 HVX threads
+lm4: two-stage output layer on (error bound 1.50, greedy D 3.50 capacity 1024, sampling D 3.00 + 10.0 T capacity 4096), 4-bit head built in 6.86 s
+loaded layer 3, device 2.99 GiB, 9.9 s
+kuda-vk: submit/wait failed rc=-4 (batch of 209 launches; last kernels: iq4_xs_moe_g q8_0p_gemm_i8 moe_combine hc_combine hc_norm q8_0p_gemv_tk hc_gate_mix q8_0p_gemv)
+/home/radxa/q8b-kuda/moe/engine/q4e.c:760 unspecified launch failure (719)
+IQ experts transcoded to q4x at load: 0.7 s
+streamed expert layers: 0 of 4; device bytes 2.99 GiB; load 9.9 s
+memguard: done rc=1, lowest MemAvailable 22.60 GiB
+gpu-run: rc=1, Unevictable 0.63 -> 0.63 GiB

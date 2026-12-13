@@ -1,0 +1,363 @@
+memguard: start, MemAvailable 26.60 GiB, floor 2.0 GiB
+split GGUF: 2 shards, 912 tensors
+experts on the device: 6.84 GiB (Q4_K_M 7.63)
+mem guard: MemAvailable 26.60 GiB, need 10.60 + margin 3.00 GiB, floor 1.50 GiB
+npu: on, 4 HVX threads
+lm4: two-stage output layer on (error bound 1.50, greedy D 3.50 capacity 1024, sampling D 3.00 + 10.0 T capacity 4096), 4-bit head built in 6.96 s
+loaded layer 7, device 4.96 GiB, 11.8 s
+loaded layer 15, device 8.83 GiB, 15.9 s
+draft vocabulary moe/engine/draft-vocab.bin: 86240 of 248320 tokens, draft lm_head 179 MiB
+loaded MTP block (blk.40), device 9.89 GiB
+IQ experts transcoded to q4x at load: 3.5 s
+streamed expert layers: 0 of 16; device bytes 9.89 GiB; load 16.6 s
+gen 0: id 16
+gen 1: id 220
+gen 2: id 17
+gen 3: id 220
+gen 4: id 220
+gen 5: id 220
+gen 6: id 220
+gen 7: id 220
+gen 8: id 104159
+gen 9: id 104159
+gen 10: id 14
+gen 11: id 14
+gen 12: id 220
+gen 13: id 220
+gen 14: id 220
+gen 15: id 220
+gen 16: id 220
+gen 17: id 220
+gen 18: id 220
+gen 19: id 220
+gen 20: id 220
+gen 21: id 220
+gen 22: id 220
+gen 23: id 220
+gen 24: id 220
+gen 25: id 220
+gen 26: id 220
+gen 27: id 220
+gen 28: id 220
+gen 29: id 220
+gen 30: id 220
+gen 31: id 220
+PROMPT 0 plain: 60 prompt tokens, prefill 110.13 tok/s, decode 31.34 tok/s (32 tokens)
+mtp catch-up over the prompt: 0.051 s
+gen 0: id 16
+gen 1: id 220
+gen 2: id 17
+gen 3: id 220
+gen 4: id 220
+gen 5: id 220
+gen 6: id 220
+gen 7: id 220
+gen 8: id 104159
+gen 9: id 104159
+gen 10: id 14
+gen 11: id 14
+gen 12: id 220
+gen 13: id 220
+gen 14: id 220
+gen 15: id 220
+gen 16: id 220
+gen 17: id 220
+gen 18: id 220
+gen 19: id 220
+gen 20: id 220
+gen 21: id 220
+gen 22: id 220
+gen 23: id 220
+gen 24: id 220
+gen 25: id 220
+gen 26: id 220
+gen 27: id 220
+gen 28: id 220
+gen 29: id 220
+gen 30: id 220
+gen 31: id 220
+mtp (pmin 0.50): 22 drafts, 10 verified, 10 accepted (100.0 % of verified), 12 gated to a plain step; draft 7.2 ms, verify 48.6 ms, gated step 31.4 ms
+mtp draft confidence bins (drafts / draft == target token): [0.1) 3/1 [0.2) 3/1 [0.3) 2/2 [0.4) 2/1 [0.5) 2/1 [0.6) 3/3 [0.7) 0/0 [0.8) 1/1 [0.9) 5/5 [1.0) 1/1
+PROMPT 0 MTP pmin 0.50: decode 31.24 tok/s (x0.997 vs plain), drafts 22, verified 10, accepted 10 (45.5 % of drafts), ids IDENTICAL
+gen 0: id 427
+gen 1: id 19
+gen 2: id 89
+gen 3: id 220
+gen 4: id 220
+gen 5: id 30
+gen 6: id 4602
+gen 7: id 4602
+gen 8: id 17
+gen 9: id 220
+gen 10: id 17
+gen 11: id 220
+gen 12: id 220
+gen 13: id 17
+gen 14: id 220
+gen 15: id 220
+gen 16: id 220
+gen 17: id 17
+gen 18: id 220
+gen 19: id 103989
+gen 20: id 103989
+gen 21: id 17
+gen 22: id 220
+gen 23: id 220
+gen 24: id 220
+gen 25: id 17
+gen 26: id 220
+gen 27: id 220
+gen 28: id 198
+gen 29: id 220
+gen 30: id 220
+gen 31: id 17
+PROMPT 1 plain: 37 prompt tokens, prefill 104.14 tok/s, decode 28.91 tok/s (32 tokens)
+mtp catch-up over the prompt: 0.036 s
+gen 0: id 427
+gen 1: id 19
+gen 2: id 89
+gen 3: id 220
+gen 4: id 220
+gen 5: id 30
+gen 6: id 4602
+gen 7: id 4602
+gen 8: id 17
+gen 9: id 220
+gen 10: id 17
+gen 11: id 220
+gen 12: id 220
+gen 13: id 17
+gen 14: id 220
+gen 15: id 220
+gen 16: id 220
+gen 17: id 17
+gen 18: id 220
+gen 19: id 103989
+gen 20: id 103989
+gen 21: id 17
+gen 22: id 220
+gen 23: id 220
+gen 24: id 220
+gen 25: id 17
+gen 26: id 220
+gen 27: id 220
+gen 28: id 198
+gen 29: id 220
+gen 30: id 220
+gen 31: id 17
+mtp (pmin 0.50): 31 drafts, 2 verified, 1 accepted (50.0 % of verified), 29 gated to a plain step; draft 6.1 ms, verify 48.1 ms, gated step 33.0 ms
+mtp draft confidence bins (drafts / draft == target token): [0.1) 7/0 [0.2) 6/0 [0.3) 6/4 [0.4) 5/2 [0.5) 5/2 [0.6) 1/0 [0.7) 0/0 [0.8) 1/1 [0.9) 0/0 [1.0) 0/0
+PROMPT 1 MTP pmin 0.50: decode 25.66 tok/s (x0.887 vs plain), drafts 31, verified 2, accepted 1 (3.2 % of drafts), ids IDENTICAL
+gen 0: id 89
+gen 1: id 220
+gen 2: id 17
+gen 3: id 19
+gen 4: id 16
+gen 5: id 74
+gen 6: id 17
+gen 7: id 220
+gen 8: id 44
+gen 9: id 220
+gen 10: id 220
+gen 11: id 5022
+gen 12: id 220
+gen 13: id 220
+gen 14: id 17
+gen 15: id 220
+gen 16: id 220
+gen 17: id 220
+gen 18: id 220
+gen 19: id 220
+gen 20: id 220
+gen 21: id 220
+gen 22: id 220
+gen 23: id 220
+gen 24: id 220
+gen 25: id 220
+gen 26: id 220
+gen 27: id 220
+gen 28: id 220
+gen 29: id 220
+gen 30: id 220
+gen 31: id 220
+PROMPT 2 plain: 51 prompt tokens, prefill 111.96 tok/s, decode 29.96 tok/s (32 tokens)
+mtp catch-up over the prompt: 0.047 s
+gen 0: id 89
+gen 1: id 220
+gen 2: id 17
+gen 3: id 19
+gen 4: id 16
+gen 5: id 74
+gen 6: id 17
+gen 7: id 220
+gen 8: id 44
+gen 9: id 220
+gen 10: id 220
+gen 11: id 5022
+gen 12: id 220
+gen 13: id 220
+gen 14: id 17
+gen 15: id 220
+gen 16: id 220
+gen 17: id 220
+gen 18: id 220
+gen 19: id 220
+gen 20: id 220
+gen 21: id 220
+gen 22: id 220
+gen 23: id 220
+gen 24: id 220
+gen 25: id 220
+gen 26: id 220
+gen 27: id 220
+gen 28: id 220
+gen 29: id 220
+gen 30: id 220
+gen 31: id 220
+mtp (pmin 0.50): 29 drafts, 6 verified, 4 accepted (66.7 % of verified), 23 gated to a plain step; draft 6.4 ms, verify 49.0 ms, gated step 32.8 ms
+mtp draft confidence bins (drafts / draft == target token): [0.1) 4/0 [0.2) 6/1 [0.3) 6/4 [0.4) 3/2 [0.5) 4/2 [0.6) 2/1 [0.7) 1/1 [0.8) 2/1 [0.9) 1/1 [1.0) 0/0
+PROMPT 2 MTP pmin 0.50: decode 25.82 tok/s (x0.862 vs plain), drafts 29, verified 6, accepted 4 (13.8 % of drafts), ids IDENTICAL
+gen 0: id 100419
+gen 1: id 626
+gen 2: id 20
+gen 3: id 24
+gen 4: id 16
+gen 5: id 17
+gen 6: id 220
+gen 7: id 220
+gen 8: id 18
+gen 9: id 220
+gen 10: id 220
+gen 11: id 220
+gen 12: id 1857
+gen 13: id 110646
+gen 14: id 110646
+gen 15: id 42
+gen 16: id 42
+gen 17: id 42
+gen 18: id 98868
+gen 19: id 17
+gen 20: id 43
+gen 21: id 17
+gen 22: id 220
+gen 23: id 220
+gen 24: id 95869
+gen 25: id 95869
+gen 26: id 45
+gen 27: id 45
+gen 28: id 198
+gen 29: id 47
+gen 30: id 47
+gen 31: id 387
+PROMPT 3 plain: 3000 prompt tokens, prefill 148.72 tok/s, decode 26.33 tok/s (32 tokens)
+mtp catch-up over the prompt: 2.710 s
+gen 0: id 100419
+gen 1: id 626
+gen 2: id 20
+gen 3: id 24
+gen 4: id 16
+gen 5: id 17
+gen 6: id 220
+gen 7: id 220
+gen 8: id 18
+gen 9: id 220
+gen 10: id 220
+gen 11: id 220
+gen 12: id 1857
+gen 13: id 110646
+gen 14: id 110646
+gen 15: id 42
+gen 16: id 42
+gen 17: id 42
+gen 18: id 98868
+gen 19: id 17
+gen 20: id 43
+gen 21: id 17
+gen 22: id 220
+gen 23: id 220
+gen 24: id 95869
+gen 25: id 95869
+gen 26: id 45
+gen 27: id 45
+gen 28: id 198
+gen 29: id 47
+gen 30: id 47
+gen 31: id 387
+mtp (pmin 0.50): 32 drafts, 3 verified, 0 accepted (0.0 % of verified), 29 gated to a plain step; draft 6.4 ms, verify 63.6 ms, gated step 34.7 ms
+mtp draft confidence bins (drafts / draft == target token): [0.1) 10/0 [0.2) 6/0 [0.3) 7/0 [0.4) 4/1 [0.5) 2/1 [0.6) 1/0 [0.7) 0/0 [0.8) 1/0 [0.9) 1/0 [1.0) 0/0
+PROMPT 3 MTP pmin 0.50: decode 22.83 tok/s (x0.867 vs plain), drafts 32, verified 3, accepted 0 (0.0 % of drafts), ids IDENTICAL
+gen 0: id 53
+gen 1: id 53
+gen 2: id 53
+gen 3: id 9573
+gen 4: id 357
+gen 5: id 220
+gen 6: id 45
+gen 7: id 220
+gen 8: id 220
+gen 9: id 220
+gen 10: id 220
+gen 11: id 220
+gen 12: id 7057
+gen 13: id 12
+gen 14: id 16
+gen 15: id 17
+gen 16: id 220
+gen 17: id 220
+gen 18: id 220
+gen 19: id 220
+gen 20: id 220
+gen 21: id 220
+gen 22: id 220
+gen 23: id 220
+gen 24: id 220
+gen 25: id 220
+gen 26: id 220
+gen 27: id 220
+gen 28: id 220
+gen 29: id 220
+gen 30: id 220
+gen 31: id 220
+PROMPT 4 plain: 10000 prompt tokens, prefill 144.95 tok/s, decode 28.17 tok/s (32 tokens)
+mtp catch-up over the prompt: 9.518 s
+gen 0: id 53
+gen 1: id 53
+gen 2: id 53
+gen 3: id 9573
+gen 4: id 357
+gen 5: id 220
+gen 6: id 45
+gen 7: id 220
+gen 8: id 220
+gen 9: id 220
+gen 10: id 220
+gen 11: id 220
+gen 12: id 7057
+gen 13: id 12
+gen 14: id 16
+gen 15: id 17
+gen 16: id 220
+gen 17: id 220
+gen 18: id 220
+gen 19: id 220
+gen 20: id 220
+gen 21: id 220
+gen 22: id 220
+gen 23: id 220
+gen 24: id 220
+gen 25: id 220
+gen 26: id 220
+gen 27: id 220
+gen 28: id 220
+gen 29: id 220
+gen 30: id 220
+gen 31: id 220
+mtp (pmin 0.50): 27 drafts, 6 verified, 6 accepted (100.0 % of verified), 21 gated to a plain step; draft 7.5 ms, verify 52.2 ms, gated step 35.6 ms
+mtp draft confidence bins (drafts / draft == target token): [0.1) 3/1 [0.2) 8/1 [0.3) 3/0 [0.4) 4/3 [0.5) 3/0 [0.6) 2/2 [0.7) 3/3 [0.8) 1/1 [0.9) 0/0 [1.0) 0/0
+PROMPT 4 MTP pmin 0.50: decode 25.32 tok/s (x0.899 vs plain), drafts 27, verified 6, accepted 6 (22.2 % of drafts), ids IDENTICAL
+PROMPTS TOTAL (5 prompts x 32 tokens): plain 28.84 tok/s | MTP pmin 0.50: 25.91 tok/s (x0.898), accepted 14.9 % of drafts
+mem guard: lowest MemAvailable during run 15.66 GiB
+lm4: 328 picks (0 sampled, 0 of them not provable; greedy not provable 18), candidates mean 460.8 max 1023, fallbacks to the full head 18, 31.539 ms per pick (incl. sync + readback)
+npu: 2649 matmuls, wall 146.50 s (incl. GPU sync), DSP 15.44 s, 57 maps
+memguard: done rc=0, lowest MemAvailable 15.66 GiB
+gpu-run: rc=0, Unevictable 0.65 -> 0.64 GiB

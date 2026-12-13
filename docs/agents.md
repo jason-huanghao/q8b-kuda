@@ -13,6 +13,10 @@ bash scripts/serve.sh --lan    # the whole LAN, with an API key
 - `--lan` listens on all interfaces and requires an API key. The key is created on first use in `~/.config/q4server/api-key`
   (mode 600) and is never printed by the script: `cat ~/.config/q4server/api-key` shows it.
 - The script prints the board's LAN address, e.g. `http://192.168.1.50:8080` (chat page) and `http://192.168.1.50:8080/v1` (API base URL).
+- Models: `MODEL=iq3_s` or `MODEL=iq2_xs` (default `q4_k_m`) and `LORA=pi` (the Pi LoRA adapter) choose the first model; the chat page's model
+  button switches between the files in `models/` while the server runs (each switch restarts the engine, ~30-60 s; the API answers 503 meanwhile).
+  The same from a script: `curl -X POST http://127.0.0.1:8080/admin/load -H 'Content-Type: application/json' -d '{"model": "iq3_s", "lora": "pi"}'`
+  (plus the API key header in LAN mode); `GET /admin/models` lists what is on the board. Quality and speed per file: RESULTS.md "IQ3_S / IQ2_XS GGUFs".
 - Loading takes about 35 s. The server then holds about 22.5 GiB of GPU memory and the board lock (`scripts/board-lock.sh`) until it stops.
 - Stop it with Ctrl-C (or `kill <pid>` of `q4server.py`): the engine is shut down cleanly in both cases.
 - Environment: `CTX` (context in tokens, default 16384, the size tested with MTP; up to 32768), `PORT` (8080), `EFFORT` (default

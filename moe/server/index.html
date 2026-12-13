@@ -154,6 +154,19 @@ header .title { font-weight: 600; flex: 1; min-width: 0; overflow: hidden; text-
 .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 12px; overflow-x: auto; scrollbar-width: none; }
 .tabs button { padding: 8px 12px; font-size: 13.5px; color: var(--muted); border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; }
 .tabs button.on { color: var(--text); border-color: var(--accent); font-weight: 600; }
+.models { display: grid; gap: 8px; margin-bottom: 14px; }
+.mopt { display: grid; grid-template-columns: auto 1fr auto; gap: 2px 12px; align-items: center; padding: 11px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg); cursor: pointer; }
+.mopt:hover { border-color: var(--accent); } .mopt.sel { border-color: var(--accent); background: var(--accent-soft); }
+.mopt.off { opacity: .5; cursor: not-allowed; } .mopt input { grid-row: span 2; accent-color: var(--accent); margin: 0; }
+.mopt b { font-size: 14.5px; } .mopt .sz { color: var(--muted); font-size: 12.5px; font-family: var(--mono); }
+.mopt small { grid-column: 2 / 4; color: var(--muted); font-size: 12.5px; }
+.mopt .now { font-size: 11px; font-weight: 600; color: var(--ok); margin-left: 6px; }
+.lora { display: flex; gap: 10px; align-items: flex-start; padding: 11px 14px; border: 1px solid var(--line); border-radius: 14px; margin-bottom: 14px; cursor: pointer; }
+.lora input { accent-color: var(--accent); margin-top: 3px; } .lora small { display: block; color: var(--muted); font-size: 12.5px; }
+.mstat { font-size: 13px; color: var(--muted); margin: 0 0 12px; line-height: 1.5; } .mstat.bad { color: var(--danger); } .mstat.warn { color: var(--warn); }
+.load-btn { padding: 9px 18px; border-radius: 10px; background: var(--accent); color: #fff; font-weight: 600; font-size: 14px; }
+.load-btn:disabled { opacity: .45; cursor: not-allowed; }
+button.pill { cursor: pointer; } button.pill:hover { color: var(--accent); border-color: var(--accent); }
 .tabnote { font-size: 13.5px; color: var(--muted); margin: 10px 0 0; }
 .tabnote code { font: 12.5px var(--mono); background: var(--inline); padding: 1px 5px; border-radius: 5px; }
 .field { display: grid; gap: 6px; margin-bottom: 16px; }
@@ -186,6 +199,7 @@ header .title { font-weight: 600; flex: 1; min-width: 0; overflow: hidden; text-
   <header>
     <button class="icon-btn" id="toggleSide" title="Sidebar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg></button>
     <div class="title" id="title">New chat</div>
+    <button class="pill" id="modelPill" title="Choose the model"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M3 7l9 5 9-5M12 12v10"/></svg><span id="modelName">model</span></button>
     <span class="pill wide" id="ctxPill" hidden></span>
     <span class="pill" id="status"><span class="dot" id="dot"></span><span id="statusText">connecting</span></span>
   </header>
@@ -201,7 +215,7 @@ header .title { font-weight: 600; flex: 1; min-width: 0; overflow: hidden; text-
         <button class="send" id="send" title="Send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
       </div>
     </div>
-    <div class="foot-note">Qwen4-35B-A3B Q4_K_M · local inference, nothing leaves this network · answers can be wrong</div>
+    <div class="foot-note">Qwen4-35B-A3B <span id="footModel">Q4_K_M</span> · local inference, nothing leaves this network · answers can be wrong</div>
   </div>
 </main>
 
@@ -231,6 +245,17 @@ header .title { font-weight: 600; flex: 1; min-width: 0; overflow: hidden; text-
     <div class="field"><label>Chat history</label><button class="copy-sm" id="clearAll" style="justify-self:start">Delete all conversations</button><small>Conversations live in this browser only; the board keeps no chat logs.</small></div>
   </div>
 </div></div>
+<div class="overlay" id="modelModal"><div class="modal" style="width:min(580px,100%)">
+  <div class="modal-head"><h2>Model</h2><button class="icon-btn" data-close><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="modal-body">
+    <p class="lead">Qwen4-35B-A3B weight files on the board. Loading another one restarts the engine (about a minute); the conversation stays in this browser.</p>
+    <div class="models" id="mList"></div>
+    <label class="lora" id="mLoraRow" hidden><input type="checkbox" id="mLora"><span><b id="mLoraName">LoRA</b><small id="mLoraNote"></small></span></label>
+    <p class="mstat" id="mStat"></p>
+    <button class="load-btn" id="mLoad">Load</button>
+  </div>
+</div></div>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -252,7 +277,7 @@ const store = {
 };
 const DEFAULT_SYSTEM = 'You are Qwen4-35B-A3B, running locally on a Radxa Dragon Q8B board (Qualcomm SC8280XP: the Adreno 690 GPU decodes, the Hexagon V68 NPU helps read long prompts) through the q4e engine; nothing leaves the local network. Answer in the language of the user.';
 const S = Object.assign({effort: 'low', temperature: 0.7, system: DEFAULT_SYSTEM, maxTokens: 0, apiKey: '', theme: 'auto'}, store.get('settings', {}));
-let convs = store.get('convs', []), cur = store.get('current', null), busy = null, model = {id: 'qwen4-35b-a3b', ctx: 0, mtp: false};
+let convs = store.get('convs', []), cur = store.get('current', null), busy = null, model = {id: 'qwen4-35b-a3b', ctx: 0, mtp: false, state: 'ready'};
 const saveConvs = () => { store.set('convs', convs); store.set('current', cur); };
 const saveSettings = () => store.set('settings', S);
 const conv = () => convs.find(c => c.id === cur);
@@ -432,6 +457,7 @@ function setBusy(on) {
 }
 async function send(regenerate) {
   if (busy) return;
+  if (model.state !== 'ready') { toast(model.state === 'loading' ? 'The model is still loading' : 'No model is running: choose one'); if (model.state !== 'loading') openModels(); return; }
   let c = conv();
   const text = $('input').value.trim();
   if (!regenerate) {
@@ -501,11 +527,67 @@ async function pollHealth() {
   try {
     const r = await fetch('/health', {headers: headers()});
     if (r.status === 401) { $('dot').className = 'dot bad'; $('statusText').textContent = 'API key needed'; if (!pollHealth.asked) { pollHealth.asked = true; $('openSettings').click(); $('sKey').focus(); toast('This server needs an API key'); } return; }
-    const h = await r.json(); model.ctx = h.context; model.mtp = h.mtp;
-    $('dot').className = 'dot ' + (h.busy ? 'busy' : 'ok'); $('statusText').textContent = h.busy ? (busy ? 'generating' : 'busy (another client)') : 'ready';
-    $('ctxPill').hidden = false; $('ctxPill').textContent = `${(h.context / 1024).toFixed(0)}k context · MTP ${h.mtp ? 'on' : 'off'}`;
+    const h = await r.json(), was = model.state; model.ctx = h.context; model.mtp = h.mtp; model.state = h.state || 'ready'; model.h = h;
+    $('modelName').textContent = h.label || 'model'; $('footModel').textContent = h.label || '';
+    if (model.state === 'loading') {
+      $('dot').className = 'dot busy'; $('statusText').textContent = `loading ${Math.round(h.since)} s`; $('ctxPill').hidden = true;
+      clearTimeout(pollHealth.t); pollHealth.t = setTimeout(pollHealth, 2000);
+    } else if (model.state === 'error') {
+      $('dot').className = 'dot bad'; $('statusText').textContent = 'no model'; $('ctxPill').hidden = true;
+      if (was === 'loading') { toast('Loading failed'); openModels(); }
+    } else {
+      $('dot').className = 'dot ' + (h.busy ? 'busy' : 'ok'); $('statusText').textContent = h.busy ? (busy ? 'generating' : 'busy (another client)') : 'ready';
+      $('ctxPill').hidden = false; $('ctxPill').textContent = `${(h.context / 1024).toFixed(0)}k context · MTP ${h.mtp ? 'on' : 'off'}`;
+      if (was === 'loading') toast(`${h.label} ready (${Math.round(h.load_seconds)} s)`);
+    }
+    if ($('modelModal').classList.contains('open')) paintModels();
   } catch { $('dot').className = 'dot bad'; $('statusText').textContent = 'offline'; }
 }
+
+/* ---------- model picker ---------- */
+let catalog = null, pick = null;
+async function openModels() {
+  $('modelModal').classList.add('open'); $('mStat').textContent = 'reading the model list …'; $('mStat').className = 'mstat';
+  try {
+    const r = await fetch('/admin/models', {headers: headers()});
+    if (!r.ok) throw new Error((await r.json()).error.message);
+    catalog = await r.json(); pick = {model: catalog.current.model, lora: !!catalog.current.lora};
+  } catch (e) { $('mStat').textContent = 'cannot read the model list: ' + e.message; $('mStat').className = 'mstat bad'; return; }
+  paintModels();
+}
+function paintModels() {
+  if (!catalog) return;
+  const h = model.h || catalog.current, loading = model.state === 'loading';
+  $('mList').innerHTML = catalog.models.map(m => `<label class="mopt${m.id === pick.model ? ' sel' : ''}${m.available ? '' : ' off'}">
+    <input type="radio" name="mpick" value="${esc(m.id)}"${m.id === pick.model ? ' checked' : ''}${m.available && !loading ? '' : ' disabled'}>
+    <b>${esc(m.label)}${m.id === h.model && h.state === 'ready' ? `<span class="now">${h.lora ? 'RUNNING + LoRA' : 'RUNNING'}</span>` : ''}</b><span class="sz">${m.gib} GiB</span>
+    <small>${esc(m.available ? m.note : 'not (completely) downloaded yet')}</small></label>`).join('');
+  $('mList').querySelectorAll('input').forEach(i => i.onchange = () => { pick.model = i.value; paintModels(); });
+  const lo = catalog.loras.find(l => l.available);
+  $('mLoraRow').hidden = !lo;
+  if (lo) { $('mLoraName').textContent = lo.label; $('mLoraNote').textContent = lo.note; $('mLora').checked = pick.lora; $('mLora').disabled = loading; }
+  const same = h.state === 'ready' && pick.model === h.model && pick.lora === !!h.lora;
+  $('mLoad').disabled = loading || same || !catalog.models.some(m => m.id === pick.model && m.available);
+  $('mLoad').textContent = loading ? 'Loading …' : same ? 'Loaded' : 'Load';
+  const st = $('mStat');
+  if (loading) { st.className = 'mstat warn'; st.textContent = `Loading ${h.label} … ${Math.round(h.since)} s`; }
+  else if (h.state === 'error') { st.className = 'mstat bad'; st.textContent = 'The last load failed: ' + h.error; }
+  else { const lk = h.leaked_gib; st.className = 'mstat' + (lk > catalog.leak_limit_gib - 1.6 ? ' warn' : ''); st.textContent = `Running: ${h.label}.` +
+    (lk == null ? '' : ` GPU memory the driver had not given back when it was loaded: ${lk.toFixed(2)} GiB (an engine start is refused above ${catalog.leak_limit_gib} GiB; each restart can add ~1.5 GiB, a reboot clears it)` +
+    (lk > catalog.leak_limit_gib - 1.6 ? ' — another switch may be refused until the board is rebooted.' : '.')); }
+}
+$('mLora').onchange = e => { pick.lora = e.target.checked; paintModels(); };
+$('mLoad').onclick = async () => {
+  if (busy) { toast('Wait for the reply to finish'); return; }
+  const lo = catalog.loras.find(l => l.available);
+  try {
+    const r = await fetch('/admin/load', {method: 'POST', headers: headers(), body: JSON.stringify({model: pick.model, lora: pick.lora && lo ? lo.id : null})});
+    const j = await r.json(); if (!r.ok) throw new Error(j.error.message);
+    toast('Loading ' + j.loading); model.state = 'loading';
+  } catch (e) { toast(e.message); }
+  await pollHealth(); try { const r = await fetch('/admin/models', {headers: headers()}); if (r.ok) catalog = await r.json(); } catch {} paintModels();
+};
+$('modelPill').onclick = openModels;
 async function loadModel() {
   try { const r = await fetch('/v1/models', {headers: headers()}); if (r.ok) { const j = await r.json(); if (j.data && j.data[0]) model.id = j.data[0].id; } } catch {}
 }

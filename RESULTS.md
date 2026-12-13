@@ -873,3 +873,37 @@ a prose control; the full-model set adds the three short step-32 chat prompts. i
 Verdict: no gain on the full model (+0.5 %, noise): the MTP head already drafts copied text at 97-99 % acceptance, and lookup only helps where MTP
 is unsure, which on real text is rarely where a copy exists. Raising the gain would need several drafted tokens per verify (multi-step GDN rollback).
 Kept in the code, off by default. Full run: Unevictable 0.55 -> 6.19 GiB (the known leak).
+
+### IQ3_S / IQ2_XS GGUFs and the Pi LoRA (2026-12-13; logs/moe/iq/; unpinned clocks)
+Files: AtomicChat/Qwen4-35B-A3B-Uncensored-GGUF AD-IQ3_S and AD-IQ2_XS (2 shards each, shard 2 = the shared PLE table; scripts/fetch-iq-models.sh,
+SHA-256 checked). Expert types: IQ3_S file = IQ3_S gate/up + IQ3_XXS down (30 layers), IQ3_XXS gate/up + Q4_K down (10 layers), MTP block Q8_0;
+IQ2_XS file = IQ2_XS gate/up + IQ2_S down (30), IQ2_S + IQ3_XXS (10), dense Q4_K/Q6_K (converted to Q8_0 at load, 0.7 s), MTP block Q4_K.
+Engine: IQ experts are transcoded at load (2-9 s, 8 threads) to "q4x" (port/iq_repack.h): 4-bit codes whose int8 grid values decode with integer ops
+only, per-16 int8 multipliers, fp16 d per block (4.56 bits per weight on the GPU, so the two files take the same GPU memory: 17.1 GiB of experts
+vs 19.1 GiB for Q4_K_M). Kernel history (port/test/iqmoe_test.c, gate+up K 2048, 8 experts, us per launch): float decode ~10 GB/s, int8 + grid
+tables in shared memory ~13 GB/s, q4x lookup-free 219-246 us (~43 GB/s; Q4_K reference ~61 GB/s); IQ4_XS kvalues from 4 registers 284 us
+(shared table 823 us). All five kernels match ggml's dequantizers (rel 1e-7).
+Full model, one process each, 24 GiB heap, --ctx 12288, `--mtp --kld kld-exact-512.bin --kld-both --prompts logs/moe/attn/prompts-s32.ids --gen 128`
+(logs/moe/iq/iq3s-full.log, iq2xs-full.log); llama.cpp CPU on the same file with `llama-perplexity --kl-divergence` against the same exact logits
+(logs/moe/iq/llama-*-vs-exact.log):
+| vs exact (Q4_K_M weights in F16), 765 positions | mean KLD | same top-1 | PPL (exact 2.2660) |
+|---|---|---|---|
+| IQ3_S llama.cpp CPU | 0.0616 | 91.24 % | 2.327 |
+| IQ3_S q4e decode / batched prefill | 0.0591 / 0.0564 | 91.37 / 91.77 % | 2.325 / 2.346 |
+| IQ2_XS llama.cpp CPU | 0.1703 | 88.11 % | 2.553 |
+| IQ2_XS q4e decode / batched prefill | 0.1745 / 0.1708 | 88.37 / 89.15 % | 2.620 / 2.614 |
+| (Q4_K_M q4e decode, step 32) | 0.0079 | 97.78 % | |
+The engine matches llama.cpp on both files (differences within the +/- 0.006 / 0.013 error of the KLD). Note the reference is exact arithmetic on
+the Q4_K_M weights, so these KLDs measure the IQ files against Q4_K_M, not against the BF16 model.
+| 5 prompts x 128 tokens (step-32 set) | plain tok/s | MTP tok/s (accepted) | prefill 3k / 10k tok/s |
+|---|---|---|---|
+| IQ3_S | 13.41 | 15.00 (69.5 %) | 43.4 / 41.7 |
+| IQ2_XS | 13.73 | 15.61 (69.9 %) | 45.9 / 44.7 |
+| (Q4_K_M step 32) | 13.06 | 15.82 (73.2 %) | 66.1 / 54.2 |
+MTP ids identical to plain decode on every prompt. Decode is Q4_K_M speed (the GPU reads q4x at 4.56 bpw); prefill is 20-30 % slower because the IQ
+experts have no grouped int8 prefill kernel yet (per-token GEMVs). Lowest MemAvailable 3.9 / 4.3 GiB; Unevictable after the runs +0.5 / +1.7 GiB.
+The engine's start-up memory estimate now scales with the expert bytes (IQ files: need 21.9 instead of 23.45 GiB; IQ3_S did not start before).
+Pi LoRA (AtomicChat/Qwen4-35B-A3B-Pi-LoRA step 070, rank 8, alpha 16): only blk.39 attn_q / attn_v; `--lora` merges it into the Q8_0 weights at load.
+llama.cpp CPU, IQ2_XS: PPL 2.5534 -> 2.5502, KLD vs exact 0.1703 -> 0.1700 (a harness adapter: general text barely changes). q4e: merged into
+both tensors (server log), chat output normal; q4e vs llama.cpp with the LoRA NOT compared numerically.
+Regression: Q4_K_M, 16 layers + MTP, 3 prompts x 32 tokens: ids identical to the previous engine (HEAD build).

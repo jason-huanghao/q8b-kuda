@@ -78,3 +78,14 @@ Fetched bytes 6,442,450,944-6,710,886,399 (268,435,456 B, HTTP 206) of the same 
   4efe6316..., identical to the Uncensored repo's shard 2). Header (first 32 MiB) vs our file: 893 tensors same type; 18 differ,
   all Q8_0 -> Q4_K: output.weight and the 17 quantized blk.40 (MTP) weights (their "MTP-v2" update of 2026-12-08).
 - To use it: split-GGUF loading + load-time Q4_K -> Q8_0 for those 18 tensors; then re-measure speed, MTP acceptance and KLD.
+
+## 2026-12-13 IQ3_S / IQ2_XS quants, Pi LoRA, model picker in the chat server
+- Downloaded (user-approved, 43.8 GB): AtomicChat Qwen4-35B-A3B-Uncensored AD-IQ3_S and AD-IQ2_XS split GGUFs -> models/qwen4-iq/ (shard 2 is one
+  file hard-linked under both names; FILE.ok stamps hold the SHA-256), and AtomicChat/Qwen4-35B-A3B-Pi-LoRA -> models/pi-lora/ (adapter.gguf + safetensors).
+- q4e: split GGUF, load-time Q8_0 conversion of dense K-quants, IQ experts transcoded to q4x, --lora. Results: RESULTS.md "IQ3_S / IQ2_XS GGUFs".
+- iqmoe_test batches of 2000 x 1.4 ms launches caused 3 GPU hangcheck recoveries (no page fault): keep a test batch under ~0.3 s.
+- The leaked GPU memory went back to the system during the day (Unevictable 1.81 -> 0.04 GiB without a reboot, after the 16-layer runs).
+- Chat server: the page's model button lists the catalog (Q4_K_M, IQ3_S, IQ2_XS; a file is offered only when every shard has its .ok stamp) and the
+  Pi LoRA; POST /admin/load restarts the engine with the choice (IQ3_S + LoRA: 26 s), requests get 503 while it loads, a failed start leaves the
+  server up in an error state. `MODEL=iq3_s LORA=pi bash scripts/serve.sh` picks the first model.
+- Open: grouped int8 prefill kernel for q4x (IQ prefill 20-30 % below Q4_K_M).

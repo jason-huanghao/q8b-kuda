@@ -1,0 +1,33 @@
+memguard: start, MemAvailable 26.39 GiB, floor 2.0 GiB
+split GGUF: 2 shards, 912 tensors
+mem guard: MemAvailable 26.38 GiB, need 5.83 + margin 3.00 GiB, floor 1.50 GiB
+npu: on, 4 HVX threads
+lm4: two-stage output layer on (error bound 1.50, greedy D 3.50 capacity 1024, sampling D 3.00 + 10.0 T capacity 4096), 4-bit head built in 6.90 s
+loaded layer 7, device 4.91 GiB, 15.3 s
+dense weights converted to Q8_0 at load: 0.7 s
+IQ experts transcoded to q4x at load: 4.9 s
+streamed expert layers: 0 of 8; device bytes 4.91 GiB; load 15.3 s
+prefill 40 tokens 0.242 s = 165.29 tok/s (expert streaming 0.000 s)
+prompt done, next token 57680
+gen 0: id 1269
+gen 1: id 220
+gen 2: id 220
+gen 3: id 95869
+gen 4: id 79196
+gen 5: id 20943
+gen 6: id 220
+gen 7: id 220
+gen 8: id 220
+gen 9: id 220
+gen 10: id 18
+gen 11: id 1799
+gen 12: id 17
+gen 13: id 220
+gen 14: id 220
+gen 15: id 4770
+mem guard: lowest MemAvailable during run 20.52 GiB
+host per step (ms): ple sync wait 0.00, ple host 0.11, final sync wait 19.83, logits readback 0.00, argmax 0.00
+decode 48.86 tok/s (16 tokens, 0.327 s; expert streaming 0.000 s)
+lm4: 16 picks (0 sampled, 0 of them not provable; greedy not provable 2), candidates mean 566.1 max 990, fallbacks to the full head 2, 19.825 ms per pick (incl. sync + readback)
+memguard: done rc=0, lowest MemAvailable 20.63 GiB
+gpu-run: rc=0, Unevictable 0.24 -> 0.06 GiB

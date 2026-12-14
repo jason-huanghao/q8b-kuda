@@ -876,8 +876,9 @@ Kept in the code, off by default. Full run: Unevictable 0.55 -> 6.19 GiB (the kn
 
 ### IQ3_S / IQ2_XS GGUFs and the Pi LoRA (2026-12-13; logs/moe/iq/; unpinned clocks)
 Files: AtomicChat/Qwen4-35B-A3B-Uncensored-GGUF AD-IQ3_S and AD-IQ2_XS (2 shards each, shard 2 = the shared PLE table; scripts/fetch-iq-models.sh,
-SHA-256 checked). Expert types: IQ3_S file = IQ3_S gate/up + IQ3_XXS down (30 layers), IQ3_XXS gate/up + Q4_K down (10 layers), MTP block Q8_0;
-IQ2_XS file = IQ2_XS gate/up + IQ2_S down (30), IQ2_S + IQ3_XXS (10), dense Q4_K/Q6_K (converted to Q8_0 at load, 0.7 s), MTP block Q4_K.
+SHA-256 checked). Expert types (corrected 2026-12-13 from the GGUF headers): IQ3_S file = IQ3_S gate/up + IQ4_XS down (30 layers), IQ4_XS
+gate/up + Q4_K down (10 layers), dense Q8_0, MTP block Q8_0; IQ2_XS file = IQ2_XS gate/up + IQ2_S down (30), IQ2_S gate/up + IQ3_XXS down (10),
+dense Q6_K (1.43 G weights) + Q5_K (0.34 G, the hc_* tensors; converted to Q8_0 at load, 0.7 s), MTP block Q4_K.
 Engine: IQ experts are transcoded at load (2-9 s, 8 threads) to "q4x" (port/iq_repack.h): 4-bit codes whose int8 grid values decode with integer ops
 only, per-16 int8 multipliers, fp16 d per block (4.56 bits per weight on the GPU, so the two files take the same GPU memory: 17.1 GiB of experts
 vs 19.1 GiB for Q4_K_M). Kernel history (port/test/iqmoe_test.c, gate+up K 2048, 8 experts, us per launch): float decode ~10 GB/s, int8 + grid
@@ -907,3 +908,32 @@ Pi LoRA (AtomicChat/Qwen4-35B-A3B-Pi-LoRA step 070, rank 8, alpha 16): only blk.
 llama.cpp CPU, IQ2_XS: PPL 2.5534 -> 2.5502, KLD vs exact 0.1703 -> 0.1700 (a harness adapter: general text barely changes). q4e: merged into
 both tensors (server log), chat output normal; q4e vs llama.cpp with the LoRA NOT compared numerically.
 Regression: Q4_K_M, 16 layers + MTP, 3 prompts x 32 tokens: ids identical to the previous engine (HEAD build).
+
+### Why the IQ files were not faster, and the IQ speed work (2026-12-13/14; logs/moe/iqspeed/; unpinned clocks)
+Bytes per decoded token (GGUF headers, scratchpad ggufbytes.py): dense 1.80 G weights = 1.92 GB as Q8_0 in all three files as the engine
+loaded them (IQ2_XS: its Q6_K/Q5_K inflated to Q8_0), active experts 0.64 GB (Q4_K_M) vs 0.42 / 0.30 GB in the IQ3_S / IQ2_XS files but
+0.57 GB on the GPU (q4x, 4.56 bpw; codebook lookups ran at 10-13 GB/s on Adreno 690). 16-layer profile: experts ~21 % of decode time, dense
+Q8_0 ~48 %, lm head ~15 %. So decode could at most tie; prefill was 20-30 % slower because only the K-quants had expert-grouped int8 GEMMs.
+Changes (commit 55a8e4e + this one):
+- Decode IQ GEMV v2 (gen_iq_moe.py): rows per lane group, reduce-scatter, AccSat dots; IQ3_S gate+up 234 -> 193 us (16 layers).
+- Grouped IQ prefill GEMMs (gen_iq_moe_g.py): codes decoded once per block per token group; per-type R:NT. 1024-token prompt, 5 layers,
+  ms per launch: iq3_s gate+up 63.9 (R=2) -> 36.8 (R=4) vs moe_q4_gu_i8 40.1; iq4_xs gate+up 84, down 51.5; iq2_xs 61, iq2_s 59 / 42,
+  iq3_xxs 42 (K-quant references: q5 gate+up 46, q5 down 38, q6 down 33). Tried and slower: XPRE (2-10x), decoded words in LDS (+50-65 %),
+  NT 6-16, R=4 for decoded types (spills); TH 64-256 makes no difference (ALU-bound). Grouped Q4_K down added (IQ3_S file layers 0-9).
+- 6-bit dense (Q4E_DENSE6) on by default for both IQ files: IQ2_XS requantized from its raw Q6_K/Q5_K (rel. error energy 3.3e-4), IQ3_S
+  from Q8_0 (6.5e-4); with the NPU on, Q8_0 copies stay for the NPU prefill (+1.27 GiB). Off for Q4_K_M (step C: KLD 0.008 -> 0.016).
+Full model, one process each, same command as the 2026-12-13 table (logs/moe/iqspeed/full-*.log; IQ2_XS on boot 13 Dec, others 14 Dec):
+| 5 prompts x 128 tokens, vs exact | plain tok/s | MTP tok/s (accepted) | prefill 3k / 10k | decode KLD / top-1 | prefill KLD | lowest MemAvailable |
+|---|---|---|---|---|---|---|
+| Q4_K_M | 13.88 | 16.05 (73.7 %) | 73.8 / 74.5 | 0.0080 / 97.78 % | 0.0215 | 2.58 GiB |
+| IQ3_S before (13 Dec) | 13.41 | 15.00 (69.5 %) | 43.4 / 41.7 | 0.0591 / 91.37 % | 0.0564 | 3.9 GiB |
+| IQ3_S, Q8_0 dense | 13.84 | 15.72 (71.4 %) | 71.1 / 67.5 | 0.0567 / 90.59 % | 0.0552 | 4.43 GiB |
+| **IQ3_S default (6-bit dense)** | **14.71** | **16.67** (75.0 %) | 71.0 / 67.0 | 0.0573 / 91.63 % | 0.0552 | 2.88 GiB (started with 1.7 GiB leaked) |
+| IQ2_XS before (13 Dec) | 13.73 | 15.61 (69.9 %) | 45.9 / 44.7 | 0.1745 / 88.37 % | 0.1708 | 4.3 GiB |
+| **IQ2_XS default** | **14.83** | **16.76** (73.5 %) | 68.1 / 64.9 | 0.1731 / 88.63 % | 0.1781 | 3.85 GiB |
+(llama.cpp CPU on the same files: IQ3_S 0.0616, IQ2_XS 0.1703.) MTP ids identical to plain decode on every prompt. The 6-bit dense costs IQ3_S
++0.0006 KLD (within the +/- 0.006 error) for +6 % decode. Decode is now 6-7 % (plain) / 4 % (MTP) faster than Q4_K_M; prefill of short
+prompts ties, 3k/10k prompts are 4-13 % slower (the decoded IQ types still cost more ALU per token than K-quants). The rest of the decode
+time (dense, lm head, attention) is the same for all three files, so smaller expert codes cannot buy more on this engine.
+Leak: the IQ2_XS full run left Unevictable 0.61 -> 2.80 GiB (reboot); on 14 Dec 0.61 -> 1.70 -> 0.06 (released during the next run) -> 1.92.
+Chat server: IQ3_S at 8k context ready in 40 s, 15.9-16.2 tok/s on two Fast replies (screenshots docs/wechat/iq-models.jpg, iq-chat.jpg).

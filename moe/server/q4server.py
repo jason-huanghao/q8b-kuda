@@ -17,9 +17,9 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 MODELS = os.path.join(ROOT, 'models')
 # Model files the page can load: (id, label, first file, note).  A split GGUF names its first shard; the engine opens the others.
 CATALOG = [
-    ('q4_k_m', 'Q4_K_M', 'Qwen4-35B-A3B-Uncensored-AD-Q4_K_M.gguf', 'reference build: the quality and speed figures in RESULTS.md'),
-    ('iq3_s', 'IQ3_S', 'qwen4-iq/Qwen4-35B-A3B-Uncensored-AD-IQ3_S-00001-of-00002.gguf', 'experts in IQ3_S, transcoded at load'),
-    ('iq2_xs', 'IQ2_XS', 'qwen4-iq/Qwen4-35B-A3B-Uncensored-AD-IQ2_XS-00001-of-00002.gguf', 'experts in IQ2_XS/IQ2_S/IQ3_XXS, transcoded at load'),
+    ('q4_k_m', 'Q4_K_M', 'Qwen4-35B-A3B-Uncensored-AD-Q4_K_M.gguf', 'best quality (KLD vs exact 0.008); decode ~13.9 tok/s plain, ~16 MTP; fastest long prefill'),
+    ('iq3_s', 'IQ3_S', 'qwen4-iq/Qwen4-35B-A3B-Uncensored-AD-IQ3_S-00001-of-00002.gguf', 'experts IQ3_S/IQ4_XS, 6-bit dense; ~6 % faster decode than Q4_K_M, KLD 0.057'),
+    ('iq2_xs', 'IQ2_XS', 'qwen4-iq/Qwen4-35B-A3B-Uncensored-AD-IQ2_XS-00001-of-00002.gguf', 'experts IQ2_XS/IQ2_S/IQ3_XXS, 6-bit dense; fastest decode, smallest, KLD 0.17'),
 ]
 LORAS = [('pi', 'Pi LoRA', 'pi-lora/adapter.gguf', 'AtomicChat/Qwen4-35B-A3B-Pi-LoRA, merged into the dense weights at load')]
 

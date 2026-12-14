@@ -24,6 +24,16 @@ Quality against exact arithmetic (the same Q4 weights expanded to F16, llama.cpp
 llama.cpp's own CPU Q4 path scores 0.0183 / 95.2 % on the same test. Batched prefill with the NPU: 0.0215 / 95.2 % (accepted exception, see
 PROTOCOL.md). MTP and the two-stage output layer are exact: generated ids are identical with and without them.
 
+## Smaller quants: IQ3_S and IQ2_XS (2026-12-14, full 40 layers; clocks not pinned)
+`scripts/fetch-iq-models.sh` fetches the AtomicChat IQ3_S / IQ2_XS GGUFs; the chat page switches between the three files (and the Pi LoRA).
+| | Q4_K_M | IQ3_S | IQ2_XS |
+|---|---|---|---|
+| decode plain / MTP (tok/s) | 13.88 / 16.05 | 14.71 / 16.67 | 14.83 / 16.76 |
+| prefill 3k / 10k (tok/s) | 73.8 / 74.5 | 71.0 / 67.0 | 68.1 / 64.9 |
+| decode KLD vs exact (llama.cpp CPU, same file) | 0.0080 (0.0183) | 0.0573 (0.0616) | 0.1731 (0.1703) |
+Why the smaller files are only a little faster (dense weights are ~75 % of the bytes per token; IQ experts run as lookup-free 4-bit codes on
+the GPU) and what was changed: RESULTS.md "Why the IQ files were not faster"; article (Chinese): `docs/wechat/iq-article.md`.
+
 **Chat with it:** `bash scripts/serve.sh` (or `--lan` with an API key) starts a web chat page and an OpenAI-compatible API at
 `http://<board>:8080/v1` for any client or agent (Hermes Agent, Pi, opencode, the OpenAI SDKs): see `docs/agents.md`.
 

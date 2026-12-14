@@ -2,19 +2,23 @@
 Chronology of measurements stays in LOG.md / RESULTS.md; this file only carries "where am I" across a reboot.
 
 ## Current state (overwrite before each reboot)
-- Session to resume: local_4abb8be5-4a27-4e08-b345-4c77c1bfa620; one-shot task `resume-webchat` messages it.
-- Task (user): beautiful web chat + API URL for agents (Hermes Agent, Pi, opencode), then a WeChat article about the whole story.
-- Done, NOT committed yet: new moe/server/index.html (checked against moe/server/ui_mock.py in the browser pane), q4server.py (/v1/models reports
-  context_length, favicon), scripts/serve.sh (--lan: API key in ~/.config/q4server/api-key, mode 600), .claude/launch.json (mock preview).
-- Why the reboot: the lookup full run left Unevictable 6.2 GiB; the real server needs a fresh boot.
-- After the reboot do exactly this:
-  1. Check uptime, Unevictable < 1 GiB, board-lock free.
-  2. Start the real server LOCAL ONLY in the background: bash scripts/serve.sh  (CTX=32768 default; if MTP refuses or memory is short, CTX=24576).
-     Watch logs/server-engine.log; MemAvailable must stay > 2 GiB.
-  3. Test: page in the browser pane (http://127.0.0.1:8080), a chat turn with Fast and Think; API with curl (stream + non-stream), a tool-call request,
-     /v1/models; the OpenAI Python SDK if installed (do not pip install without asking).
-  4. Stop the server (Ctrl-C / kill the python process; the lock is released by the trap), commit, then write the WeChat article (docs/).
-- Clocks not pinned after the reboot (user sudo): speed numbers indicative only. Boot configuration unchanged: nothing to roll back.
+- Session to resume: local_707adc58-3a2d-46aa-ba89-9ffc883f4731; one-shot task `q8b-resume-iqspeed-1` messages it.
+- Task (user, 2026-12-13): optimize IQ3_S / IQ2_XS prefill + decode as far as possible, keep the best settings per model, update GitHub,
+  write a second WeChat article (Chinese) comparing the best of Q4_K_M / IQ3_S / IQ2_XS with web-app screenshots, push everything.
+- Done + committed (55a8e4e): IQ decode kernels v2 + AccSat, grouped IQ prefill kernels (gen_iq_moe_g.py, per-type R:NT), moe_q4_dn_i8,
+  DENSE6 auto for the IQ2_XS file + Q8_0 copies for the NPU prefill. Production image build-vk-turnip/ops_vkk.q8b and build-llm-vk/q4e are current.
+- Full-model results so far (logs/moe/iqspeed/full-*.log): IQ2_XS plain 14.83, MTP 16.76 tok/s, prefill 3k/10k 68.1/64.9, KLD decode 0.1731 / prefill 0.1781.
+- Why the reboot: the IQ2_XS full run leaked Unevictable 0.61 -> 2.80 GiB (> gpu-run limit 2.5); one full run per boot. No boot config touched.
+- Not committed: RESULTS.md type-label fix, docs/wechat/iq-article.md draft (placeholders __FIRST_TABLE__ etc.).
+- After the reboot: delete task q8b-resume-iqspeed-1; check Unevictable < 1 GiB, no q4e running, run/BOARD_LOCK (take gpu again).
+  Then the remaining full runs, one per boot unless Unevictable stays < 2.5 GiB after a run (script: same command as logs/moe/iqspeed/full-summary.log):
+  1. IQ3_S default -> logs/moe/iqspeed/full-iq3s.log   2. IQ3_S with Q4E_DENSE6=1 -> full-iq3s-d6.log   3. Q4_K_M -> full-q4km.log
+  Command: Q4E_MARGIN_GB=2 Q4E_GPU_HEAP_GB=24 LD_PRELOAD=build-llm-vk/heapshim.so bash scripts/gpu-run.sh -- build-llm-vk/q4e MODEL
+  build-vk-turnip/ops_vkk.q8b --mtp --draft-vocab moe/engine/draft-vocab.bin --ctx 12288 --cap-gb 24 --kld logs/moe/quality/kld-exact-512.bin
+  --kld-both --prompts logs/moe/attn/prompts-s32.ids --gen 128   (run in the background).
+  4. Then web-app screenshots (serve.sh detached, browser pane; screenshots land in ~/.claude/projects/-home-radxa-q8b-kuda/<cli-session>/tool-results/),
+  RESULTS.md / LOG.md, article, commit, push.
+- Clocks not pinned (user sudo): speed numbers indicative only.
 
 ## History
 - 2026-12-09 17:26: auto-resume set up.
@@ -56,3 +60,6 @@ Chronology of measurements stays in LOG.md / RESULTS.md; this file only carries 
   (8k instead of 16k for more headroom; MTP on by default), wait for "ready in", check one reply with curl, leave it RUNNING.
 - Tell the user (Chinese): a browser on the board costs ~1 GiB of the ~3 GiB headroom; better open the chat from another device
   (`scripts/serve.sh --lan`) or in this app's browser pane, and keep other big programs closed.
+- 2026-12-13 22:42 UTC: reboot #10 (count file) for the IQ full-model runs (leak 2.80 GiB after the IQ2_XS run); task q8b-resume-iqspeed-1.
+- 2026-12-14 07:29 UTC: boot at 07:24 (reboot #10 done), Unevictable 0.63 GiB; resumed in session local_707adc58; IQ3_S full run started.
+- 2026-12-14 08:10 UTC: all full runs done on boot 07:24 (IQ3_S, IQ3_S dense6, Q4_K_M), screenshots taken, server stopped; IQ3_S dense6 made default; docs + article written, committed and pushed. No reboot pending.

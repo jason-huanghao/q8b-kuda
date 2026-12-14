@@ -89,3 +89,12 @@ Fetched bytes 6,442,450,944-6,710,886,399 (268,435,456 B, HTTP 206) of the same 
   Pi LoRA; POST /admin/load restarts the engine with the choice (IQ3_S + LoRA: 26 s), requests get 503 while it loads, a failed start leaves the
   server up in an error state. `MODEL=iq3_s LORA=pi bash scripts/serve.sh` picks the first model.
 - Open: grouped int8 prefill kernel for q4x (IQ prefill 20-30 % below Q4_K_M).
+
+## 2026-12-13/14 Why IQ3_S / IQ2_XS were not faster; IQ speed work
+- User asked why the smaller IQ files decode/prefill no faster than Q4_K_M. Byte count: ~75 % of each token's bytes are dense weights (Q8_0 in
+  all three as loaded), experts sit on the GPU at 4.56 bpw (q4x), lm head identical; prefill lacked grouped IQ kernels.
+- Done: decode kernel v2, grouped IQ prefill kernels (per-type R:NT, swept on 1024-token prompts), grouped Q4_K down, 6-bit dense by default
+  for IQ files with Q8_0 copies kept for the NPU prefill. Full model: IQ3_S 14.71 / 16.67 tok/s, IQ2_XS 14.83 / 16.76, Q4_K_M 13.88 / 16.05;
+  prefill 3k IQ ~68-71 vs 73.8 tok/s. Details and failed variants in RESULTS.md. One reboot (leak after the IQ2_XS full run).
+- Server catalog descriptions updated; screenshots and a second WeChat article (docs/wechat/iq-article.md).
+

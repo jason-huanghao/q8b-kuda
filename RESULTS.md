@@ -936,4 +936,4 @@ Full model, one process each, same command as the 2026-12-13 table (logs/moe/iqs
 prompts ties, 3k/10k prompts are 4-13 % slower (the decoded IQ types still cost more ALU per token than K-quants). The rest of the decode
 time (dense, lm head, attention) is the same for all three files, so smaller expert codes cannot buy more on this engine.
 Leak: the IQ2_XS full run left Unevictable 0.61 -> 2.80 GiB (reboot); on 14 Dec 0.61 -> 1.70 -> 0.06 (released during the next run) -> 1.92.
-Chat server: IQ3_S at 8k context ready in 40 s, 15.9-16.2 tok/s on two Fast replies (screenshots docs/wechat/iq-models.jpg, iq-chat.jpg).
+Chat server: IQ3_S at 8k context ready in 40 s, 15.9-16.2 tok/s on two Fast replies (logs/moe/iqspeed/server-run-20261214.log; screenshots docs/wechat/iq-models.jpg, iq-chat.jpg).

@@ -1,0 +1,7 @@
+local mode: http://127.0.0.1:8080   (bash scripts/serve.sh --lan for other machines)
+owner=gpu since=08:02 until~=08:02 what=chat server (scripts/serve.sh)
+http://127.0.0.1:8080  (the page shows the loading state; other models can be chosen there)
+loading IQ3_S (engine log: /home/radxa/q8b-kuda/logs/server-engine.log) ...
+ready in 40 s: IQ3_S (context 8192, MTP on)
+request: prompt 135 tokens (0 cached), prefill 135 in 3.24 s, generated 229 in 14.30 s (15.9 tok/s), drafts 151 accepted 79, eos
+request: prompt 130 tokens (97 cached), prefill 33 in 0.82 s, generated 197 in 12.12 s (16.2 tok/s), drafts 130 accepted 67, eos
